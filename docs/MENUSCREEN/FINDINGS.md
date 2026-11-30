@@ -71,11 +71,16 @@ with fonts from `SystemScreenFactory.getFonts(0, terminal)` and colours from `ge
 | Combination | What the firmware does |
 |---|---|
 | SETUP + CAR | `getStartupMgr().requestStartBundle("AppDevelopment")` (the GEM jar), then DSI key 129 |
-| SETUP + BACK | DSI key 128 |
+| BACK + upper left soft key (DSI 13 + 8) | DSI key 128 |
 
 `KeyMap.tableDSI` maps DSI 129 to HMI `KEY_SET_CAR` (25) and 128 to `KEY_SET_BACK` (24).
 `KbdListener.fireKeyPressedEvent` posts `new KeyEvent(rootWindow, KEY_PRESSED, time, key, terminal, keySource)` to the event dispatcher, with key source 1 for these combos and no release.
-The buttons do the same, so GEM and REM open exactly when their key combinations would.
+The GEM button does the same.
+
+**REM.** A posted `KEY_SET_BACK` did nothing from the custom screen on an A6 C7.5 (MENUSCREEN 0.2.4), while the key combination works there.
+`KEY_SET_BACK` is a hard key (`KeyEvent.isHardkey`) that ends up as `HardKeyManager` model 10 (`HMIApplication.VIRTUAL_APP_BUTTON_SET_BACK`), which fires `HK_SETUP_RETURN` (151) on the System state machine.
+State 165, a parent of the MENU state 26, handles it without a guard and goes to state 162, the red engineering menu (children 14 and 25).
+So the REM button fires `HK_SETUP_RETURN` with `HMIService.fireSMEvent` itself and skips the key routing.
 GEM is `/eso/hmi/lsd/jars/AppDevelopment.jar`; M.I.B. replaces it with its own GEM 4.12.
 
 **Restart CarPlay.** The HMI already runs shell commands with `Runtime.getRuntime().exec(String[])`, for example `ComboKeyDetector.reMountFs` and `EngineeringApp$ProcessExecuter`.
@@ -111,7 +116,8 @@ The `lsd.sh` block leaves a pending flag and removes it in the background after 
 ## Risks and things not verified
 
 - **Not tested on the car.** Everything above comes from static analysis of this unit's `lsd.jxe`.
-- Whether the GEM and REM keys reach their menus when posted while the custom screen is showing. The key combinations normally fire from any screen.
+- Whether the GEM key reaches GEM when posted while the custom screen is showing (reported working on an A6 C7.5).
+- Whether `HK_SETUP_RETURN` opens the red menu from the custom screen.
 - Whether `LabelWidget.setHighlighted` shows a highlight on these labels. The `>` mark shows the selection either way.
 - Whether the screen renders correctly in the 3D skin (fonts, colours, border, label text set before the screen connects).
 - Whether the 3D engine lays out one more visible tile cleanly, and which icon it shows. The reused tile keeps its original icon.

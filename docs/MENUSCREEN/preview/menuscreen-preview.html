@@ -248,7 +248,7 @@ pre { margin: 0; background: #0a0b0d; border: 1px solid var(--line); border-radi
 
   <p class="caveat">This is an approximation of your MENU photo. The MMI draws the ring in 3D with its own icons and fonts, which are on the unit and not in the backup, and the 3D engine decides where the extra tile sits on the ring.
   The custom screen uses the patch's real widget positions (800 &times; 480): title at 13, 16, buttons from y = 100 every 70 px, status line at y = 330.
-  GEM and the red menu are only placeholders here; on the car they open exactly as with SETUP + CAR and SETUP + BACK.</p>
+  GEM and the red menu are only placeholders here; on the car they open exactly as with their key combinations.</p>
 </div>
 
 <script>
@@ -441,7 +441,7 @@ pre { margin: 0; background: #0a0b0d; border: 1px solid var(--line); border-radi
       openEng('gem', 'Green Engineering Menu', 'Placeholder. On the car, GEM opens here as with SETUP + CAR. BACK returns to the custom screen.');
     } else if (state.sel === 1) {
       state.status = 'Opening the red engineering menu...';
-      openEng('rem', 'Red Engineering Menu', 'Placeholder. On the car, the red menu opens here as with SETUP + BACK. BACK returns to the custom screen.');
+      openEng('rem', 'Red Engineering Menu', 'Placeholder. On the car, the red menu opens here as with its key combination. BACK returns to the custom screen.');
     } else {
       var now = Date.now();
       // The patch ignores presses for 15 s after a restart
