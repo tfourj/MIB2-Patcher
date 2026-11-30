@@ -13,7 +13,7 @@ The MMI has no free slot for a new tile, so the patch reuses one that is hidden 
 | Button | Does |
 |---|---|
 | Open GEM | Opens the green engineering menu, like holding SETUP + CAR |
-| Open REM | Opens the red engineering menu, like holding SETUP + BACK |
+| Open REM | Opens the red engineering menu, like holding BACK + the upper left soft key |
 | Restart CarPlay | Switches the USB power of the media connector off for 3 seconds and back on, the same as unplugging the phone. For when CarPlay lags |
 
 Turn the knob to choose a button and press it to start; the selection wraps around from the last button to the first. A line under the buttons says what happened.
@@ -153,7 +153,7 @@ So BACK on the screen, and a filter in the HMI event queue for MENU (as the firm
 The buttons do what the firmware already does:
 
 - **Open GEM** starts the `AppDevelopment` bundle and sends the `KEY_SET_CAR` key, as the firmware's `ComboKeyDetector` does for SETUP + CAR.
-- **Open REM** sends the `KEY_SET_BACK` key, as it does for SETUP + BACK.
+- **Open REM** fires `HK_SETUP_RETURN` on the System state machine, the event the red menu key combination ends up as.
 - **Restart CarPlay** runs the firmware's `/etc/scripts/disable_usb_pwr_0.sh`, waits 3 seconds and runs `enable_usb_pwr_0.sh`, on a background thread.
   `smartphone_integrator` and the media process use the same scripts for USB power resets. Presses within 15 seconds of a restart are ignored.
 
