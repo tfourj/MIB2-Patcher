@@ -1,0 +1,229 @@
+package de.audi.tghu.audio.earlyapp;
+
+import java.io.File;
+import java.io.FileOutputStream;
+
+import de.audi.atip.timer.Timer;
+import de.audi.atip.timer.TimerListener;
+
+/**
+ * Plays the vehicle readiness sound (the heartbeat) when the MMI starts with
+ * the ignition on and keeps trying until the audio side is ready. New class,
+ * not part of lsd.jxe.
+ *
+ * The firmware's WelcomeSound only plays on an ignition off to on change and
+ * starts as if the ignition were already on, so an MMI that starts with the
+ * ignition on stays silent. When the audio management, the wave player or the
+ * volume isn't ready yet it waits 3 seconds and then drops the request.
+ *
+ * Here every ignition on, and an MMI start with the ignition on, arms a retry
+ * that calls WelcomeSound.playWelcomeSound every 3 seconds until the heartbeat
+ * connection fades in (the moment the firmware starts the sound), the ignition
+ * goes off or 2 minutes pass. WelcomeSound's own 59 second replay lock keeps
+ * the extra calls from playing it twice.
+ */
+final class ReadySound implements TimerListener {
+
+    // de.audi.atip.audio.AudioConnection.HEARTBEAT
+    static final int CONN_HEARTBEAT = 48;
+    // de.audi.atip.audio.AudioConnection.VOLUME_MENU_HEARTBEAT
+    static final int VOLUME_MENU_HEARTBEAT = 82;
+    // de.audi.tghu.audio.intra.IAudioListener
+    static final int CONN_FADEDIN = 0;
+
+    private static final long RETRY_MS = 3000;
+    private static final int MAX_TRIES = 40;
+    private static final String LOG_FILE = "/mnt/persist/readysound.log";
+    private static final long MAX_LOG_SIZE = 16384;
+
+    private static final ReadySound INSTANCE = new ReadySound();
+    // A plain object: ReadySound.class would compile to a Class.forName helper on target 1.2
+    private static final Object LOCK = new Object();
+
+    private static WelcomeSound sound;
+    private static Timer retryTimer;
+    private static boolean clampKnown;
+    private static boolean clamp15;
+    private static boolean pending;
+    private static int tries;
+    private static int volume = -1;
+    private static int minVolume = -1;
+    private static int lastConnStatus = -1;
+    private static boolean amAvailable;
+
+    private ReadySound() {
+    }
+
+    /** Called with every clamp state the power manager reports, the first one when the listener registers. */
+    static void clampChanged(WelcomeSound welcomeSound, boolean on) {
+        try {
+            boolean first;
+            boolean wasOn;
+            synchronized (LOCK) {
+                first = !clampKnown;
+                wasOn = clamp15;
+                clampKnown = true;
+                clamp15 = on;
+            }
+            if (!on) {
+                if (first || wasOn) {
+                    log(first ? "MMI started with the ignition off" : "ignition off");
+                }
+                stop();
+            } else if (first) {
+                log("MMI started with the ignition on");
+                arm(welcomeSound);
+            } else if (!wasOn) {
+                log("ignition on");
+                arm(welcomeSound);
+            }
+        } catch (Throwable t) {
+            log("clamp update failed: " + t);
+        }
+    }
+
+    /** Status of an audio connection. FADEDIN on the heartbeat connection starts the sound. */
+    static void connStatus(int connection, int status) {
+        if (connection != CONN_HEARTBEAT) {
+            return;
+        }
+        try {
+            boolean wasPending;
+            synchronized (LOCK) {
+                if (status == lastConnStatus) {
+                    return;
+                }
+                lastConnStatus = status;
+                wasPending = pending;
+                if (status == CONN_FADEDIN) {
+                    pending = false;
+                }
+            }
+            if (status == CONN_FADEDIN) {
+                log("heartbeat connection faded in, the sound plays" + (wasPending ? " (try " + tries + ")" : ""));
+            } else {
+                log("heartbeat connection status " + status);
+            }
+        } catch (Throwable t) {
+            log("connection update failed: " + t);
+        }
+    }
+
+    static void volumeChanged(int connection, int value) {
+        synchronized (LOCK) {
+            if (value == volume) {
+                return;
+            }
+            volume = value;
+        }
+        log("readiness sound volume " + value + " (connection " + connection + ")");
+    }
+
+    static void minVolumeChanged(int value) {
+        synchronized (LOCK) {
+            if (value == minVolume) {
+                return;
+            }
+            minVolume = value;
+        }
+        log("readiness sound minimum volume " + value);
+    }
+
+    static void amAvailableChanged(boolean available) {
+        synchronized (LOCK) {
+            if (available == amAvailable) {
+                return;
+            }
+            amAvailable = available;
+        }
+        log("audio management " + (available ? "available" : "not available"));
+    }
+
+    private static void arm(WelcomeSound welcomeSound) {
+        Timer timer;
+        synchronized (LOCK) {
+            sound = welcomeSound;
+            pending = true;
+            tries = 0;
+            if (retryTimer == null) {
+                retryTimer = new Timer("ReadySound retry", RETRY_MS, true, INSTANCE);
+            }
+            timer = retryTimer;
+        }
+        timer.restart();
+    }
+
+    private static void stop() {
+        Timer timer;
+        synchronized (LOCK) {
+            if (!pending) {
+                return;
+            }
+            pending = false;
+            timer = retryTimer;
+        }
+        if (timer != null) {
+            timer.cancel();
+        }
+        log("stopped trying");
+    }
+
+    public void fireTimer(Timer timer) {
+        try {
+            WelcomeSound welcomeSound;
+            int n;
+            synchronized (LOCK) {
+                if (!pending || !clamp15) {
+                    return;
+                }
+                tries++;
+                n = tries;
+                if (n > MAX_TRIES) {
+                    pending = false;
+                }
+                welcomeSound = sound;
+            }
+            if (n > MAX_TRIES) {
+                giveUp();
+                return;
+            }
+            if (n == 1 || n % 10 == 0) {
+                log("try " + n + ": volume " + volume + ", minimum " + minVolume
+                        + ", audio management " + (amAvailable ? "available" : "not available"));
+            }
+            // Outside the lock: the audio service can call back into connStatus
+            welcomeSound.playWelcomeSound();
+            timer.restart();
+        } catch (Throwable t) {
+            log("try failed: " + t);
+        }
+    }
+
+    public void cancelTimer(Timer timer) {
+    }
+
+    private static void giveUp() {
+        log("gave up after " + MAX_TRIES + " tries");
+        if (volume >= 0 && volume == minVolume) {
+            log("the readiness sound volume is at its minimum, the firmware treats that as off");
+        }
+        if (!amAvailable) {
+            log("the audio management never reported available");
+        }
+    }
+
+    static void log(String message) {
+        try {
+            File file = new File(LOG_FILE);
+            boolean append = file.length() < MAX_LOG_SIZE;
+            FileOutputStream out = new FileOutputStream(LOG_FILE, append);
+            try {
+                out.write((System.currentTimeMillis() + " " + message + "\n").getBytes("ISO-8859-1"));
+            } finally {
+                out.close();
+            }
+        } catch (Throwable t) {
+            // The sound matters more than the log
+        }
+    }
+}
