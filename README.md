@@ -12,10 +12,11 @@ Patches are sorted by firmware train, and the patcher only offers the ones built
 | MENUSCREEN | A MENU tile that opens a screen with Open GEM, Open REM and Restart CarPlay | ✅ Tested | [README](docs/MENUSCREEN/README.md) |
 | NAVIGNORE | The MMI navigation keeps running when a CarPlay route starts | ✅ Tested | [README](docs/NAVIGNORE/README.md) |
 | TOUCHCURSOR | The MMI touchpad moves a cursor in CarPlay, and a tap touches where it is | ✅ Tested | [README](docs/TOUCHCURSOR/README.md) |
+| READYSOUND | The vehicle readiness sound plays at ignition on and when the MMI starts, not only when CarPlay connects | 🧪 Not tested yet | [README](docs/READYSOUND/README.md) |
 
 | Train | Unit | Patches |
 |---|---|---|
-| `MHI2_ER_AU57x_K3663_1` | MU1425, e.g. A6/A7 C7 | JOKERBTN, TEL2ACP, MENUSCREEN, NAVIGNORE, TOUCHCURSOR |
+| `MHI2_ER_AU57x_K3663_1` | MU1425, e.g. A6/A7 C7 | JOKERBTN, TEL2ACP, MENUSCREEN, NAVIGNORE, TOUCHCURSOR, READYSOUND |
 
 > [!WARNING]
 > The patches were built by reverse engineering one unit's firmware. If something is wrong, the MMI screen software may not start (black screen, no GEM).
@@ -74,6 +75,7 @@ For example, only JOKERBTN:
 JOKERBTN=on
 MENUSCREEN=off
 NAVIGNORE=off
+READYSOUND=off
 TEL2ACP=off
 TOUCHCURSOR=off
 ```
@@ -96,6 +98,7 @@ MIB2_Patcher           Status, Update, Force update, Install all, Uninstall ever
 │   ├── INFO_button
 │   └── Voice_button
 ├── MENUSCREEN         Status, Install, Uninstall, Restore, tile slot
+├── READYSOUND         Status, Install, Uninstall, Restore
 ├── TEL2ACP            Status, TEL modes, Install, Uninstall, Restore
 │   ├── Set_CarPlay_Custom
 │   └── Set_CarPlay_Keys

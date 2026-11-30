@@ -1,0 +1,22 @@
+#---------------------------------------------------------------------
+# READYSOUND - the vehicle readiness sound plays when the MMI is ready
+# Linked into /eso/hmi/engdefs by "readysound.sh gem-on"
+# Runs from the copy on the unit (/mnt/app/eso/mib2-patcher), no SD card needed
+#---------------------------------------------------------------------
+screen   READYSOUND MIB2_Patcher
+
+script
+   value    sys 1 0x0100 "/net/mmx/mnt/app/eso/mib2-patcher/patches/MHI2_ER_AU57x_K3663_1/READYSOUND/esd/status.sh"
+   label    "Status"
+
+script
+   value    sys 1 0x0100 "/net/mmx/mnt/app/eso/mib2-patcher/patches/MHI2_ER_AU57x_K3663_1/READYSOUND/esd/install.sh"
+   label    "Install READYSOUND"
+
+script
+   value    sys 1 0x0100 "/net/mmx/mnt/app/eso/mib2-patcher/patches/MHI2_ER_AU57x_K3663_1/READYSOUND/esd/uninstall.sh"
+   label    "Uninstall READYSOUND"
+
+script
+   value    sys 1 0x0100 "/net/mmx/mnt/app/eso/mib2-patcher/patches/MHI2_ER_AU57x_K3663_1/READYSOUND/esd/restore.sh"
+   label    "Restore original lsd.sh"
