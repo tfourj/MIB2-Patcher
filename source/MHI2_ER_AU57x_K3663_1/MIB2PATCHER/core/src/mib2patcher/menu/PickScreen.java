@@ -32,7 +32,7 @@ final class PickScreen extends MenuScreen {
         this.rows = new CheckRow[this.labels.length];
         for (int i = 0; i < this.labels.length; i++) {
             final int index = i;
-            this.rows[i] = new CheckRow(this.labels[i], new CheckRow.Ticked() {
+            this.rows[i] = new CheckRow(this.labels[i], new TickModel.Ticked() {
                 public boolean ticked() {
                     return listener.current() == index;
                 }
