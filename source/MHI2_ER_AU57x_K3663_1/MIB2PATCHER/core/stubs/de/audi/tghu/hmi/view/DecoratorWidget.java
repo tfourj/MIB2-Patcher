@@ -8,4 +8,13 @@ public class DecoratorWidget extends AbstractWidget {
 
     public void setModulateColor(int color) {
     }
+
+    public void setDecoratorType(int type) {
+    }
+
+    public void setScaleFactor(float width, float height) {
+    }
+
+    public void setDepth(int depth) {
+    }
 }
