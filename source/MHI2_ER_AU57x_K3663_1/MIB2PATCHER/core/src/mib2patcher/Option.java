@@ -13,6 +13,7 @@ public final class Option {
     private final String[] values;
     private final String[] labels;
     private final int defaultIndex;
+    private String section = null;
 
     /**
      * @param key setting name within the module, e.g. "joker"
@@ -27,6 +28,17 @@ public final class Option {
         this.values = values;
         this.labels = labels;
         this.defaultIndex = defaultIndex;
+    }
+
+    /** Puts the option under a section heading, e.g. "Steering wheel". Returns this option. */
+    public Option inSection(String section) {
+        this.section = section;
+        return this;
+    }
+
+    /** The section heading, or null. */
+    public String getSection() {
+        return this.section;
     }
 
     public String getKey() {

@@ -34,8 +34,14 @@ final class ModuleScreen extends MenuScreen {
             }
         }, terminal));
         Option[] options = this.module.getOptions();
+        String section = null;
         for (int i = 0; i < options.length; i++) {
             final Option option = options[i];
+            // A heading row where the section changes
+            if (option.getSection() != null && !option.getSection().equals(section)) {
+                section = option.getSection();
+                add(new Row(section, null));
+            }
             add(new ChoiceRow(option.getLabel(), option.getLabels(), new ChoiceListener() {
                 public int current() {
                     return option.getIndex(module);
