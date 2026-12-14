@@ -96,6 +96,7 @@ The v1 TOUCHCURSOR findings ([docs/TOUCHCURSOR/FINDINGS.md](../TOUCHCURSOR/FINDI
 - A `DecoratorWidget` without a modulate colour came out see-through. `setModulateColor(-1)` draws the texture as it is, as PromptScreen does for its busy icon.
 - `setY` and `setBounds` only change the fields, not where the widget's composite was already drawn. The overlay uses labels in fixed places instead of moving one.
 - The box and its centring work in the car.
+- `HWGManager.getTexture(format, width, height)` takes a `Bitmap` format: 1 RGBA, 2 RGB, 3 ALPHA. ALPHA keeps only the alpha, so the box first drawn in format 3 (as the cursor ring is) came out see-through. The box now uses RGBA, like the nav tooltip frame.
 - Colours for `SolidPaint` are ARGB (`WizardWidgetD4.renderHighlighBorderDebug` uses 0xFFFF0000).
 - Order on screen comes from the widget depth, not the order widgets are added: higher draws in front. List rows (`LabelCellWidget`) use 50, stock popup backgrounds 500. New widgets have 0, so the first overlay box drew behind the rows. The overlay now uses 500 for the box and 510 for its text and icon, and leaves the list alone.
 
