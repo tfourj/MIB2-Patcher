@@ -32,11 +32,13 @@ import mib2patcher.Patcher;
  */
 public final class Overlay {
 
+    // Box and text are centred on the screen
     private static final int SCREEN_WIDTH = 800;
+    private static final int MIDDLE_Y = 240;
     private static final int PANEL_X = 90;
-    private static final int PANEL_Y = 125;
-    private static final int PANEL_WIDTH = SCREEN_WIDTH - 2 * PANEL_X;
     private static final int PANEL_HEIGHT = 210;
+    private static final int PANEL_Y = MIDDLE_Y - PANEL_HEIGHT / 2;
+    private static final int PANEL_WIDTH = SCREEN_WIDTH - 2 * PANEL_X;
     // Colours and fonts of the stock popup title (SettingsScreenBag "titlePopup")
     private static final int TITLE_COLORS = 3;
     private static final int TITLE_FONTS = 1;
@@ -45,14 +47,18 @@ public final class Overlay {
     private static final int LINE_X = PANEL_X + 10;
     private static final int LINE_WIDTH = SCREEN_WIDTH - 2 * LINE_X;
     private static final int LINE_HEIGHT = 50;
-    private static final int FIRST_LINE_Y = 205;
-    private static final int SECOND_LINE_Y = 255;
+    // One line in the middle; two lines, or the busy icon and a line, above and below it.
+    // Fixed places: a widget moved after its first draw stays where it was drawn.
+    private static final int CENTER_LINE_Y = MIDDLE_Y - LINE_HEIGHT / 2;
+    private static final int UPPER_LINE_Y = MIDDLE_Y - LINE_HEIGHT;
+    private static final int LOWER_LINE_Y = MIDDLE_Y;
     // The rotating icon of the stock software update screen, as in PromptScreen
     private static final int BUSY_BITMAP = 8222;
     private static final int BUSY_SIZE = 38;
     private static final int BUSY_TIME = 1333;
     private static final int BUSY_STEPS = 16;
-    private static final int BUSY_Y = 155;
+    private static final int BUSY_GAP = 12;
+    private static final int BUSY_Y = MIDDLE_Y - BUSY_GAP - BUSY_SIZE;
     private static final long MESSAGE_MS = 3000;
     private static final int TERMINAL = 0;
 
@@ -60,8 +66,9 @@ public final class Overlay {
     private static final class Parts {
         AbstractWidget list;
         OverlayPanel background;
-        LabelWidget first;
-        LabelWidget second;
+        LabelWidget center;
+        LabelWidget upper;
+        LabelWidget lower;
         DecoratorWidgetAnimated busyIcon;
     }
 
@@ -120,10 +127,12 @@ public final class Overlay {
         parts.busyIcon.setSteps(BUSY_STEPS);
         parts.busyIcon.setBitmaps(new int[] {BUSY_BITMAP, -1, -1, -1});
         screen.add(parts.busyIcon);
-        parts.first = line("mib2patcherOverlayLine1", FIRST_LINE_Y, factory, terminal);
-        screen.add(parts.first);
-        parts.second = line("mib2patcherOverlayLine2", SECOND_LINE_Y, factory, terminal);
-        screen.add(parts.second);
+        parts.center = line("mib2patcherOverlayCenter", CENTER_LINE_Y, factory, terminal);
+        screen.add(parts.center);
+        parts.upper = line("mib2patcherOverlayUpper", UPPER_LINE_Y, factory, terminal);
+        screen.add(parts.upper);
+        parts.lower = line("mib2patcherOverlayLower", LOWER_LINE_Y, factory, terminal);
+        screen.add(parts.lower);
         PARTS.addElement(parts);
         apply(parts);
     }
@@ -153,11 +162,11 @@ public final class Overlay {
 
     private static void apply(Parts parts) {
         try {
-            parts.first.setText(firstLine);
-            parts.second.setText(secondLine);
+            boolean twoLines = secondLine.length() > 0;
+            show(parts.center, !busy && !twoLines ? firstLine : "");
+            show(parts.upper, !busy && twoLines ? firstLine : "");
+            show(parts.lower, busy ? firstLine : secondLine);
             parts.background.setVisible(showing);
-            parts.first.setVisible(showing);
-            parts.second.setVisible(showing);
             parts.busyIcon.setVisible(showing && busy);
             if (parts.list != null) {
                 parts.list.setVisible(!showing);
@@ -165,6 +174,11 @@ public final class Overlay {
         } catch (Throwable t) {
             Log.log("overlay update failed", t);
         }
+    }
+
+    private static void show(LabelWidget label, String text) {
+        label.setText(text);
+        label.setVisible(showing && text.length() > 0);
     }
 
     private static void startTimer() {
