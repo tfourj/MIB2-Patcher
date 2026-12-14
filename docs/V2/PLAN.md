@@ -48,7 +48,7 @@ Steering wheel
 Center control
   TEL, NAV, RADIO, MEDIA, CAR, MENU, BACK, Skip back, Skip forward
 In CarPlay
-  Separate CarPlay settings (checkbox), then one row per button: Same as outside, or any function
+  Separate CarPlay settings >   (a page: the checkbox, then one row per button: Same as outside, or any function)
 ```
 
 How it works (details in [FINDINGS.md](FINDINGS.md#button-remapper)):
