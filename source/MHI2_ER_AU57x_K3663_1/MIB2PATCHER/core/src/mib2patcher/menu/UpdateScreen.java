@@ -49,7 +49,7 @@ final class UpdateScreen extends MenuScreen {
             showRunning(title, terminal);
             return;
         }
-        this.prompt.ask(title, new String[] {"Checking SD1, SD2 and USB..."}, null, null, "Back");
+        this.prompt.ask(title, new String[] {"Checking SD1, SD2 and USB..."}, null, null, "Back", true);
         Menu.open(this.prompt, terminal);
         inBackground(new Runnable() {
             public void run() {
@@ -70,7 +70,7 @@ final class UpdateScreen extends MenuScreen {
         String installedLine = "Installed: " + (installed != null ? installed : "none");
         if (script == null || card == null) {
             this.prompt.ask(title, new String[] {installedLine, "No mib2-patcher folder on SD1, SD2 or USB"},
-                    null, null, "Back");
+                    null, null, "Back", false);
         } else {
             String cardLine = "On " + Versions.cardName(script) + ": " + card;
             final String action = force ? "update-force" : "update";
@@ -80,12 +80,14 @@ final class UpdateScreen extends MenuScreen {
                 }
             };
             if (force) {
-                this.prompt.ask(title, new String[] {installedLine, cardLine}, "Install " + card, run, "Cancel");
+                this.prompt.ask(title, new String[] {installedLine, cardLine}, "Install " + card, run, "Cancel",
+                        false);
             } else if (Versions.isNewer(card, installed)) {
-                this.prompt.ask(title, new String[] {installedLine, cardLine}, "Update to " + card, run, "Cancel");
+                this.prompt.ask(title, new String[] {installedLine, cardLine}, "Update to " + card, run, "Cancel",
+                        false);
             } else {
                 this.prompt.ask(title, new String[] {installedLine, cardLine, "Already up to date"}, null, null,
-                        "Back");
+                        "Back", false);
             }
         }
     }
@@ -95,7 +97,7 @@ final class UpdateScreen extends MenuScreen {
             showRunning("Uninstall", terminal);
             return;
         }
-        this.prompt.ask("Uninstall", new String[] {"Checking the installed version..."}, null, null, "Back");
+        this.prompt.ask("Uninstall", new String[] {"Checking the installed version..."}, null, null, "Back", true);
         Menu.open(this.prompt, terminal);
         inBackground(new Runnable() {
             public void run() {
@@ -112,14 +114,14 @@ final class UpdateScreen extends MenuScreen {
     // Runs on the HMI thread with the version read in the background
     private void showUninstall(final String installed) {
         if (installed == null) {
-            this.prompt.ask("Uninstall", new String[] {"MIB2-Patcher is not installed"}, null, null, "Back");
+            this.prompt.ask("Uninstall", new String[] {"MIB2-Patcher is not installed"}, null, null, "Back", false);
         } else {
             this.prompt.ask("Uninstall", new String[] {"Removes MIB2-Patcher " + installed,
                 "and every module from the unit"}, "Uninstall", new RowAction() {
                     public void pressed(int terminal) {
                         run(Versions.installedScript(), "uninstall", terminal);
                     }
-                }, "Cancel");
+                }, "Cancel", false);
         }
     }
 
@@ -130,7 +132,7 @@ final class UpdateScreen extends MenuScreen {
     }
 
     private void showRunning(String title, int terminal) {
-        this.prompt.ask(title, new String[] {"patcher.sh is still running"}, null, null, "Back");
+        this.prompt.ask(title, new String[] {"patcher.sh is still running"}, null, null, "Back", false);
         Menu.open(this.prompt, terminal);
     }
 
@@ -142,7 +144,7 @@ final class UpdateScreen extends MenuScreen {
         this.running = true;
         final String title = this.prompt.getTitle();
         this.prompt.ask(title, new String[] {"Running " + action + "...", "This can take a few minutes"}, null, null,
-                "Back");
+                "Back", true);
         Command.start(script, action, new Command.Done() {
             public void finished(final int exitCode) {
                 Menu.post(new Runnable() {
@@ -152,7 +154,7 @@ final class UpdateScreen extends MenuScreen {
                             ? new String[] {"Finished", "Reboot the MMI to finish", "Log: " + Command.LOG}
                             : new String[] {"Failed (exit code " + exitCode + ")", "Nothing to reboot for",
                                 "Log: " + Command.LOG};
-                        prompt.ask(title, lines, null, null, "Back");
+                        prompt.ask(title, lines, null, null, "Back", false);
                     }
                 });
             }

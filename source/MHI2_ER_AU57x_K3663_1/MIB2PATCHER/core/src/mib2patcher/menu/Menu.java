@@ -278,6 +278,7 @@ public final class Menu {
             if (title instanceof AbstractLabelWidget) {
                 menuScreen.setTitleLabel((AbstractLabelWidget) title);
             }
+            menuScreen.addWidgets(widget);
             logIfSlow("building " + menuScreen.getTitle(), start);
             return screen;
         } catch (Throwable t) {

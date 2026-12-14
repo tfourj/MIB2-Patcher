@@ -4,6 +4,7 @@ import java.util.Vector;
 
 import de.audi.tghu.hmi.view.AbstractLabelWidget;
 import de.audi.tghu.hmi.view.AbstractWidget;
+import de.audi.tghu.hmi.view.ScreenWidget;
 
 /**
  * A screen of the menu: a title and a list of rows. New class, not part of
@@ -67,6 +68,10 @@ public abstract class MenuScreen {
     }
 
     /** Called before the screen opens: update the row texts here. */
+    /** Adds widgets outside the list to the built screen, e.g. a busy icon. */
+    protected void addWidgets(ScreenWidget screen) {
+    }
+
     protected void update() {
     }
 
