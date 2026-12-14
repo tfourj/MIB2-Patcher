@@ -23,7 +23,8 @@ import mib2patcher.Patcher;
  */
 final class OverlayPanel extends DecoratorWidget {
 
-    private static final int FILL_COLOR = 0xF0333333;
+    // Opaque, so the box always shows the same over any screen
+    private static final int FILL_COLOR = 0xFF2E2E2E;
     private static final int BORDER_COLOR = 0xFFA0A0A0;
     private static final float BORDER_WIDTH = 2.0f;
     private static final float CORNER = 12.0f;
@@ -42,6 +43,9 @@ final class OverlayPanel extends DecoratorWidget {
         super(x, y, width, height);
         this.panelWidth = width;
         this.panelHeight = height;
+        // Draw the texture as it is: without a modulate colour the composite keeps an old,
+        // see-through one (PromptScreen sets the busy icon's the same way)
+        setModulateColor(-1);
     }
 
     protected Bitmap getCurrentBitmap() {
