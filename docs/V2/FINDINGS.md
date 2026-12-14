@@ -85,6 +85,7 @@ The v1 TOUCHCURSOR findings ([docs/TOUCHCURSOR/FINDINGS.md](../TOUCHCURSOR/FINDI
 - The core's jar comes first on the bootclasspath, so its proxy wins over v1 TOUCHCURSOR's while both are installed. v1's cursor then never sees a session and passes every event.
 - The event filter sees events when they are queued, on the thread that posts them. The cursor decides there whether to swallow an event and does its work in a posted `RunnableEvent` on the HMI thread.
 - `Path.appendEllipse(cx, cy, width, height)` takes the centre (`WizardWidgetD4.initializePaths`).
+- Tested in the car: the ring cursor works, and so does the MMI knob reverse.
 
 ## Running commands from the menu
 
