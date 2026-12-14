@@ -94,6 +94,7 @@ The v1 TOUCHCURSOR findings ([docs/TOUCHCURSOR/FINDINGS.md](../TOUCHCURSOR/FINDI
 - The iPhone's app states only reach the HMI through `DSICarplayListener.updateMode` and `responseModeChange`, which the core's proxy already wraps. Keep MMI Navigation hands the firmware copies with app state and owner 0 there, so no firmware class is replaced and the switch works without a reboot. The app states the HMI sends back (`responseUpdateMode`) are left alone, as v1's getters only changed what the HMI reads.
 - While the v1 NAVIGNORE jar is installed, its `AppState` hides the app states anyway, so the module's switch only shows its effect after v1 is removed.
 - Readiness Sound keeps v1's replaced `WelcomeSound$AudioPowerEventListener` and `WelcomeSound$AppAudioListener`. Settings load lazily from `settings.conf`, so the module check works at MMI start, before the menu.
+- The adaptation (SysConst 121) is only read through `AudioEnv.isWelcomeSoundEnabled()`, by `ATIPAudioManager.<init>` and `AudioActivator.registerAndTrackOtherServices` at MMI start. `AudioEnv` is small (15 pass-through methods), so the core replaces it 1:1 and only changes that method. Not tested in the car: whether the sound and its volume setting work when the adaptation was off from the factory.
 
 ## Menu overlay
 
@@ -162,6 +163,11 @@ Remove it with `sh /mnt/persist/menudiag/menudiag.sh uninstall`, reboot the MMI,
 
 The kill switch therefore cannot only check in `lsd.sh`: it has to wait a few seconds for the card, or the core checks again once the card is mounted.
 
+## Menu rows
+
+- A checkbox changed only after the list scrolled. The rows consumed the knob press with `KeyEvent.consume(false)`, and the flag is `repaintNeeded`, so the screen didn't repaint. `CheckRow` and `Row` now pass `true`.
+- Most settings writes to `/mnt/persist` took about 0.1 s, but one took 2.7 s while the menu waited. Settings now save on a background thread.
+
 ## Not verified
 
-- Whether the row text refreshes on screen right after a press.
+- Whether rows repaint right after a press with `consume(true)`.
