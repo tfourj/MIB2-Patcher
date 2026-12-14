@@ -10,7 +10,11 @@ import de.audi.atip.base.IFrameworkAccess;
  */
 public final class Patcher {
 
-    public static final String VERSION = "2.0.0-beta3";
+    /** The VERSION line of patcher.sh, put in by build.sh. */
+    public static final String VERSION = BuildInfo.VERSION;
+
+    /** The git commit the jar was built from, with -dirty for uncommitted changes. Put in by build.sh. */
+    public static final String COMMIT = BuildInfo.COMMIT;
 
     /** Settings, logs and backups. /mnt/app is read-only, /mnt/persist is not. */
     public static final String DATA_DIR = "/mnt/persist/mib2-patcher";
@@ -29,6 +33,11 @@ public final class Patcher {
     /** The HMI framework, set when the first patched screen is built. */
     public static void setFramework(IFrameworkAccess fw) {
         framework = fw;
+    }
+
+    /** The version and its commit, e.g. 2.0.0-beta3 (554b6ee). */
+    public static String build() {
+        return VERSION + " (" + COMMIT + ")";
     }
 
     /** The HMI framework, or null before the first patched screen is built. */
