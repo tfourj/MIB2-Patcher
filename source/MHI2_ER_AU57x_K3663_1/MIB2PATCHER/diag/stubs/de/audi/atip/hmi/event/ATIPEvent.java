@@ -7,4 +7,8 @@ public class ATIPEvent {
 
     protected ATIPEvent(ATIPEventListener listener, int id) {
     }
+
+    public final int getID() {
+        return 0;
+    }
 }

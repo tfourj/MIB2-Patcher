@@ -19,6 +19,10 @@ public class KeyEvent extends ATIPEvent {
     public final void setConsumed(boolean consumed) {
     }
 
+    public final int getKeySource() {
+        return 0;
+    }
+
     public final boolean isConsumed() {
         return false;
     }

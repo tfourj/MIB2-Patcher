@@ -3,6 +3,7 @@ package mib2patcher.diag;
 import de.audi.atip.hmi.event.KeyEvent;
 import de.audi.atip.hmi.event.RunnableEvent;
 import de.audi.atip.hmi.event.StateMachineEvent;
+import de.audi.atip.hmi.event.WheelButtonEvent;
 import de.esolutions.fw.util.commons.job.BaseJobFilter;
 import de.esolutions.fw.util.commons.job.Job;
 
@@ -13,16 +14,13 @@ import de.esolutions.fw.util.commons.job.Job;
  * - SK_SE while MENU shows: opens the MIB2-Patcher screen.
  * - BACK or MENU while the MIB2-Patcher screen shows: closes it. BACK is
  *   dropped, MENU goes on to the state machine.
- * - Logs the soft key events (SK_NW to SK_SE) and soft key presses (HMI keys
- *   9 to 12) with the screen they came on.
+ * - Logs the soft key events (SK_NW to SK_SE) with the screen they came on.
+ * - Logs every key and wheel event (key code, source, direction, steps), so
+ *   a drive gives the list of keys the button remapper can offer.
  *
  * Every HMI event passes here, so the checks are cheap and never throw.
  */
 final class MenuDiagFilter extends BaseJobFilter {
-
-    // de.audi.atip.hmi.event.KeyEvent soft keys
-    private static final int FIRST_SOFT_KEY = 9;
-    private static final int LAST_SOFT_KEY = 12;
 
     public void enqueue(Job job, int priority) {
         Runnable after = null;
@@ -51,11 +49,14 @@ final class MenuDiagFilter extends BaseJobFilter {
                     };
                     drop = id == MenuDiag.HK_RETURN;
                 }
+            } else if (payload instanceof WheelButtonEvent) {
+                WheelButtonEvent wheel = (WheelButtonEvent) payload;
+                MenuDiag.log("wheel " + wheel.getKeyCode() + " source " + wheel.getKeySource() + " dir "
+                        + wheel.getDirection() + " steps " + wheel.getClickCount() + " screen " + MenuDiag.currentScreen());
             } else if (payload instanceof KeyEvent) {
-                int key = ((KeyEvent) payload).getKeyCode();
-                if (key >= FIRST_SOFT_KEY && key <= LAST_SOFT_KEY) {
-                    MenuDiag.log("soft key " + key + " screen " + MenuDiag.currentScreen());
-                }
+                KeyEvent key = (KeyEvent) payload;
+                MenuDiag.log("key " + key.getKeyCode() + " event " + key.getID() + " source " + key.getKeySource()
+                        + " screen " + MenuDiag.currentScreen());
             }
         } catch (Throwable t) {
             MenuDiag.log("filter failed", t);
