@@ -71,6 +71,7 @@ Found with the core's key log (Status, Key log) and `audi.dis`.
 - `KbdListener.updateKey` puts steering wheel keys on terminal 1 when the cluster uses Kombi protocol 1 (`KeyMap.kbdID2termID`), and console keys on terminal 0.
 - RADIO, MEDIA, MENU, BACK and the other console keys act through the hard key buttons of `ApplicationManagerGUI`, which only the main screen's window (terminal 0) has. A remapped console key must be sent on terminal 0. Mute works on either.
 - The remapper runs in the HMI event filter. It drops the original press and release and posts a `KeyEvent` or `WheelButtonEvent` the way `KbdListener` does. No firmware class is replaced.
+- Swapping the volume and left wheels, and reversing either one, works in the car by posting a `WheelButtonEvent` with the other wheel number or direction.
 - The cluster reads the view buttons itself: it still changes screens while the MMI is off. Only the MMI's copy of a key can be remapped.
 - CarPlay gets knob turns from the encoder (`TerminalModeDSIKeyEventsController.updateRotary` → `DSICarplaySafeProxy.postRotaryEvent`), not from HMI wheel events. Reversing the knob in CarPlay needs the proxy, which TOUCHCURSOR replaces.
 
