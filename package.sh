@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Packages the committed mib2-patcher folder as a zip that goes on the SD card as is:
 # mib2-patcher/ and mod/command.sh (the M.I.B. hook for installing without SSH).
-# Uses HEAD, so uncommitted changes are left out. Checks every patch jar against its .sha1.
+# Uses HEAD, so uncommitted changes are left out. Checks every train's MIB2PATCHER.jar against its .sha1.
 #
 # Usage: ./package.sh [name], e.g. ./package.sh MIB2-Patcher-v1.2.1
 # Writes build/sdcard (the card layout) and build/<name>.zip, by default MIB2-Patcher-v<patcher version>
@@ -21,8 +21,13 @@ mkdir -p "$STAGE/mod"
 git archive --format=tar HEAD mib2-patcher | tar -x -C "$STAGE"
 git show HEAD:mib2-patcher/command.sh > "$STAGE/mod/command.sh"
 
-# The installers refuse a jar that doesn't match its .sha1
-for sha in "$STAGE"/mib2-patcher/patches/*/*/*.jar.sha1; do
+# The installer refuses a jar that doesn't match its .sha1, and a train without its lsd.jxe.id
+for train in "$STAGE"/mib2-patcher/trains/*/; do
+    for f in MIB2PATCHER.jar MIB2PATCHER.jar.sha1 lsd.jxe.id; do
+        [ -f "$train$f" ] || { echo "error: ${train#$STAGE/}$f is missing" >&2; exit 1; }
+    done
+done
+for sha in "$STAGE"/mib2-patcher/trains/*/*.jar.sha1; do
     jar="${sha%.sha1}"
     if [ "$(sha1sum "$jar" | cut -d ' ' -f 1)" != "$(cat "$sha")" ]; then
         echo "error: ${jar#$STAGE/} does not match its .sha1, rebuild it with build.sh" >&2
