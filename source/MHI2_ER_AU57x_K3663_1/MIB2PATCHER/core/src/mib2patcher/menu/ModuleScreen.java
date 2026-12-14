@@ -14,7 +14,7 @@ import mib2patcher.Option;
  * values. On the module screen, options are grouped under greyed out section
  * headings, and the options of a page are one row that opens the page. An
  * option that requires another one is greyed out while that one is off. The
- * last row says when a change works, if not at once.
+ * last row, greyed out, says when a change works, if not at once.
  */
 final class ModuleScreen extends MenuScreen {
 
@@ -102,9 +102,9 @@ final class ModuleScreen extends MenuScreen {
             return;
         }
         if (this.module.getApply() == Module.APPLY_CARPLAY) {
-            add(new Row("Changes work after CarPlay reconnects", null));
+            add(Row.heading("Changes work after CarPlay reconnects"));
         } else if (this.module.getApply() == Module.APPLY_REBOOT) {
-            add(new Row("Changes work after an MMI reboot", null));
+            add(Row.heading("Changes work after an MMI reboot"));
         }
     }
 
