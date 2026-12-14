@@ -1,6 +1,7 @@
 package mib2patcher;
 
 import mib2patcher.buttons.Buttons;
+import mib2patcher.touchpad.Touchpad;
 
 /**
  * Every module in the jar. New class, not part of lsd.jxe.
@@ -10,7 +11,7 @@ import mib2patcher.buttons.Buttons;
  */
 public final class Modules {
 
-    private static final Module[] ALL = {Buttons.get()};
+    private static final Module[] ALL = {Buttons.get(), Touchpad.get()};
 
     private Modules() {
     }
