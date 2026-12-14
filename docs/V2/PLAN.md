@@ -32,6 +32,9 @@ Every Update / Uninstall action asks first:
 Afterwards the screen shows the result and asks to reboot now or later.
 The actions run the existing `patcher.sh` on the RCC (`on -f rcc`). The card gets a plain `mib2-patcher/VERSION` file for the version check.
 
+**Back row:** off by default. With `menu.back_row=on` in the installer config, every menu screen ends with a Back row, for cars whose BACK key does not reach the menu.
+The installer copies the value into `settings.conf`.
+
 ## Button remapper
 
 One module, **BUTTONS**, replaces JOKERBTN and TEL2ACP, and takes over the knob reverse from TOUCHCURSOR.
@@ -100,6 +103,6 @@ M.I.B.'s Run custom script stays the install method without SSH.
 2. Core: registry, settings file, log, kill switch.
 3. Modules: BUTTONS (JOKERBTN, TEL2ACP, knob), TOUCHCURSOR, NAVIGNORE, READYSOUND, MENUSCREEN.
 4. Menu screens, with prompts for Update / Uninstall.
-5. Installer: one `lsd.sh` block with the kill switch, v1 migration.
-6. Remove the GEM screens, per-patch installers, `config.txt` and per-patch jars. Update `build.sh`, `package.sh` and CI.
+5. Installer: one `lsd.sh` block with the kill switch, v1 migration, an installer config file on the card (`menu.back_row`, off by default).
+6. Remove the GEM screens, per-patch installers, the v1 `config.txt` and per-patch jars. Update `build.sh`, `package.sh` and CI.
 7. Docs: README around install, the menu, the kill switch and migration. A "write a module" section in DEVELOPMENT.md.
