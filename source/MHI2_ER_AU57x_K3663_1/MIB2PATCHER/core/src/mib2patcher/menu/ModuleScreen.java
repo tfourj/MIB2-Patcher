@@ -102,6 +102,10 @@ final class ModuleScreen extends MenuScreen {
         if (this.page != null) {
             return;
         }
+        String[] description = this.module.getDescription();
+        for (int i = 0; description != null && i < description.length; i++) {
+            add(Row.heading(description[i]));
+        }
         if (this.module.getApply() == Module.APPLY_CARPLAY) {
             add(Row.heading("Changes work after CarPlay reconnects"));
         } else if (this.module.getApply() == Module.APPLY_REBOOT) {

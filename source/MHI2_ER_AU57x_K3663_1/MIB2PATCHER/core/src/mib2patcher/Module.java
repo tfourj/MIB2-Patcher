@@ -49,6 +49,11 @@ public abstract class Module {
         return this.apply;
     }
 
+    /** Short lines that say what the module does, shown greyed out on its screen. None by default. */
+    public String[] getDescription() {
+        return new String[0];
+    }
+
     /** The module's options, shown under its switch. None by default. */
     public Option[] getOptions() {
         return NO_OPTIONS;
