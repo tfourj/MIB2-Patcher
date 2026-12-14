@@ -10,7 +10,7 @@ import java.io.InputStreamReader;
  * class, not part of lsd.jxe.
  *
  * Both versions are the VERSION="x.y.z" line of their patcher.sh, the same
- * line the patcher reads.
+ * line the patcher reads. A pre-release adds a suffix, like 2.0.0-beta1.
  */
 public final class Versions {
 
@@ -77,7 +77,11 @@ public final class Versions {
         return null;
     }
 
-    /** True if version a is newer than b (dotted numbers, like 1.10.0 > 1.9.2). */
+    /**
+     * True if version a is newer than b. The dotted numbers decide first (1.10.0 > 1.9.2). With the same numbers,
+     * a release is newer than its pre-releases, rc > beta > alpha, then the suffix number (beta2 > beta1).
+     * patcher.sh compares the same way.
+     */
     public static boolean isNewer(String a, String b) {
         if (a == null) {
             return false;
@@ -85,8 +89,8 @@ public final class Versions {
         if (b == null) {
             return true;
         }
-        int[] x = parse(a);
-        int[] y = parse(b);
+        int[] x = parse(base(a));
+        int[] y = parse(base(b));
         for (int i = 0; i < Math.max(x.length, y.length); i++) {
             int p = i < x.length ? x[i] : 0;
             int q = i < y.length ? y[i] : 0;
@@ -94,7 +98,51 @@ public final class Versions {
                 return p > q;
             }
         }
-        return false;
+        String sa = suffix(a);
+        String sb = suffix(b);
+        if (sa.length() == 0 || sb.length() == 0) {
+            return sa.length() == 0 && sb.length() > 0;
+        }
+        if (rank(sa) != rank(sb)) {
+            return rank(sa) > rank(sb);
+        }
+        return number(sa) > number(sb);
+    }
+
+    /** The numbers of a version, 2.0.0 of 2.0.0-beta1. */
+    private static String base(String version) {
+        int dash = version.indexOf('-');
+        return dash < 0 ? version : version.substring(0, dash);
+    }
+
+    /** The pre-release suffix of a version, beta1 of 2.0.0-beta1, empty for a release. */
+    private static String suffix(String version) {
+        int dash = version.indexOf('-');
+        return dash < 0 ? "" : version.substring(dash + 1);
+    }
+
+    /** The order of a pre-release suffix: alpha 1, beta 2, rc 3, anything else 0. */
+    private static int rank(String suffix) {
+        if (suffix.startsWith("alpha")) {
+            return 1;
+        }
+        if (suffix.startsWith("beta")) {
+            return 2;
+        }
+        return suffix.startsWith("rc") ? 3 : 0;
+    }
+
+    /** The number at the end of a pre-release suffix, 1 of beta1, 0 if it has none. */
+    private static int number(String suffix) {
+        int start = suffix.length();
+        while (start > 0 && Character.isDigit(suffix.charAt(start - 1))) {
+            start--;
+        }
+        int value = 0;
+        for (int i = start; i < suffix.length(); i++) {
+            value = value * 10 + (suffix.charAt(i) - '0');
+        }
+        return value;
     }
 
     private static int[] parse(String version) {
