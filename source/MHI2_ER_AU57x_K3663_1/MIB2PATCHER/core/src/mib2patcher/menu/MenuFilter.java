@@ -16,7 +16,8 @@ import mib2patcher.buttons.KeyRemapper;
  * - SK_SE (bottom right soft key) while MENU shows: opens the menu.
  * - BACK on a menu screen: goes up one screen. The event is dropped.
  * - MENU on a menu screen: closes the menu and goes on to the state machine.
- * - Every key event goes to the BUTTONS key remapper first.
+ * - Every key event goes to the BUTTONS key remapper first, except BACK and
+ *   MENU while the menu shows, so a remapped BACK or MENU can't lock the menu.
  *
  * Also runs work from other threads on the HMI thread (post). Every HMI event
  * passes here, so the checks are cheap and never throw.
@@ -26,6 +27,9 @@ final class MenuFilter extends BaseJobFilter implements KeyRemapper.Queue {
     // SMEventSystem
     static final int SK_SE = 134;
     private static final int HK_RETURN = 121;
+    // KeyEvent key codes of the console BACK and MENU keys
+    private static final int KEY_BACK = 15;
+    private static final int KEY_MENU = 59;
     private static final int HK_MENU = 1400;
     /** Setting of the key log: every key and wheel event goes to hmi.log, to find the codes of new buttons. */
     static final String KEY_LOG = "core.keylog";
@@ -65,7 +69,8 @@ final class MenuFilter extends BaseJobFilter implements KeyRemapper.Queue {
                 if (keyLog) {
                     logKey((KeyEvent) payload);
                 }
-                if (KeyRemapper.handle(job, (KeyEvent) payload, priority, this)) {
+                KeyEvent key = (KeyEvent) payload;
+                if (!keepsMenuKey(key) && KeyRemapper.handle(job, key, priority, this)) {
                     return;
                 }
             }
@@ -118,6 +123,12 @@ final class MenuFilter extends BaseJobFilter implements KeyRemapper.Queue {
             Log.log(what + " took " + (end - seen) + " ms: " + (start - seen) + " ms in the HMI queue, "
                     + (end - start) + " ms in the menu");
         }
+    }
+
+    // BACK and MENU of the console stay stock while the menu shows
+    private static boolean keepsMenuKey(KeyEvent event) {
+        int code = event.getKeyCode();
+        return (code == KEY_BACK || code == KEY_MENU) && Menu.isShowing();
     }
 
     /** Puts a key event the remapper held back into the queue after all. */
