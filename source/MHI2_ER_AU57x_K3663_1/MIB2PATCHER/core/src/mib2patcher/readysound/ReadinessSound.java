@@ -58,6 +58,14 @@ public final class ReadinessSound extends Module {
         return this.options;
     }
 
+    public String[] getDescription() {
+        return new String[] {
+            "Plays the heartbeat at ignition on,",
+            "also when the MMI starts with it on",
+            "Turn on the sound skips the adaptation"
+        };
+    }
+
     /**
      * Whether the audio management should load the readiness sound, given what
      * the adaptation says. Never throws: on an error it follows the adaptation.
