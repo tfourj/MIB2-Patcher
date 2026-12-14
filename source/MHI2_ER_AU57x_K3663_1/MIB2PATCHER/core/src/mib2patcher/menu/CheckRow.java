@@ -29,7 +29,7 @@ final class CheckRow extends CheckBoxWidget {
     // A knob press on this row that its release completes
     private boolean pressed = false;
 
-    /** A row with this text, ticked while ticked() is true, that runs action. */
+    /** A row with this text, ticked while ticked() is true, that runs action. Without one the knob does nothing. */
     CheckRow(String text, TickModel.Ticked ticked, RowAction action) {
         super();
         this.model = new TickModel(ticked);
@@ -66,7 +66,7 @@ final class CheckRow extends CheckBoxWidget {
     public void keyPressed(KeyEvent e) {
         if (!e.isConsumed() && e.getKeyCode() == KEY_KNOB) {
             e.consume(false);
-            this.pressed = isEnabled();
+            this.pressed = this.action != null && isEnabled();
             return;
         }
         super.keyPressed(e);
