@@ -3,14 +3,26 @@
 Mods for the Audi MHI2 MMI, in one jar with a settings menu in the MMI: **SETUP MMI → MIB2-Patcher**, or the MIB2-Patcher soft key at the bottom right of MENU.
 Each module can be turned on and off there, without reinstalling. M.I.B. or SSH is only needed for the first install; later versions install from the menu with any SD card or USB stick.
 
+| Firmware (train) | MU | Cars | Status |
+|---|---|---|---|
+| `MHI2_ER_AU57x_K3663_1` | MU1425 | A6/A7 C7 | ✅ Tested |
+
+The installer refuses any other firmware. To get yours added, [open an issue](https://github.com/tfourj/MIB2-Patcher/issues) with:
+
+- The train name and MU version, as M.I.B. shows them (also in the name of the M.I.B. backup folder, e.g. `MU1425-MHI2_ER_AU57x_K3663_1-...`).
+- The car, model year and whether it has CarPlay.
+- `lsd.jxe` of your firmware, as a download link (about 45 MB). It is in an M.I.B. backup, or copy it to the SD card over SSH:
+  `mount -uw /net/mmx/fs/sda0; cp /net/mmx/ifs/lsd.jxe /net/mmx/fs/sda0/`
+- `lsd.sh`, copied the same way from `/net/mmx/mnt/app/eso/hmi/lsd/lsd.sh`.
+
+Send only these files, not the whole M.I.B. backup: it holds the unit's passwords and coding.
+
 | Module | Does | Status |
 |---|---|---|
 | [Button Remapper](docs/V2/PLAN.md#button-remapper) | Sets the steering wheel and center console buttons to other functions, with separate settings while CarPlay shows. Can reverse the wheels and the MMI knob | ✅ Tested |
 | [Touchpad Cursor](docs/V2/PLAN.md#touchpad-cursor) | The MMI touchpad moves a cursor in CarPlay, a tap or a knob press clicks where it is | ✅ Tested |
 | [Keep MMI Navigation](docs/V2/PLAN.md#other-modules) | The MMI route guidance keeps running when a CarPlay app starts navigating | ✅ Tested |
 | [Readiness Sound](docs/V2/PLAN.md#other-modules) | The vehicle readiness sound plays at ignition on and when the MMI starts, also without the adaptation | ✅ Tested |
-
-Supported firmware: **`MHI2_ER_AU57x_K3663_1`** (MU1425, e.g. A6/A7 C7). The installer refuses any other firmware.
 
 > [!WARNING]
 > MIB2-Patcher was built by reverse engineering one unit's firmware and tested on one car. If something is wrong, the MMI screen software may not start (black screen, no GEM).
