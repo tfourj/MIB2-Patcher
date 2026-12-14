@@ -24,6 +24,12 @@ import mib2patcher.Patcher;
  * the release. If the key panel reports a long press first, the held press
  * goes on to voice control after all, followed by the long press. A double
  * press runs the function once more. Ported from the v1 JOKERBTN patch.
+ *
+ * A key is sent on the terminal the firmware gives its source
+ * (KbdListener.updateKey, KeyMap.kbdID2termID): center control keys on the
+ * main screen's terminal 0, steering wheel keys on terminal 1 when the
+ * cluster speaks Kombi protocol 1. A center control key on terminal 1 does
+ * nothing, as the main screen's hard key buttons never see it.
  */
 public final class KeyRemapper {
 
@@ -41,6 +47,12 @@ public final class KeyRemapper {
     private static final int HELD = 1;
     private static final int FORWARDED = 2;
     private static final int SWALLOW_RELEASE = 3;
+
+    // The main screen's terminal, and the cluster's (KeyMap.kbdID2termID)
+    private static final int MAIN_TERMINAL = 0;
+    private static final int CLUSTER_TERMINAL = 1;
+    // IFrameworkAccess.getKombiProtocol value that puts steering wheel keys on the cluster's terminal
+    private static final int KOMBI_PROTOCOL_CLUSTER_KEYS = 1;
 
     // Events sent here, passed through when they come back; more than this means some never did
     private static final int MAX_POSTED = 32;
@@ -176,10 +188,10 @@ public final class KeyRemapper {
             case Function.NOTHING:
                 return true;
             case Function.CARPLAY:
-                return CarPlay.open(event.getTerminalID(), lightTel);
+                return CarPlay.open(MAIN_TERMINAL, lightTel);
             default:
                 int ui = Function.carPlayScreen(function);
-                return ui != 0 && CarPlay.openScreen(event.getTerminalID(), ui, lightTel);
+                return ui != 0 && CarPlay.openScreen(MAIN_TERMINAL, ui, lightTel);
         }
     }
 
@@ -191,7 +203,18 @@ public final class KeyRemapper {
         }
     }
 
-    // Sends a key event on the terminal of the original, the way KbdListener sends real ones
+    // The terminal the firmware gives keys from source: the original's if it came from there
+    private static int terminal(IFrameworkAccess framework, int source, KeyEvent original) {
+        if (source == original.getKeySource()) {
+            return original.getTerminalID();
+        }
+        if (source == Buttons.SOURCE_STEERING_WHEEL && framework.getKombiProtocol() == KOMBI_PROTOCOL_CLUSTER_KEYS) {
+            return CLUSTER_TERMINAL;
+        }
+        return MAIN_TERMINAL;
+    }
+
+    // Sends a key event on the terminal of its source, the way KbdListener sends real ones
     private static boolean post(int key, int source, int id, KeyEvent original) {
         try {
             IFrameworkAccess framework = Patcher.framework();
@@ -199,7 +222,7 @@ public final class KeyRemapper {
                 return false;
             }
             HMIService hmi = framework.getHMIService();
-            int terminalId = original.getTerminalID();
+            int terminalId = terminal(framework, source, original);
             KeyEvent event = new KeyEvent(hmi.getRootWindow(terminalId), id, framework.getMonotonicTime(), key,
                     terminalId, source);
             if (POSTED.size() >= MAX_POSTED) {
