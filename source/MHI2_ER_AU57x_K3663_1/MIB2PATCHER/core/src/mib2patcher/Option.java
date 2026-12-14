@@ -1,0 +1,69 @@
+package mib2patcher;
+
+/**
+ * A setting of a module with a fixed list of values, shown in the menu as a
+ * row that opens the list. New class, not part of lsd.jxe.
+ *
+ * The value is stored as "<module>.<key>=<value>" in the settings file.
+ */
+public final class Option {
+
+    private final String key;
+    private final String label;
+    private final String[] values;
+    private final String[] labels;
+    private final int defaultIndex;
+
+    /**
+     * @param key setting name within the module, e.g. "joker"
+     * @param label row text, e.g. "Joker button"
+     * @param values the stored values, e.g. {"stock", "next"}
+     * @param labels the menu texts of the values, same order
+     * @param defaultIndex the value used until the menu changes it
+     */
+    public Option(String key, String label, String[] values, String[] labels, int defaultIndex) {
+        this.key = key;
+        this.label = label;
+        this.values = values;
+        this.labels = labels;
+        this.defaultIndex = defaultIndex;
+    }
+
+    public String getKey() {
+        return this.key;
+    }
+
+    public String getLabel() {
+        return this.label;
+    }
+
+    public String[] getLabels() {
+        return this.labels;
+    }
+
+    /** Index of the stored value of module, or the default if it is unknown. */
+    public int getIndex(Module module) {
+        String value = Settings.get(settingKey(module), this.values[this.defaultIndex]);
+        for (int i = 0; i < this.values.length; i++) {
+            if (this.values[i].equals(value)) {
+                return i;
+            }
+        }
+        return this.defaultIndex;
+    }
+
+    /** The stored value of module, or the default. */
+    public String getValue(Module module) {
+        return this.values[getIndex(module)];
+    }
+
+    public void setIndex(Module module, int index) {
+        if (index >= 0 && index < this.values.length) {
+            Settings.set(settingKey(module), this.values[index]);
+        }
+    }
+
+    private String settingKey(Module module) {
+        return module.getId() + "." + this.key;
+    }
+}

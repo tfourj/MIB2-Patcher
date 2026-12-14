@@ -1,0 +1,40 @@
+package mib2patcher;
+
+/**
+ * Every module in the jar. New class, not part of lsd.jxe.
+ *
+ * A module is added to ALL; the menu lists them in this order. The firmware
+ * classes a module replaces ask Modules.isOn(id).
+ */
+public final class Modules {
+
+    private static final Module[] ALL = {};
+
+    private Modules() {
+    }
+
+    public static Module[] all() {
+        return ALL;
+    }
+
+    /** The module with this id, or null. */
+    public static Module get(String id) {
+        for (int i = 0; i < ALL.length; i++) {
+            if (ALL[i].getId().equals(id)) {
+                return ALL[i];
+            }
+        }
+        return null;
+    }
+
+    /** True if the module is on. Never throws: on an error the firmware behaves as stock. */
+    public static boolean isOn(String id) {
+        try {
+            Module module = get(id);
+            return module != null && module.isOn();
+        } catch (Throwable t) {
+            Log.log("module " + id + " check failed", t);
+            return false;
+        }
+    }
+}
