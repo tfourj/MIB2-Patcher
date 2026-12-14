@@ -74,6 +74,7 @@ Found with the core's key log (Status, Key log) and `audi.dis`.
 - Swapping the volume and left wheels, and reversing either one, works in the car by posting a `WheelButtonEvent` with the other wheel number or direction.
 - The cluster reads the view buttons itself: it still changes screens while the MMI is off. Only the MMI's copy of a key can be remapped.
 - CarPlay gets knob turns from the encoder (`TerminalModeDSIKeyEventsController.updateRotary` → `DSICarplaySafeProxy.postRotaryEvent`), not from HMI wheel events. Reversing the knob in CarPlay needs the proxy, which TOUCHCURSOR replaces.
+- There is no play/pause key. `KeyEvent` has no such key code, and `TerminalModeDSIKeyEventsController.getKeyId` only sends the knob, BACK, the joystick and the touchpad soft keys to CarPlay. `DSICarplay` does take `BUTTON_PLAY_PAUSE` (15), `BUTTON_PLAY` and `BUTTON_PAUSE`, so the Play / Pause function sends that to the iPhone itself.
 
 ## Touchpad cursor
 
@@ -86,6 +87,12 @@ The v1 TOUCHCURSOR findings ([docs/TOUCHCURSOR/FINDINGS.md](../TOUCHCURSOR/FINDI
 - The event filter sees events when they are queued, on the thread that posts them. The cursor decides there whether to swallow an event and does its work in a posted `RunnableEvent` on the HMI thread.
 - `Path.appendEllipse(cx, cy, width, height)` takes the centre (`WizardWidgetD4.initializePaths`).
 - Tested in the car: the ring cursor works, and so does the MMI knob reverse.
+
+## Menu overlay
+
+- The stock popup background (`DecoratorWidget` 0,0,800,480, bitmap 8227, decorator type 1, as `BluetoothScreenBag3` popups have it) draws nothing on the menu screens: the overlay was transparent in the car.
+- `DecoratorWidget.render` draws whatever `getCurrentBitmap()` returns into its own composite, in its place among the screen's widgets. `OverlayPanel` overrides it with a texture drawn by `Graphics2D`, like the cursor ring.
+- Widgets added after the list draw on top of it. Hiding the list while the overlay shows works.
 
 ## Running commands from the menu
 
