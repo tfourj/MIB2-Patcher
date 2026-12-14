@@ -7,7 +7,6 @@ import mib2patcher.Modules;
 final class ModulesScreen extends MenuScreen {
 
     private final ModuleScreen[] screens;
-    private Row[] rows;
 
     ModulesScreen(MenuScreen parent) {
         super("Modules", parent);
@@ -22,18 +21,8 @@ final class ModulesScreen extends MenuScreen {
         if (this.screens.length == 0) {
             add(new Row("No modules in this version", null));
         }
-        this.rows = new Row[this.screens.length];
         for (int i = 0; i < this.screens.length; i++) {
-            this.rows[i] = MainScreen.opener("", this.screens[i]);
-            add(this.rows[i]);
-        }
-        update();
-    }
-
-    protected void update() {
-        for (int i = 0; this.rows != null && i < this.rows.length; i++) {
-            Module module = this.screens[i].getModule();
-            this.rows[i].setText(module.getName() + ": " + (module.isSwitchedOn() ? "On" : "Off"));
+            add(MainScreen.opener(this.screens[i].getModule().getName(), this.screens[i]));
         }
     }
 }
