@@ -40,7 +40,7 @@ The unit copy remembers it. `patcher.sh` on the card only runs `update` itself a
 | `docs/CARPLAY2KOMBI/` | Findings on showing CarPlay in the cluster (experimental, not one of the patches) |
 | `source/<train>/CARPLAY2KOMBI/native/` | Experimental C hook that streams CarPlay to the cluster, installed by hand (see its findings) |
 | `source/<train>/TOUCHCURSOR/diag/` | Experimental touchpad diagnostic jar (TOUCHDIAG) and its installer, installed by hand (see the TOUCHCURSOR findings) |
-| `source/<train>/MIB2PATCHER/core/` | MIB2-Patcher v2 core jar (MIB2PATCHER): menu, settings, module registry, kill switch, and a development installer |
+| `source/<train>/MIB2PATCHER/core/` | MIB2-Patcher v2 core jar (MIB2PATCHER): menu, settings, module registry, kill switch, the Button Remapper module, and a development installer |
 | `source/<train>/MIB2PATCHER/diag/` | Experimental v2 menu diagnostic jar (MENUDIAG) and its installer, installed by hand (see the v2 findings) |
 | `docs/V2/` | Plan and findings for MIB2-Patcher v2 (settings menu, modules) |
 | `tools/jxe/` | Python tools for reading the firmware, see [TOOLS.md](TOOLS.md) |
