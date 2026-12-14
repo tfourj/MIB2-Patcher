@@ -1,0 +1,65 @@
+package de.audi.tghu.audio.earlyapp;
+
+import de.audi.atip.interapp.def.NullRingTonePlayer;
+import de.audi.atip.log.LogChannel;
+import de.audi.tghu.waveplayer.RingTonePlayer;
+import de.audi.tghu.waveplayer.WavePlayerLog;
+import mib2patcher.Log;
+
+/**
+ * Replacement for de.audi.tghu.audio.earlyapp.WelcomeSoundPlayer from lsd.jxe
+ * (MHI2_ER_AU57x_K3663_1, MU1425): plays the readiness sound tone.
+ *
+ * Rebuilt 1:1 from the original bytecode. play() also logs the tone request
+ * and what the wave player reports back, to find out why the sound can stay
+ * silent although its audio connection opens. Loaded ahead of lsd.jxe with
+ * -Xbootclasspath/p:, so fields and method signatures must stay identical.
+ */
+public class WelcomeSoundPlayer {
+
+    // LogChannel.log level and message IDs of the original
+    private static final int LOG_LEVEL = 10000000;
+    private static final int LOG_PLAY = 1758;
+    private static final int LOG_STOP = 1759;
+    // DSIWavePlayer.TONEID_HEARTBEAT
+    private static final int TONE_HEARTBEAT = 10;
+
+    private RingTonePlayer welcomeSoundPlayer;
+    private final LogChannel lc;
+    private final int playMode;
+
+    public WelcomeSoundPlayer(LogChannel lc, int playMode) {
+        this.lc = lc;
+        this.playMode = playMode;
+        this.welcomeSoundPlayer = new NullRingTonePlayer(lc);
+    }
+
+    public void registerService(Object service) {
+        if (service instanceof RingTonePlayer) {
+            this.welcomeSoundPlayer = (RingTonePlayer) service;
+        }
+    }
+
+    public void deregisterService(Object service) {
+        if (service instanceof RingTonePlayer) {
+            this.welcomeSoundPlayer = new NullRingTonePlayer(this.lc);
+        }
+    }
+
+    public void play() {
+        this.lc.log(LOG_LEVEL, LOG_PLAY);
+        RingTonePlayer player = this.welcomeSoundPlayer;
+        try {
+            Log.log("readysound: play tone " + TONE_HEARTBEAT + " mode " + this.playMode + " on " + player);
+            WavePlayerLog.watch("readysound", player);
+        } catch (Throwable t) {
+            // Logging must never stop the sound
+        }
+        player.playTone(this.playMode, TONE_HEARTBEAT);
+    }
+
+    public void stop() {
+        this.lc.log(LOG_LEVEL, LOG_STOP);
+        this.welcomeSoundPlayer.abort();
+    }
+}
