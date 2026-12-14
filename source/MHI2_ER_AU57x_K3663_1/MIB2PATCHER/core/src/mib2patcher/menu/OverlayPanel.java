@@ -28,8 +28,9 @@ final class OverlayPanel extends DecoratorWidget {
     private static final int BORDER_COLOR = 0xFFA0A0A0;
     private static final float BORDER_WIDTH = 2.0f;
     private static final float CORNER = 12.0f;
-    // HWGManager.getTexture format, as for the cursor ring
-    private static final int TEXTURE_FORMAT = 3;
+    // Bitmap.RGBA, as the stock nav tooltip frame (NaviMapInfoTextWidget.renderToolTip).
+    // Not Bitmap.ALPHA (3): that keeps only the alpha, so the box came out see-through.
+    private static final int TEXTURE_FORMAT = 1;
     // Graphics2D.RENDERING_QUALITY_BEST: smooth edges
     private static final int QUALITY_BEST = 4610;
     private static final int TERMINAL = 0;
