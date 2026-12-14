@@ -16,6 +16,7 @@ final class Function {
     static final int KEY_MED = 2;
     static final int KEY_TEL = 4;
     static final int KEY_NAV = 5;
+    static final int KEY_CAR = 7;
     static final int KEY_PREV = 13;
     static final int KEY_NEXT = 14;
     static final int KEY_BACK = 15;

@@ -30,15 +30,18 @@ public final class Buttons extends Module {
 
     // The keys: setting, menu text, section, HMI key code and source. KEY_PTT is the voice button
     private static final String[] KEY_IDS = {"view_left", "view_right", "volume_press", "info", "voice", "joker",
-        "tel", "nav", "radio", "media"};
+        "tel", "nav", "radio", "media", "car", "menu", "back", "skip_back", "skip_forward"};
     private static final String[] KEY_LABELS = {"View left", "View right", "Volume wheel, press",
-        "NAV (nav announcement)", "Voice, short press", "Joker (star)", "TEL", "NAV", "RADIO", "MEDIA"};
+        "NAV (nav announcement)", "Voice, short press", "Joker (star)", "TEL", "NAV", "RADIO", "MEDIA", "CAR",
+        "MENU", "BACK", "Skip back (by volume knob)", "Skip forward (by volume knob)"};
     private static final int[] KEY_CODES = {Function.KEY_LEFT, Function.KEY_RIGHT, Function.KEY_MUTE,
         Function.KEY_INFO, Function.KEY_PTT, Function.KEY_JOKER1, Function.KEY_TEL, Function.KEY_NAV,
-        Function.KEY_TUN, Function.KEY_MED};
+        Function.KEY_TUN, Function.KEY_MED, Function.KEY_CAR, Function.KEY_RSE_MENU, Function.KEY_BACK,
+        Function.KEY_PREV, Function.KEY_NEXT};
     private static final int[] KEY_SOURCES = {SOURCE_STEERING_WHEEL, SOURCE_STEERING_WHEEL, SOURCE_STEERING_WHEEL,
         SOURCE_STEERING_WHEEL, SOURCE_STEERING_WHEEL, SOURCE_STEERING_WHEEL, SOURCE_CONSOLE, SOURCE_CONSOLE,
-        SOURCE_CONSOLE, SOURCE_CONSOLE};
+        SOURCE_CONSOLE, SOURCE_CONSOLE, SOURCE_CONSOLE, SOURCE_CONSOLE, SOURCE_CONSOLE, SOURCE_CONSOLE,
+        SOURCE_CONSOLE};
     private static final int FIRST_CONSOLE_KEY = 6;
 
     /** Index of the voice button in the key list; its long press stays stock. */
