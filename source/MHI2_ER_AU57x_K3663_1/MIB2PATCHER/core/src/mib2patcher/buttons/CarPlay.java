@@ -19,6 +19,10 @@ final class CarPlay {
     static final int UI_NAVIGATION = 3;
     static final int UI_MEDIA = 4;
     static final int UI_MEDIA_NOWPLAYING = 5;
+    // DSICarplay.BUTTON_PLAY_PAUSE, and the states postButtonEvent takes
+    static final int BUTTON_PLAY_PAUSE = 15;
+    private static final int BUTTON_PRESSED = 0;
+    private static final int BUTTON_RELEASED = 1;
 
     // System state machine event that shows terminal mode (SMEventSystem)
     private static final int SWITCH_TO_TERMINAL_MODE = 1903;
@@ -78,8 +82,7 @@ final class CarPlay {
     static boolean openScreen(int terminalId, int ui, boolean lightTel) {
         try {
             IFrameworkAccess framework = Patcher.framework();
-            if (framework == null || framework.getHmiServiceApp().getChoiceModel(ACTIVE_SMARTPHONE_DEVICE_CHOICE)
-                    .getValue() != ACTIVE_DEVICE_CARPLAY) {
+            if (!isActive(framework)) {
                 return false;
             }
             BundleContext context = framework.getBundleCxt();
@@ -101,5 +104,44 @@ final class CarPlay {
             Log.log("buttons: CarPlay screen not opened", t);
             return false;
         }
+    }
+
+    /**
+     * Sends a press and release of a media button to the iPhone, as a CarPlay
+     * steering wheel button would. Only while a CarPlay device is active.
+     * Never throws.
+     */
+    static boolean pressButton(int button) {
+        try {
+            IFrameworkAccess framework = Patcher.framework();
+            if (!isActive(framework)) {
+                return false;
+            }
+            BundleContext context = framework.getBundleCxt();
+            ServiceReference ref = context.getServiceReference(DSI_CARPLAY);
+            if (ref == null) {
+                return false;
+            }
+            try {
+                DSICarplay carplay = (DSICarplay) context.getService(ref);
+                if (carplay == null) {
+                    return false;
+                }
+                carplay.postButtonEvent(button, BUTTON_PRESSED);
+                carplay.postButtonEvent(button, BUTTON_RELEASED);
+            } finally {
+                context.ungetService(ref);
+            }
+            return true;
+        } catch (Throwable t) {
+            Log.log("buttons: CarPlay button " + button + " not sent", t);
+            return false;
+        }
+    }
+
+    /** True while a CarPlay device is connected and active. */
+    static boolean isActive(IFrameworkAccess framework) {
+        return framework != null && framework.getHmiServiceApp().getChoiceModel(ACTIVE_SMARTPHONE_DEVICE_CHOICE)
+                .getValue() == ACTIVE_DEVICE_CARPLAY;
     }
 }
