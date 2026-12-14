@@ -9,8 +9,9 @@ import mib2patcher.Log;
 /**
  * A row like the stock SETUP MMI rows. New class, not part of lsd.jxe.
  *
- * With an action it shows the stock arrow and runs the action on the knob
- * press instead of firing a state machine event. Without one it is a line of
+ * With an action it shows the stock arrow and runs the action when the knob
+ * is released instead of firing a state machine event. Not on the press: the
+ * MMI reboot combo presses the knob and never releases it. Without one it is a line of
  * text, e.g. a status value. A heading is a text line greyed out like a
  * disabled stock row, so it doesn't read as something to pick.
  */
@@ -24,6 +25,8 @@ public final class Row extends SubmenuWidget {
 
     private final int textKey;
     private RowAction action;
+    // A knob press on this row that its release completes
+    private boolean pressed = false;
 
     /** A row with this text that runs action, or a text line if action is null. */
     public Row(String text, RowAction action) {
@@ -62,10 +65,21 @@ public final class Row extends SubmenuWidget {
 
     public void keyPressed(KeyEvent e) {
         if (!e.isConsumed() && e.getKeyCode() == KEY_KNOB) {
-            // true: the screen repaints after the press, so a changed text shows at once
+            e.consume(false);
+            this.pressed = this.action != null;
+            return;
+        }
+        super.keyPressed(e);
+    }
+
+    public void keyReleased(KeyEvent e) {
+        if (!e.isConsumed() && e.getKeyCode() == KEY_KNOB) {
+            // true: the screen repaints after the release, so a changed text shows at once
             e.consume(true);
             RowAction current = this.action;
-            if (current != null) {
+            boolean wasPressed = this.pressed;
+            this.pressed = false;
+            if (current != null && wasPressed) {
                 try {
                     current.pressed(this.terminal == null ? 0 : this.terminal.getTerminalID());
                 } catch (Throwable t) {
@@ -74,7 +88,7 @@ public final class Row extends SubmenuWidget {
             }
             return;
         }
-        super.keyPressed(e);
+        super.keyReleased(e);
     }
 
     /** Redraws the row text. setTextId drops the cached text of the label cell. */

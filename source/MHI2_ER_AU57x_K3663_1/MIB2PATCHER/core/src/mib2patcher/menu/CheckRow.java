@@ -13,8 +13,10 @@ import mib2patcher.Log;
  * part of lsd.jxe.
  *
  * Its model gives 1 while its value is selected and 0 otherwise: with no
- * mapping, CheckBoxWidget ticks the box for any value above 0. The knob press
- * runs the action instead of telling the model.
+ * mapping, CheckBoxWidget ticks the box for any value above 0. The knob runs
+ * the action instead of telling the model, on its release: the MMI reboot combo
+ * (MENU, knob and the top right button held) presses the knob but never lets
+ * go, so it doesn't switch the row that has the focus.
  */
 final class CheckRow extends CheckBoxWidget {
 
@@ -26,6 +28,8 @@ final class CheckRow extends CheckBoxWidget {
 
     private final Model model;
     private final RowAction action;
+    // A knob press on this row that its release completes
+    private boolean pressed = false;
 
     /** A row with this text, ticked while ticked() is true, that runs action. */
     CheckRow(String text, Ticked ticked, RowAction action) {
@@ -68,11 +72,21 @@ final class CheckRow extends CheckBoxWidget {
 
     public void keyPressed(KeyEvent e) {
         if (!e.isConsumed() && e.getKeyCode() == KEY_KNOB) {
-            // true: the screen repaints after the press, so the box shows its new state at once
+            e.consume(false);
+            this.pressed = isEnabled();
+            return;
+        }
+        super.keyPressed(e);
+    }
+
+    public void keyReleased(KeyEvent e) {
+        if (!e.isConsumed() && e.getKeyCode() == KEY_KNOB) {
+            // true: the screen repaints after the release, so the box shows its new state at once
             e.consume(true);
-            if (!isEnabled()) {
+            if (!this.pressed || !isEnabled()) {
                 return;
             }
+            this.pressed = false;
             try {
                 this.action.pressed(this.terminal == null ? 0 : this.terminal.getTerminalID());
             } catch (Throwable t) {
@@ -80,7 +94,7 @@ final class CheckRow extends CheckBoxWidget {
             }
             return;
         }
-        super.keyPressed(e);
+        super.keyReleased(e);
     }
 
     /** Ticks or clears the box to match the value now. */
