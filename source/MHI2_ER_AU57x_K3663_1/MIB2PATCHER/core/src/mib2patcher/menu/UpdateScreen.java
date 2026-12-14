@@ -10,6 +10,9 @@ import mib2patcher.Versions;
  * Every action asks first, showing the installed version and the one on the
  * card, then runs patcher.sh in the background and reports how it ended. The
  * update runs the patcher on the card, uninstall the copy on the unit.
+ *
+ * The versions are read in the background too: reading the SD card on the HMI
+ * thread froze the screen.
  */
 final class UpdateScreen extends MenuScreen {
 
@@ -40,15 +43,30 @@ final class UpdateScreen extends MenuScreen {
         }));
     }
 
-    private void askUpdate(boolean force, int terminal) {
-        String title = force ? "Force update" : "Update";
+    private void askUpdate(final boolean force, int terminal) {
+        final String title = force ? "Force update" : "Update";
         if (this.running) {
             showRunning(title, terminal);
             return;
         }
-        String installed = Versions.installed();
-        final String script = Versions.cardScript();
-        String card = Versions.read(script);
+        this.prompt.ask(title, new String[] {"Checking SD1, SD2 and USB..."}, null, null, "Back");
+        Menu.open(this.prompt, terminal);
+        inBackground(new Runnable() {
+            public void run() {
+                final String installed = Versions.installed();
+                final String script = Versions.cardScript();
+                final String card = Versions.read(script);
+                Menu.post(new Runnable() {
+                    public void run() {
+                        showUpdate(title, force, installed, script, card);
+                    }
+                });
+            }
+        });
+    }
+
+    // Runs on the HMI thread with the versions read in the background
+    private void showUpdate(String title, boolean force, String installed, final String script, String card) {
         String installedLine = "Installed: " + (installed != null ? installed : "none");
         if (script == null || card == null) {
             this.prompt.ask(title, new String[] {installedLine, "No mib2-patcher folder on SD1, SD2 or USB"},
@@ -70,7 +88,6 @@ final class UpdateScreen extends MenuScreen {
                         "Back");
             }
         }
-        Menu.open(this.prompt, terminal);
     }
 
     private void askUninstall(int terminal) {
@@ -78,7 +95,22 @@ final class UpdateScreen extends MenuScreen {
             showRunning("Uninstall", terminal);
             return;
         }
-        final String installed = Versions.installed();
+        this.prompt.ask("Uninstall", new String[] {"Checking the installed version..."}, null, null, "Back");
+        Menu.open(this.prompt, terminal);
+        inBackground(new Runnable() {
+            public void run() {
+                final String installed = Versions.installed();
+                Menu.post(new Runnable() {
+                    public void run() {
+                        showUninstall(installed);
+                    }
+                });
+            }
+        });
+    }
+
+    // Runs on the HMI thread with the version read in the background
+    private void showUninstall(final String installed) {
         if (installed == null) {
             this.prompt.ask("Uninstall", new String[] {"MIB2-Patcher is not installed"}, null, null, "Back");
         } else {
@@ -89,7 +121,12 @@ final class UpdateScreen extends MenuScreen {
                     }
                 }, "Cancel");
         }
-        Menu.open(this.prompt, terminal);
+    }
+
+    private static void inBackground(Runnable work) {
+        Thread thread = new Thread(work, "MIB2PatcherVersions");
+        thread.setDaemon(true);
+        thread.start();
     }
 
     private void showRunning(String title, int terminal) {

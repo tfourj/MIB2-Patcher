@@ -155,10 +155,12 @@ public final class Menu {
                 Log.log("menu not ready");
                 return;
             }
+            long start = System.currentTimeMillis();
             screen.shown();
             int id = bundle.getId() * 10000 + screen.getIndex();
             HMIServiceSM sm = (HMIServiceSM) framework.getHMIService();
             sm.showScreen(terminal, 0, id, false, false, new int[] {id}, false, new int[0]);
+            logIfSlow("opening " + screen.getTitle(), start);
         } catch (Throwable t) {
             Log.log("opening " + screen.getTitle() + " failed", t);
         }
@@ -191,6 +193,14 @@ public final class Menu {
             }
         } catch (Throwable t) {
             Log.log("closing the menu failed", t);
+        }
+    }
+
+    // The HMI thread must not wait: anything slower than this goes to the log
+    private static void logIfSlow(String what, long start) {
+        long took = System.currentTimeMillis() - start;
+        if (took > 200) {
+            Log.log(what + " took " + took + " ms");
         }
     }
 
@@ -242,6 +252,7 @@ public final class Menu {
             if (menuScreen == null || settingsFactory == null) {
                 return null;
             }
+            long start = System.currentTimeMillis();
             Screen screen = settingsFactory.newSetupMainScreen(terminal);
             ScreenWidget widget = (ScreenWidget) screen;
             widget.setID(screenId);
@@ -267,6 +278,7 @@ public final class Menu {
             if (title instanceof AbstractLabelWidget) {
                 menuScreen.setTitleLabel((AbstractLabelWidget) title);
             }
+            logIfSlow("building " + menuScreen.getTitle(), start);
             return screen;
         } catch (Throwable t) {
             Log.log("building screen " + index + " failed", t);
