@@ -157,10 +157,15 @@ public final class Menu {
             }
             long start = System.currentTimeMillis();
             screen.shown();
+            long shown = System.currentTimeMillis();
             int id = bundle.getId() * 10000 + screen.getIndex();
             HMIServiceSM sm = (HMIServiceSM) framework.getHMIService();
             sm.showScreen(terminal, 0, id, false, false, new int[] {id}, false, new int[0]);
-            logIfSlow("opening " + screen.getTitle(), start);
+            long end = System.currentTimeMillis();
+            if (end - start > SLOW_MS) {
+                Log.log("opening " + screen.getTitle() + " took " + (end - start) + " ms: " + (shown - start)
+                        + " ms updating rows, " + (end - shown) + " ms in showScreen");
+            }
         } catch (Throwable t) {
             Log.log("opening " + screen.getTitle() + " failed", t);
         }
@@ -197,12 +202,10 @@ public final class Menu {
     }
 
     // The HMI thread must not wait: anything slower than this goes to the log
-    private static void logIfSlow(String what, long start) {
-        long took = System.currentTimeMillis() - start;
-        if (took > 200) {
-            Log.log(what + " took " + took + " ms");
-        }
-    }
+    private static final long SLOW_MS = 100;
+    // ScreenCacheImpl: 0 keeps a screen until the whole cache is cleared, 1 (the default) keeps the last 8 per
+    // application and trims to 3 when another application shows, 2 never keeps it
+    private static final int CACHE_KEEP = 0;
 
     /** Runs work on the HMI thread, e.g. row updates from a background thread. */
     static void post(Runnable work) {
@@ -256,6 +259,8 @@ public final class Menu {
             Screen screen = settingsFactory.newSetupMainScreen(terminal);
             ScreenWidget widget = (ScreenWidget) screen;
             widget.setID(screenId);
+            // Showing a new screen object costs about a second, building it only a few ms
+            widget.setCacheBehaviour(CACHE_KEEP);
             AbstractWidget list = find(widget, "menu");
             if (list == null) {
                 Log.log("building " + menuScreen.getTitle() + ": no menu widget");
@@ -278,7 +283,13 @@ public final class Menu {
                 menuScreen.setTitleLabel((AbstractLabelWidget) title);
             }
             menuScreen.addWidgets(widget);
-            logIfSlow("building " + menuScreen.getTitle(), start);
+            long took = System.currentTimeMillis() - start;
+            if (menuScreen.countBuild() > 1) {
+                // Kept screens should not be built again: say who asked
+                Log.log("built " + menuScreen.getTitle() + " again in " + took + " ms", new Throwable("rebuild"));
+            } else if (took > SLOW_MS) {
+                Log.log("built " + menuScreen.getTitle() + " in " + took + " ms");
+            }
             return screen;
         } catch (Throwable t) {
             Log.log("building screen " + index + " failed", t);

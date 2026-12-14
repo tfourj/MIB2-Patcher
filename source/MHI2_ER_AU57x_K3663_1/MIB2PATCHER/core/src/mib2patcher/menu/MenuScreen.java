@@ -21,6 +21,7 @@ public abstract class MenuScreen {
     private final MenuScreen parent;
     private final int index;
     private final Vector rows = new Vector();
+    private int builds = 0;
 
     /** A screen with this title. BACK goes to parent, or closes the menu if it is null. */
     protected MenuScreen(String title, MenuScreen parent) {
@@ -71,6 +72,11 @@ public abstract class MenuScreen {
         this.rows.removeAllElements();
         createRows(terminal);
         return this.rows;
+    }
+
+    /** Counts a build of the screen; returns how many there were. */
+    final int countBuild() {
+        return ++this.builds;
     }
 
     final Vector getRows() {
