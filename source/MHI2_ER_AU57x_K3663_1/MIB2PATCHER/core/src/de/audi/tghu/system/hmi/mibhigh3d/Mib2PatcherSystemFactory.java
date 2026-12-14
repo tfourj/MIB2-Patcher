@@ -4,6 +4,7 @@ import de.audi.atip.base.IFrameworkAccess;
 import de.audi.atip.hmi.view.Screen;
 import de.audi.tghu.hmi.view.LabelWidget;
 import de.audi.tghu.hmi.view.d4.SoftKeyWidgetD4;
+import mib2patcher.clustermedia.ClusterMedia;
 import mib2patcher.menu.Menu;
 
 /**
@@ -34,6 +35,7 @@ public class Mib2PatcherSystemFactory extends SystemScreenFactory {
     public Mib2PatcherSystemFactory(IFrameworkAccess framework) {
         super(framework);
         Menu.start(framework);
+        ClusterMedia.start(framework);
     }
 
     protected Screen createScreen(int screenId, int terminalId) {
