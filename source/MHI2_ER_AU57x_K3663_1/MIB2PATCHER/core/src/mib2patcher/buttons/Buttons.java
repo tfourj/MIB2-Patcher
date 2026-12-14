@@ -178,9 +178,12 @@ public final class Buttons extends Module {
         return isOn() && this.mediaInCarPlay.getIndex(this) == 1;
     }
 
-    /** True while the joker keeps its stock function, so the CarPlay skip may act on it. */
-    public boolean jokerIsStock() {
-        return !isOn() || functionKey(this.joker) == STOCK;
+    /**
+     * True if the joker, while it keeps its stock function, also skips in
+     * CarPlay. Stock terminal mode ignores the joker.
+     */
+    public boolean jokerSkipsInCarPlay() {
+        return isOn() && functionKey(this.joker) == STOCK;
     }
 
     private int functionKey(Option option) {
