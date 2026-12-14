@@ -68,7 +68,8 @@ final class CheckRow extends CheckBoxWidget {
 
     public void keyPressed(KeyEvent e) {
         if (!e.isConsumed() && e.getKeyCode() == KEY_KNOB) {
-            e.consume(false);
+            // true: the screen repaints after the press, so the box shows its new state at once
+            e.consume(true);
             if (!isEnabled()) {
                 return;
             }
