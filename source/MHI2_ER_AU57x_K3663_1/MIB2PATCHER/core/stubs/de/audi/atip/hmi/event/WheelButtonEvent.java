@@ -7,6 +7,11 @@ public class WheelButtonEvent extends KeyEvent {
         super(listener, id, when, keyCode, terminalId, keySource);
     }
 
+    public WheelButtonEvent(ATIPEventListener listener, int id, long when, int keyCode, int direction, int steps,
+            int terminalId, int keySource) {
+        super(listener, id, when, keyCode, terminalId, keySource);
+    }
+
     public final int getDirection() {
         return 0;
     }
