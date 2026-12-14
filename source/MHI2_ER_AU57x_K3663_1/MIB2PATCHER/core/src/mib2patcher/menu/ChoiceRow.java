@@ -3,7 +3,10 @@ package mib2patcher.menu;
 import de.audi.atip.hmi.event.KeyEvent;
 import de.audi.atip.hmi.event.ModelUpdateEvent;
 import de.audi.atip.hmi.modelaccess.HMIModelGUI;
+import de.audi.atip.hmi.view.Screen;
 import de.audi.tghu.hmi.view.ComboBoxWidget;
+import de.audi.tghu.hmi.view.ICell;
+import de.audi.tghu.hmi.view.ScreenWidget;
 import mib2patcher.Log;
 
 /**
@@ -18,7 +21,7 @@ import mib2patcher.Log;
  * Its model is a ChoiceModel instead of a model from a model bank. The row
  * shows the stored value again whenever its screen opens.
  */
-public final class ChoiceRow extends ComboBoxWidget {
+public final class ChoiceRow extends ComboBoxWidget implements Marquee.Host {
 
     // de.audi.atip.hmi.event.ModelUpdateEvent.MODELUPDATED and VALUE_UPDATED
     private static final int MODEL_UPDATED = 10301;
@@ -36,6 +39,7 @@ public final class ChoiceRow extends ComboBoxWidget {
     private final String label;
     private final String[] options;
     private final ChoiceListener listener;
+    private final int labelKey;
 
     /** A row of owner, the screen it is on, that picks one of options. */
     public ChoiceRow(MenuScreen owner, String label, String[] options, ChoiceListener listener, int terminal) {
@@ -47,7 +51,8 @@ public final class ChoiceRow extends ComboBoxWidget {
         this.choice = new ChoiceModel(listener);
         super.setModel(this.choice);
         setWidgetName("mib2patcherChoice" + label);
-        setLabelId(Texts.id(Texts.add(label)));
+        this.labelKey = Texts.add(label);
+        setLabelId(Texts.id(this.labelKey));
         int[] content = new int[options.length];
         for (int i = 0; i < options.length; i++) {
             content[i] = Texts.id(Texts.add(options[i]));
@@ -99,6 +104,27 @@ public final class ChoiceRow extends ComboBoxWidget {
             processModelUpdateEvent(event);
         } catch (Throwable t) {
             Log.log("choice refresh failed", t);
+        }
+    }
+
+    /** Scrolls the label while the row is focused, if it doesn't fit. */
+    public void setFocused(boolean focused) {
+        super.setFocused(focused);
+        Marquee.focusChanged(this, this.labelKey, focused);
+    }
+
+    // Marquee.Host
+    public ICell labelCell() {
+        ICell[] all = this.cells;
+        return all == null || all.length == 0 ? null : all[0];
+    }
+
+    // Marquee.Host
+    public void repaint() {
+        setCompositeDirty(0);
+        Screen screen = this.initContext == null ? null : this.initContext.getScreen();
+        if (screen instanceof ScreenWidget) {
+            ((ScreenWidget) screen).doCheckedRepaint();
         }
     }
 }

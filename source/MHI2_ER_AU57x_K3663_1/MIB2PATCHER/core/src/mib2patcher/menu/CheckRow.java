@@ -4,7 +4,10 @@ import de.audi.atip.hmi.event.KeyEvent;
 import de.audi.atip.hmi.event.ModelUpdateEvent;
 import de.audi.atip.hmi.modelaccess.ChoiceModelGUI;
 import de.audi.atip.hmi.modelaccess.HMIModelGUI;
+import de.audi.atip.hmi.view.Screen;
 import de.audi.tghu.hmi.view.CheckBoxWidget;
+import de.audi.tghu.hmi.view.ICell;
+import de.audi.tghu.hmi.view.ScreenWidget;
 import mib2patcher.Log;
 
 /**
@@ -15,7 +18,7 @@ import mib2patcher.Log;
  * mapping, CheckBoxWidget ticks the box for any value above 0. The knob press
  * runs the action instead of telling the model.
  */
-final class CheckRow extends CheckBoxWidget {
+final class CheckRow extends CheckBoxWidget implements Marquee.Host {
 
     // The MMI knob press, as in CheckBoxWidget.keyPressed
     private static final int KEY_KNOB = 17;
@@ -25,6 +28,7 @@ final class CheckRow extends CheckBoxWidget {
 
     private final Model model;
     private final RowAction action;
+    private final int textKey;
 
     /** A row with this text, ticked while ticked() is true, that runs action. */
     CheckRow(String text, Ticked ticked, RowAction action) {
@@ -32,9 +36,9 @@ final class CheckRow extends CheckBoxWidget {
         this.model = new Model(ticked);
         this.action = action;
         super.setModel(this.model);
-        int textKey = Texts.add(text);
-        setWidgetName("mib2patcherCheck" + textKey);
-        setLabelId(Texts.id(textKey));
+        this.textKey = Texts.add(text);
+        setWidgetName("mib2patcherCheck" + this.textKey);
+        setLabelId(Texts.id(this.textKey));
     }
 
     /** Whether a CheckRow is ticked. */
@@ -69,6 +73,27 @@ final class CheckRow extends CheckBoxWidget {
             processModelUpdateEvent(event);
         } catch (Throwable t) {
             Log.log("check row refresh failed", t);
+        }
+    }
+
+    /** Scrolls the label while the row is focused, if it doesn't fit. */
+    public void setFocused(boolean focused) {
+        super.setFocused(focused);
+        Marquee.focusChanged(this, this.textKey, focused);
+    }
+
+    // Marquee.Host
+    public ICell labelCell() {
+        ICell[] all = this.cells;
+        return all == null || all.length == 0 ? null : all[0];
+    }
+
+    // Marquee.Host
+    public void repaint() {
+        setCompositeDirty(0);
+        Screen screen = this.initContext == null ? null : this.initContext.getScreen();
+        if (screen instanceof ScreenWidget) {
+            ((ScreenWidget) screen).doCheckedRepaint();
         }
     }
 
