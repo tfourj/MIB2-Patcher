@@ -28,6 +28,8 @@ public final class Buttons extends Module {
     private static final String STEERING_WHEEL = "Steering wheel";
     private static final String CENTER_CONTROL = "Center control";
     private static final String IN_CARPLAY = "In CarPlay";
+    // The page with the CarPlay switch and every key's CarPlay function
+    private static final String CARPLAY_PAGE = "Separate CarPlay settings";
 
     // The keys: setting, menu text, section, HMI key code and source. KEY_PTT is the voice button
     private static final String[] KEY_IDS = {"view_left", "view_right", "left_press", "volume_press", "info", "voice",
@@ -66,7 +68,7 @@ public final class Buttons extends Module {
     private Buttons() {
         super(ID, "Button Remapper", true, APPLY_NOW);
         this.separateCarPlay = new Option("carplay_separate", "Separate CarPlay settings",
-                new String[] {"off", "on"}, new String[] {"Off", "On"}, 0).inSection(IN_CARPLAY);
+                new String[] {"off", "on"}, new String[] {"Off", "On"}, 0).inSection(IN_CARPLAY).inPage(CARPLAY_PAGE);
         this.swapWheels = new Option("swap_wheels", "Swap volume and left wheel", new String[] {"off", "on"},
                 new String[] {"Off", "On"}, 0).inSection(STEERING_WHEEL);
         this.reverseLeft = new Option("reverse_left", "Reverse left wheel", new String[] {"off", "on"},
@@ -88,7 +90,8 @@ public final class Buttons extends Module {
         this.options[n++] = this.separateCarPlay;
         for (int i = 0; i < KEY_IDS.length; i++) {
             this.carPlayKeys[i] = new Option(KEY_IDS[i] + "_carplay", KEY_LABELS[i], Function.CARPLAY_VALUES,
-                    Function.CARPLAY_LABELS, 0).inSection(IN_CARPLAY).requires(this.separateCarPlay);
+                    Function.CARPLAY_LABELS, 0).inSection(IN_CARPLAY).inPage(CARPLAY_PAGE)
+                    .requires(this.separateCarPlay);
             this.options[n++] = this.carPlayKeys[i];
         }
     }
