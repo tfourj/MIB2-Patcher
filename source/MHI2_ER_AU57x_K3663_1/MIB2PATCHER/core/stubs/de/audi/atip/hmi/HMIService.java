@@ -14,4 +14,6 @@ public interface HMIService {
     int getCurrentScreenID();
 
     void fireSMEvent(int terminalId, int event);
+
+    int getCurrentPopup();
 }

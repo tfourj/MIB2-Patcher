@@ -11,4 +11,6 @@ public interface BundleContext {
     Object getService(ServiceReference reference);
 
     boolean ungetService(ServiceReference reference);
+
+    ServiceReference getServiceReference(String clazz);
 }

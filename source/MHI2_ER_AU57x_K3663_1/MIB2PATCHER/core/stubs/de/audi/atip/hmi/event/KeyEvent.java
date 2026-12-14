@@ -30,4 +30,8 @@ public class KeyEvent extends ATIPEvent {
     public final boolean isRepaintNeeded() {
         return false;
     }
+
+    public final int getTerminalID() {
+        return 0;
+    }
 }
