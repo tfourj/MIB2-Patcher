@@ -45,6 +45,15 @@ The screen's conditions only touch the widgets they were built with.
 To grey it out, the soft key is disabled and its label gets the chained action of `skSWLabelInfo` (`setChainedAction(9, 1025)`), so the label follows the key's state.
 The key must not be functional: `AbstractSoftKeyWidget.keyPressed` fires a functional key's event even while it is disabled.
 
+## Speed of menu screens
+
+Found with the v2 core's timing log in the car.
+
+- `BACK` and `MENU` arrive as one state machine event per terminal (0 and 1). The menu acts only on the terminal it was opened on and drops the other `BACK`. Acting on both made the second one build and show the main screen on terminal 1, which took about a second.
+- Building a menu screen takes 1 to 18 ms. Showing a screen the first time takes 250 to 400 ms in `showScreen`.
+- `ScreenCacheImpl` keeps screens by cache behaviour: 1 (the default) keeps the last 8 per application and trims to 3 when another application shows, 0 keeps a screen until the whole cache is cleared, 2 never keeps it. Menu screens use 0.
+- Reading the SD card on the HMI thread froze the screen. The menu reads versions in a background thread.
+
 ## Running commands from the menu
 
 MENUSCREEN already runs shell commands from the HMI (`Runtime.exec`, Restart CarPlay), and the GEM scripts run `on -f rcc patcher.sh ...`.
