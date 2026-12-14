@@ -12,10 +12,9 @@ MIB2-Patcher
 ├── Status               version, firmware, module states, kill switch, last errors
 ├── Buttons              see Button remapper below
 ├── Modules              one on/off toggle per module, each with its options
-│   ├── Touchpad Cursor  on/off, cursor speed, tap to click
-│   ├── NAVIGNORE        on/off
-│   ├── READYSOUND       on/off
-│   └── MENUSCREEN       Custom tile, off by default
+│   ├── Touchpad Cursor       on/off, cursor speed, tap to click
+│   ├── Keep MMI Navigation   on/off, off by default
+│   └── Readiness Sound       on/off, off by default
 ├── Update / Uninstall
 │   ├── Check for updates      SD1, SD2 or USB
 │   ├── Force update from SD
@@ -73,6 +72,12 @@ How it works (details in [FINDINGS.md](FINDINGS.md#button-remapper)):
 - Cursor speed: Very slow, Slow, Normal, Fast.
 - Turning the module on or off works after CarPlay reconnects, because CarPlay only gets the touchscreen at the start of a session.
 
+## Other modules
+
+- **Keep MMI Navigation** (`navignore`) replaces NAVIGNORE: the MMI's route guidance keeps running when a CarPlay route starts. The core's CarPlay listener hides the iPhone's app states from the firmware, instead of a replaced `AppState` class.
+- **Readiness Sound** (`readysound`) replaces READYSOUND: the heartbeat also plays when the MMI starts with the ignition on. Same replaced `WelcomeSound` listeners and retry as v1, logging to the core's log.
+- MENUSCREEN is not ported. Its Open GEM, Open REM and Restart CarPlay are on the Debug screen, and the menu opens from the MENU soft key.
+
 ## Modules
 
 - One jar, `MIB2PATCHER.jar`. A core with the module registry, one settings file `/mnt/persist/mib2-patcher/settings.conf`, one log and the kill switch check.
@@ -90,7 +95,7 @@ How it works (details in [FINDINGS.md](FINDINGS.md#button-remapper)):
 ## Migration from v1
 
 The v2 installer finds v1 by the `#JOKERBTN`, `#TEL2ACP` and other markers in `lsd.sh` and by `/mnt/app/eso/mib2-patcher/patches/`.
-It removes the v1 blocks, jars, GEM links and flags, imports `jokerbtn.conf`, the TEL2ACP modes, the MENUSCREEN slot and the knob file, then installs v2.
+It removes the v1 blocks, jars, GEM links and flags, imports `jokerbtn.conf`, the TEL2ACP modes and the knob file, turns on the modules of the v1 patches it found, then installs v2. MENUSCREEN goes without a replacement.
 M.I.B.'s Run custom script stays the install method without SSH.
 
 ## Steps
@@ -98,7 +103,7 @@ M.I.B.'s Run custom script stays the install method without SSH.
 0. `v2` branch from the BACK and knob work.
 1. MENUDIAG in the car: SETUP row, MENU soft key, native list screen, shell test, kill switch timing.
 2. Core: registry, settings file, log, kill switch.
-3. Modules: Button Remapper (JOKERBTN, TEL2ACP, knob), Touchpad Cursor (TOUCHCURSOR), NAVIGNORE, READYSOUND, MENUSCREEN.
+3. Modules: Button Remapper (JOKERBTN, TEL2ACP, knob), Touchpad Cursor (TOUCHCURSOR), Keep MMI Navigation (NAVIGNORE), Readiness Sound (READYSOUND). MENUSCREEN is dropped for the Debug screen.
 4. Menu screens, with prompts for Update / Uninstall.
 5. Installer: one `lsd.sh` block with the kill switch, v1 migration, an installer config file on the card (`menu.back_row`, off by default).
 6. Remove the GEM screens, per-patch installers, the v1 `config.txt` and per-patch jars. Update `build.sh`, `package.sh` and CI.
