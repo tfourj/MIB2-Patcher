@@ -37,44 +37,28 @@ The installer copies the value into `settings.conf`.
 
 ## Button remapper
 
-One module, **BUTTONS**, replaces JOKERBTN and TEL2ACP, and takes over the knob reverse from TOUCHCURSOR.
-Each row is a button or an encoder with a list of functions. Sections:
+One module, **Button Remapper** (`buttons`), replaces JOKERBTN and TEL2ACP.
+Every button row has the same functions: Stock, Nothing, Previous song, Next song, Mute, Radio, Media, Phone, Nav, MENU, BACK, Nav announcement, CarPlay, and the CarPlay Home, Phone, Maps, Music and Now Playing screens.
 
 ```text
 Steering wheel
-  Joker (star)              Stock (MMI setting) | Previous | Next | Mute | ... | BACK | CarPlay
-  INFO                      Stock (nav announcement) | ...
-  Voice, short press        Stock (Audi voice control) | ...
-  Previous / next arrows    Stock | ...
-  Left thumbwheel, press    Stock | ...
-  Left thumbwheel, turn     Stock | Reversed | Volume
-  Right thumbwheel, press   Stock (mute) | ...
-  Right thumbwheel, turn    Stock (volume) | Reversed
--------------
+  View left, View right, Left wheel press, Volume wheel press,
+  NAV (nav announcement), Voice short press, Joker (star)
+  Swap volume and left wheel, Reverse left wheel, Reverse volume wheel   (checkboxes)
 Center control
-  TEL                       Stock | CarPlay | TEL2ACP modes
-  NAV / MEDIA / RADIO       Stock | CarPlay Maps / Music / Now Playing
-  MENU, BACK                Stock | ...
-  MMI knob, turn            Stock | Reversed | Reversed in CarPlay only
+  TEL, NAV, RADIO, MEDIA, CAR, MENU, BACK, Skip back, Skip forward
+In CarPlay
+  Separate CarPlay settings (checkbox), then one row per button: Same as outside, or any function
 ```
 
-Button functions: Stock, Previous, Next, Mute, Radio, Media, Phone, Nav, MENU, BACK, Nav announcement, CarPlay.
-The exact rows come from a key log in the car: the steering wheel may send keys that the table above doesn't list.
+How it works (details in [FINDINGS.md](FINDINGS.md#button-remapper)):
 
-How each kind of row works, reusing what v1 already does:
+- The remapper runs in the menu's HMI event filter and sends the new key on the terminal of its source. No key table or firmware class is replaced, except the terminal mode app's joker skip hook.
+- The voice short press is held until release, so the long press still reaches voice control.
+- BACK and MENU stay stock while the MIB2-Patcher menu shows.
+- The instrument cluster reads the view buttons itself, so its own screens still change.
 
-| Row | Mechanism | From |
-|---|---|---|
-| Steering wheel and console keys to another key | Rewrite the row in `KeyMap.tableDSI` | JOKERBTN |
-| Voice short press | Hold the press in `SDSManagerGUI` | JOKERBTN |
-| Joker skip in CarPlay | Terminal mode connects to virtual button 15 | JOKERBTN |
-| Console keys to CarPlay | `HardKeyManager` | TEL2ACP |
-| Thumbwheel and knob turns | Rebuilt `KbdListener.updateEncoder` (new hook, see below) | new |
-| Knob in CarPlay only | `DSICarplaySafeProxy.postRotaryEvent` | TOUCHCURSOR 1.1.0 |
-
-`KbdListener.updateEncoder` turns every encoder tick into a wheel event: DSI 16 (knob) → wheel 17, DSI 17 (console volume) and 44 (right thumbwheel) → wheel 16 (volume), DSI 40 (left thumbwheel) → wheel 20.
-Swapping the wheel number or the direction there reverses or reassigns a turn everywhere, CarPlay included.
-The instrument cluster probably reads the left thumbwheel itself, so its own menus would still scroll.
+Still to do: **MMI knob, turn** (Stock, Reversed, Reversed in CarPlay only). CarPlay takes knob turns from the encoder through `DSICarplaySafeProxy`, which TOUCHCURSOR replaces, so the row comes with the TOUCHCURSOR port.
 
 ## Modules
 
@@ -101,7 +85,7 @@ M.I.B.'s Run custom script stays the install method without SSH.
 0. `v2` branch from the BACK and knob work.
 1. MENUDIAG in the car: SETUP row, MENU soft key, native list screen, shell test, kill switch timing.
 2. Core: registry, settings file, log, kill switch.
-3. Modules: BUTTONS (JOKERBTN, TEL2ACP, knob), TOUCHCURSOR, NAVIGNORE, READYSOUND, MENUSCREEN.
+3. Modules: Button Remapper (JOKERBTN, TEL2ACP; done except the knob), TOUCHCURSOR with the knob row, NAVIGNORE, READYSOUND, MENUSCREEN.
 4. Menu screens, with prompts for Update / Uninstall.
 5. Installer: one `lsd.sh` block with the kill switch, v1 migration, an installer config file on the card (`menu.back_row`, off by default).
 6. Remove the GEM screens, per-patch installers, the v1 `config.txt` and per-patch jars. Update `build.sh`, `package.sh` and CI.
