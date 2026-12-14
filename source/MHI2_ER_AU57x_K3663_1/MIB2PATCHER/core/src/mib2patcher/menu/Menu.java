@@ -22,12 +22,14 @@ import de.audi.tghu.smi.StateMachine;
 import de.audi.tghu.smi.StateMachineTerminal;
 import mib2patcher.Log;
 import mib2patcher.Patcher;
+import mib2patcher.Settings;
 
 /**
  * The MIB2-Patcher menu in the MMI. New class, not part of lsd.jxe.
  *
  * - SETUP MMI gets a MIB2-Patcher row at the end of its list.
- * - MENU gets a MIB2-Patcher soft key at the bottom right.
+ * - MENU gets a MIB2-Patcher soft key at the bottom right, unless Debug
+ *   hides it (core.menukey).
  *
  * Both open the main screen. The screens come from MenuBundle, a new HMI
  * bundle with a free ID from 26 to 31, and copy the stock SETUP MMI screen
@@ -40,6 +42,8 @@ import mib2patcher.Patcher;
 public final class Menu {
 
     static final int SCREEN_MENU = 1;
+    /** Setting: the soft key shows on MENU. On by default; the SETUP MMI row always shows. */
+    static final String MENU_KEY = "core.menukey";
 
     private static final int FIRST_FREE_BUNDLE_ID = 26;
     private static final int LAST_FREE_BUNDLE_ID = 31;
@@ -65,6 +69,17 @@ public final class Menu {
     public static void setSettingsFactory(Mib2PatcherSettingsFactory factory) {
         settingsFactory = factory;
         Log.log("MIB2-Patcher " + Patcher.build() + ": settings ready");
+        updateSoftKey();
+    }
+
+    /** True if the soft key shows on MENU. */
+    static boolean softKeyShown() {
+        return Settings.isOn(MENU_KEY, true);
+    }
+
+    /** Shows or hides the soft key on MENU, at once. */
+    static void setSoftKeyShown(boolean shown) {
+        Settings.setOn(MENU_KEY, shown);
         updateSoftKey();
     }
 
@@ -128,15 +143,17 @@ public final class Menu {
         }
     }
 
-    // The screens are built from the Settings factory, so the key works once it exists
+    // Shown unless Debug hides it. The screens are built from the Settings factory, so the key works once it exists
     private static void updateSoftKey() {
         AbstractWidget key = softKey;
         if (key == null) {
             return;
         }
         try {
+            boolean shown = softKeyShown();
             boolean ready = settingsFactory != null;
-            if (key.isEnabled() != ready) {
+            if (key.isVisible() != shown || key.isEnabled() != ready) {
+                key.setVisible(shown);
                 key.setEnabled(ready);
                 key.setCompositeDirty(0);
             }

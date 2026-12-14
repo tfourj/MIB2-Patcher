@@ -37,6 +37,15 @@ final class DebugScreen extends MenuScreen {
                 MenuFilter.setKeyLog(index == 1);
             }
         }, this));
+        add(CheckRow.onOff("Show on MENU screen", new ChoiceListener() {
+            public int current() {
+                return Menu.softKeyShown() ? 1 : 0;
+            }
+
+            public void selected(int index) {
+                Menu.setSoftKeyShown(index == 1);
+            }
+        }, this));
         add(new Row("Save logs to SD card", new RowAction() {
             public void pressed(int terminal) {
                 saveLogs();
