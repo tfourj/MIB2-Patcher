@@ -21,6 +21,9 @@ public class Timer {
         return false;
     }
 
+    public final void setDelay(long delay) {
+    }
+
     public long getDelay() {
         return 0;
     }
