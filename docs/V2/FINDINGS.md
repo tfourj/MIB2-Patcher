@@ -170,6 +170,7 @@ The kill switch therefore cannot only check in `lsd.sh`: it has to wait a few se
 ## Menu rows
 
 - A checkbox changed only after the list scrolled. The rows consumed the knob press with `KeyEvent.consume(false)`, and the flag is `repaintNeeded`, so the screen didn't repaint. `CheckRow` and `Row` now pass `true`.
+- The MMI reboot combo (MENU 59, knob 17 and the top right button 11 held) reaches the focused row as a knob press with no release. It switched "Turn on the sound" off on two reboots in a row. `CheckRow` and `Row` now act on the knob release.
 - Most settings writes to `/mnt/persist` took about 0.1 s, but one took 2.7 s while the menu waited. Settings now save on a background thread.
 
 ## Not verified
