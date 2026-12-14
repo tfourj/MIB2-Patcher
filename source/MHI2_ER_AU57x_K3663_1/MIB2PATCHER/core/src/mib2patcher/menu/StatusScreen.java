@@ -24,7 +24,7 @@ final class StatusScreen extends MenuScreen {
         add(this.installed);
         this.killSwitch = new Row("", null);
         add(this.killSwitch);
-        add(new ChoiceRow(this, "Key log", new String[] {"Off", "On"}, new ChoiceListener() {
+        add(CheckRow.onOff("Key log", new ChoiceListener() {
             public int current() {
                 return Settings.isOn(MenuFilter.KEY_LOG, false) ? 1 : 0;
             }
@@ -32,7 +32,7 @@ final class StatusScreen extends MenuScreen {
             public void selected(int index) {
                 MenuFilter.setKeyLog(index == 1);
             }
-        }, terminal));
+        }, this));
         Module[] all = Modules.all();
         this.modules = new Row[all.length];
         for (int i = 0; i < all.length; i++) {

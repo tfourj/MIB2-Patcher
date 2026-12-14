@@ -1,21 +1,21 @@
 package mib2patcher.menu;
 
+import de.audi.tghu.hmi.view.AbstractWidget;
 import mib2patcher.Module;
 import mib2patcher.Option;
 
 /**
  * A module's switch and options. New class, not part of lsd.jxe.
  *
- * Options are grouped under greyed out section headings. An option that
+ * An Off/On option is a checkbox row; other options open a list of their
+ * values. Options are grouped under greyed out section headings. An option that
  * requires another one is greyed out while that one is off. The last row says
  * when a change works, if not at once.
  */
 final class ModuleScreen extends MenuScreen {
 
-    private static final String[] OFF_ON = {"Off", "On"};
-
     private final Module module;
-    private ChoiceRow[] rows;
+    private AbstractWidget[] rows;
 
     ModuleScreen(Module module, MenuScreen parent) {
         super(module.getName(), parent);
@@ -27,7 +27,7 @@ final class ModuleScreen extends MenuScreen {
     }
 
     protected void createRows(int terminal) {
-        add(new ChoiceRow(this, this.module.getName(), OFF_ON, new ChoiceListener() {
+        add(CheckRow.onOff(this.module.getName(), new ChoiceListener() {
             public int current() {
                 return module.isSwitchedOn() ? 1 : 0;
             }
@@ -35,9 +35,9 @@ final class ModuleScreen extends MenuScreen {
             public void selected(int index) {
                 module.setSwitchedOn(index == 1);
             }
-        }, terminal));
+        }, this));
         Option[] options = this.module.getOptions();
-        this.rows = new ChoiceRow[options.length];
+        this.rows = new AbstractWidget[options.length];
         String section = null;
         for (int i = 0; i < options.length; i++) {
             final Option option = options[i];
@@ -46,7 +46,7 @@ final class ModuleScreen extends MenuScreen {
                 section = option.getSection();
                 add(Row.heading(section));
             }
-            this.rows[i] = new ChoiceRow(this, option.getLabel(), option.getLabels(), new ChoiceListener() {
+            ChoiceListener listener = new ChoiceListener() {
                 public int current() {
                     return option.getIndex(module);
                 }
@@ -55,7 +55,12 @@ final class ModuleScreen extends MenuScreen {
                     option.setIndex(module, index);
                     module.optionChanged();
                 }
-            }, terminal);
+            };
+            if (isOffOn(option.getLabels())) {
+                this.rows[i] = CheckRow.onOff(option.getLabel(), listener, this);
+            } else {
+                this.rows[i] = new ChoiceRow(this, option.getLabel(), option.getLabels(), listener, terminal);
+            }
             add(this.rows[i]);
         }
         update();
@@ -64,6 +69,10 @@ final class ModuleScreen extends MenuScreen {
         } else if (this.module.getApply() == Module.APPLY_REBOOT) {
             add(new Row("Changes work after an MMI reboot", null));
         }
+    }
+
+    private static boolean isOffOn(String[] labels) {
+        return labels.length == 2 && "Off".equals(labels[0]) && "On".equals(labels[1]);
     }
 
     // Greys out options whose required switch is off
