@@ -8,6 +8,7 @@ import de.esolutions.fw.util.commons.job.BaseJobFilter;
 import de.esolutions.fw.util.commons.job.Job;
 import mib2patcher.Log;
 import mib2patcher.Settings;
+import mib2patcher.buttons.KeyRemapper;
 
 /**
  * Sits in the HMI event queue. New class, not part of lsd.jxe.
@@ -15,11 +16,12 @@ import mib2patcher.Settings;
  * - SK_SE (bottom right soft key) while MENU shows: opens the menu.
  * - BACK on a menu screen: goes up one screen. The event is dropped.
  * - MENU on a menu screen: closes the menu and goes on to the state machine.
+ * - Every key event goes to the BUTTONS key remapper first.
  *
  * Also runs work from other threads on the HMI thread (post). Every HMI event
  * passes here, so the checks are cheap and never throw.
  */
-final class MenuFilter extends BaseJobFilter {
+final class MenuFilter extends BaseJobFilter implements KeyRemapper.Queue {
 
     // SMEventSystem
     static final int SK_SE = 134;
@@ -58,8 +60,13 @@ final class MenuFilter extends BaseJobFilter {
         boolean drop = false;
         try {
             Object payload = job.getPayload();
-            if (keyLog && payload instanceof KeyEvent) {
-                logKey((KeyEvent) payload);
+            if (payload instanceof KeyEvent) {
+                if (keyLog) {
+                    logKey((KeyEvent) payload);
+                }
+                if (KeyRemapper.handle(job, (KeyEvent) payload, priority, this)) {
+                    return;
+                }
             }
             if (payload instanceof StateMachineEvent) {
                 StateMachineEvent event = (StateMachineEvent) payload;
@@ -110,6 +117,11 @@ final class MenuFilter extends BaseJobFilter {
             Log.log(what + " took " + (end - seen) + " ms: " + (start - seen) + " ms in the HMI queue, "
                     + (end - start) + " ms in the menu");
         }
+    }
+
+    /** Puts a key event the remapper held back into the queue after all. */
+    public void passOn(Job job, int priority) {
+        super.enqueue(job, priority);
     }
 
     /** Runs work on the HMI event thread, after the events already queued. */
