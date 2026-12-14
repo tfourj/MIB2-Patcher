@@ -1,0 +1,178 @@
+# MIB2-Patcher v2 menu: findings
+
+Unit: `MU1425` / `MHI2_ER_AU57x_K3663_1` (Audi MHI2, 2nd gen MMI)
+Source analysed: `lsd.jxe` from the unit, with the tools in [`tools/jxe/`](../../tools/jxe) ([TOOLS.md](../TOOLS.md)).
+
+## TL;DR
+
+**Both entry points work in the car (MENUDIAG), without touching the state machines.**
+
+- SETUP MMI (screen 110024) is a list of `SubmenuWidget` rows. A subclassed `SettingsScreenFactory` adds a MIB2-Patcher row whose knob press opens our own screen.
+- On MENU (screen 1) the bottom right soft key is free. Its stock widget `skSE` is hidden on this unit, so we add our own soft key at the same place.
+- Our screen comes from a new HMI bundle, like MENUSCREEN's, and reuses the stock SETUP MMI screen with its rows swapped.
+- Row texts come from the screen factory (`AbstractScreenFactory.getText`), not from `HMIRegistry`, so the factory subclass answers our text IDs.
+
+The approach follows mib2q-carplay-rgi on MHI2Q, which adds "CarPlay settings" by replacing the Connectivity `Activator` with one that returns a subclassed screen factory.
+
+## SETUP MMI
+
+| What | Where | Value |
+|---|---|---|
+| Settings HMI bundle | `de.audi.tghu.settings.hmi.Activator` | ID 11, factory `mibhigh3d.SettingsScreenFactory` |
+| SETUP MMI screen | `SettingsScreenFactory.createScreen` | 110024 → `SettingsScreenBag2.mainSKSetupMain` (public static) |
+| List | widget `menu` | `MenuWidgetD4` (79, 73, 607, 300), 6 visible rows, `scrollBar` and `cursorBar` children |
+| Rows | 13 × `SubmenuWidget` | `setLabelId` (text ID), `setBitmaps` {8047, 8260, 8109, 8110}, `setEvent` (SM event) |
+
+`SubmenuWidget.keyPressed` acts on the knob press (key 17): it presses the row's model, or fires its event.
+A subclass that handles key 17 itself needs no event and no state machine change.
+`SubmenuWidget.getText()` returns `HMIService.getText(labelId)`, and `HMIRegistry.getText` asks the bundle `labelId / 10000`.
+
+## MENU soft keys
+
+`SystemScreenBag1.mainGroupsWizard` (screen 1) and the MENU state 26 of `SystemSMM`:
+
+| Corner | Widget | HMI key | Event | MENU state |
+|---|---|---|---|---|
+| Top left | `sKNW` (ref widget 0) | | `SK_NW` 131 | → state 35 |
+| Top right (Setup MMI) | `sKNE` (ref widget 3) | | `SK_NE` 132 | → state 34 |
+| Bottom left | `sKSW`, label `skSWLabelInfo` (text 804) | 10 | 1803 `MAIN_APPLICATION_WIZARD_INFO_ASIA` | guarded transition to 168 |
+| Bottom right | `skSE`, no label, hidden by `evaluateMainGroupsWizardScreenSkSEVisibleCondition` | 12 | none | **no transition for `SK_SE` 134** |
+
+`SK_SW` and `SK_SE` are only handled in state 17, which is not a parent of the MENU state.
+The bottom left key belongs to the Asia info screen, so MIB2-Patcher takes the bottom right one.
+A hidden soft key ignores its key, so labelling `skSE` does nothing. A second `SoftKeyWidgetD4` (587, 373, 208, 44) with listen key 12, event `SK_SE` and a label, added next to `skSE`, shows and fires `SK_SE`.
+The screen's conditions only touch the widgets they were built with.
+To grey it out, the soft key is disabled and its label gets the chained action of `skSWLabelInfo` (`setChainedAction(9, 1025)`), so the label follows the key's state.
+The key must not be functional: `AbstractSoftKeyWidget.keyPressed` fires a functional key's event even while it is disabled.
+
+## Speed of menu screens
+
+Found with the v2 core's timing log in the car.
+
+- `BACK` and `MENU` arrive as one state machine event per terminal (0 and 1). The menu acts only on the terminal it was opened on and drops the other `BACK`. Acting on both made the second one build and show the main screen on terminal 1, which took about a second.
+- Building a menu screen takes 1 to 18 ms. Showing a screen the first time takes 250 to 400 ms in `showScreen`.
+- `ScreenCacheImpl` keeps screens by cache behaviour: 1 (the default) keeps the last 8 per application and trims to 3 when another application shows, 0 keeps a screen until the whole cache is cleared, 2 never keeps it. Menu screens use 0.
+- Reading the SD card on the HMI thread froze the screen. The menu reads versions in a background thread.
+
+## Button remapper
+
+Found with the core's key log (Status, Key log) and `audi.dis`.
+
+| Key | HMI key | Source | Terminal |
+|---|---|---|---|
+| View left / right | 31 / 32 | 4 (steering wheel) | 1 |
+| Left wheel, press / turn | key 20 / wheel 20 | 4 | 1 |
+| Volume wheel, press / turn | key 21 / wheel 16 | 4 | 1 |
+| Joker | 50 | 4 | 1 |
+| RADIO, MEDIA, TEL, NAV | 1, 2, 4, 5 | 1 (console) | 0 |
+| BACK, MENU | 15, 59 | 1 | 0 |
+| CAR, skip back, skip forward | 7, 13, 14 (key names only, not seen yet) | 1 | 0 |
+
+- `KbdListener.updateKey` puts steering wheel keys on terminal 1 when the cluster uses Kombi protocol 1 (`KeyMap.kbdID2termID`), and console keys on terminal 0.
+- RADIO, MEDIA, MENU, BACK and the other console keys act through the hard key buttons of `ApplicationManagerGUI`, which only the main screen's window (terminal 0) has. A remapped console key must be sent on terminal 0. Mute works on either.
+- The remapper runs in the HMI event filter. It drops the original press and release and posts a `KeyEvent` or `WheelButtonEvent` the way `KbdListener` does. No firmware class is replaced.
+- Swapping the volume and left wheels, and reversing either one, works in the car by posting a `WheelButtonEvent` with the other wheel number or direction.
+- The cluster reads the view buttons itself: it still changes screens while the MMI is off. Only the MMI's copy of a key can be remapped.
+- CarPlay gets knob turns from the encoder (`TerminalModeDSIKeyEventsController.updateRotary` → `DSICarplaySafeProxy.postRotaryEvent`), not from HMI wheel events. Reversing the knob in CarPlay needs the proxy, which TOUCHCURSOR replaces.
+- There is no play/pause key. `KeyEvent` has no such key code, and `TerminalModeDSIKeyEventsController.getKeyId` only sends the knob, BACK, the joystick and the touchpad soft keys to CarPlay.
+- Sending `BUTTON_PLAY_PAUSE` (15) to the iPhone did nothing in the car. The firmware's own media keys send `BUTTON_PLAY` (19) and `BUTTON_PAUSE` (18) instead (`CarplayDSIController.mapButtonId`). Play / Pause now picks one from the playback state the iPhone last sent (`DSICarplayListener.updatePlaybackState`), which the core's proxy reads by wrapping the firmware's listener. Works in the car.
+
+## Touchpad cursor
+
+The v1 TOUCHCURSOR findings ([docs/TOUCHCURSOR/FINDINGS.md](../TOUCHCURSOR/FINDINGS.md)) still hold. What the port to the core found:
+
+- The C7 pad reports one finger. `TouchEvent` has only x, y and a finger ID, and `KbdListener.updateGesture2` drops the extra gesture values. In map panning mode moves come as relative steps. So mib2q-carplay-rgi's two-finger swipe and pinch, built for the B9 pad with absolute positions, can't work here. Its single-finger pointer, knob click and drag, timings and ring do.
+- The pad is beside the knob, not on top of it, so rgi's pre-press rewind and post-release guard (which undo the finger squish of pressing the pad) are left out.
+- The knob reaches CarPlay as `postButtonEvent(BUTTON_SELECT)` and `postRotaryEvent` through `DSICarplaySafeProxy`, so the core's proxy takes the knob for clicks and drags.
+- The core's jar comes first on the bootclasspath, so its proxy wins over v1 TOUCHCURSOR's while both are installed. v1's cursor then never sees a session and passes every event.
+- The event filter sees events when they are queued, on the thread that posts them. The cursor decides there whether to swallow an event and does its work in a posted `RunnableEvent` on the HMI thread.
+- `Path.appendEllipse(cx, cy, width, height)` takes the centre (`WizardWidgetD4.initializePaths`).
+- Tested in the car: the ring cursor works, and so does the MMI knob reverse.
+
+## Keep MMI Navigation and Readiness Sound
+
+- The iPhone's app states only reach the HMI through `DSICarplayListener.updateMode` and `responseModeChange`, which the core's proxy already wraps. Keep MMI Navigation hands the firmware copies with app state and owner 0 there, so no firmware class is replaced and the switch works without a reboot. The app states the HMI sends back (`responseUpdateMode`) are left alone, as v1's getters only changed what the HMI reads.
+- While the v1 NAVIGNORE jar is installed, its `AppState` hides the app states anyway, so the module's switch only shows its effect after v1 is removed.
+- Readiness Sound keeps v1's replaced `WelcomeSound$AudioPowerEventListener` and `WelcomeSound$AppAudioListener`. Settings load lazily from `settings.conf`, so the module check works at MMI start, before the menu.
+- The adaptation (SysConst 121) is only read through `AudioEnv.isWelcomeSoundEnabled()`, by `ATIPAudioManager.<init>` and `AudioActivator.registerAndTrackOtherServices` at MMI start. `AudioEnv` is small (15 pass-through methods), so the core replaces it 1:1 and only changes that method.
+- In the car, with the adaptation off, the module turned the sound on and the Java side did all of it: volume 12, connection 48 faded in, `WelcomeSoundPlayer.play()` sent tone 10 in mode 0 to the real wave player. Nothing was heard. The connection closed 10 s after the request, the length of `WelcomeSound`'s auto release timer, so the wave player never reported the tone finished. The replaced `WelcomeSoundPlayer` and `WavePlayerLog` now log the states the wave player reports, to tell whether the native player refuses the tone.
+- Second try: the wave player reported no state at all for the tone, neither playing nor an error. `WavePlayerMaster` reports states only through the client's listener, so the request either never reached the native player (no `DSIWavePlayer`, or `canPlay` queued it) or the native player never answered. `WavePlayerLog.dump` now logs the master's private state by reflection around the request.
+- Third try: the ring tone `WavePlayerMaster` had no `DSIWavePlayer` (`dsiWavePlayer=null`) before, at and 5 s after the request, so `callDSIaudioTrigger` dropped the tone. `WavePlayerActivator.start` asks for the native player with no adaptation check, so it is timing: the MMI started with the ignition on and the try came before the native player connected. `ReadySound` now keeps trying until the master has a `DSIWavePlayer`.
+- Fourth try: the sound played, with the adaptation off. The native wave player connected between 14 and 17 s after MMI start, and the tone went out at the next 3 s try (20.5 s), after the radio had started. The wave player reported state 0 (playing) and later 2. While it isn't connected, the retry now checks every 500 ms and plays at once.
+
+## Menu overlay
+
+- The stock popup background (`DecoratorWidget` 0,0,800,480, bitmap 8227, decorator type 1, as `BluetoothScreenBag3` popups have it) draws nothing on the menu screens: the overlay was transparent in the car.
+- `DecoratorWidget.render` draws whatever `getCurrentBitmap()` returns into its own composite, in its place among the screen's widgets. `OverlayPanel` overrides it with a texture drawn by `Graphics2D`, like the cursor ring.
+- A `DecoratorWidget` without a modulate colour came out see-through. `setModulateColor(-1)` draws the texture as it is, as PromptScreen does for its busy icon.
+- `setY` and `setBounds` only change the fields, not where the widget's composite was already drawn. The overlay uses labels in fixed places instead of moving one.
+- The box and its centring work in the car.
+- `HWGManager.getTexture(format, width, height)` takes a `Bitmap` format: 1 RGBA, 2 RGB, 3 ALPHA. ALPHA keeps only the alpha, so the box first drawn in format 3 (as the cursor ring is) came out see-through. The box now uses RGBA, like the nav tooltip frame.
+- Colours for `SolidPaint` are ARGB (`WizardWidgetD4.renderHighlighBorderDebug` uses 0xFFFF0000).
+- Order on screen comes from the widget depth: lower draws in front (the touchpad ring uses `Integer.MIN_VALUE` for the very front). New widgets are not at 0: `LabelWidget` starts at 50 and `DecoratorWidget` at 100. Stock popups put their background at 500, behind text at 50. The overlay puts its box at 1, in front of the list rows, and its text and icon at 0, in front of the box.
+
+## Running commands from the menu
+
+MENUSCREEN already runs shell commands from the HMI (`Runtime.exec`, Restart CarPlay), and the GEM scripts run `on -f rcc patcher.sh ...`.
+So Update and Uninstall in the menu can call the existing `patcher.sh` on the RCC.
+The MENUDIAG shell test confirms `on -f rcc` works from the HMI. The SD card is mounted on the MMX only (`/fs/sda0`), so RCC commands reach it as `/net/mmx/fs/sda0`.
+
+## Diagnostic
+
+MENUDIAG in [`source/MHI2_ER_AU57x_K3663_1/MIB2PATCHER/diag/`](../../source/MHI2_ER_AU57x_K3663_1/MIB2PATCHER/diag) tests all of this.
+It replaces the Settings and System `Activator`s, and is not one of the patches.
+
+- SETUP MMI gets a **MIB2-Patcher** row at the end of the list.
+- MENU gets a **MIB2-Patcher** label on the bottom right soft key, and the key opens the screen.
+- The screen is the stock SETUP MMI screen with its rows swapped for a press counter, a toggle, a shell test and Close.
+- Every key and wheel event goes to the log with its key code, source and direction, for the button remapper rows.
+- `lsd.sh` logs the SD and USB mount points over the first minute after the HMI starts, and skips the jar when an SD card or USB stick has `mib2-patcher.disable` (the v2 kill switch).
+
+Build (JDK 8, also runs `checkrefs.py` when `build/fw/lsd.jxe` exists):
+
+```bash
+JAVA_HOME=/path/to/jdk8 source/MHI2_ER_AU57x_K3663_1/MIB2PATCHER/diag/build.sh
+```
+
+Install over SSH: copy `build/MENUDIAG.jar`, `build/MENUDIAG.jar.sha1` and `menudiag.sh` to `/mnt/persist/menudiag/` on the unit, then:
+
+```sh
+sh /mnt/persist/menudiag/menudiag.sh install
+```
+
+Reboot the MMI. The `lsd.sh` block has the same boot guard as TOUCHDIAG.
+
+Test:
+1. Open SETUP MMI, scroll to the end, select **MIB2-Patcher**. Press the counter and the toggle rows, then BACK.
+2. Open MENU, check the bottom right label, press the bottom right key. BACK and MENU should close the screen.
+3. Select **Shell test** and read `/mnt/persist/menudiag_exec.txt`.
+4. Put an empty `mib2-patcher.disable` on the SD card in SD1 and reboot. `/mnt/persist/menudiag_killswitch.txt` should appear and the row should be gone. Remove the file and reboot.
+5. Press every steering wheel and console key once and turn both thumbwheels and the knob both ways.
+6. Copy `/mnt/persist/menudiag.log` and `/mnt/persist/menudiag_boot.txt`.
+
+Remove it with `sh /mnt/persist/menudiag/menudiag.sh uninstall`, reboot the MMI, then delete `/mnt/persist/menudiag`.
+
+## Car results
+
+| Test | Result |
+|---|---|
+| SETUP MMI row | Shows at the end of the list and opens the screen |
+| MENU soft key | Works with our own soft key, also before SETUP MMI was opened (the Settings activator creates its factory on demand) |
+| Screen rows | Show text once the factory answers our text IDs. The knob press reaches the rows, BACK and MENU close the screen |
+| Shell test | `on -f rcc` runs. Plain `/bin/echo` and `date` do not exist |
+| SD card at boot | Not mounted when `lsd.sh` starts the HMI, mounted within 5 s |
+| Option list | A `ComboBoxWidget` with its own choice model opens its list, scrolls with the knob and shows the picked option |
+| Long option list | A `ComboBoxWidget` list with 11 values turned the screen black. Stock lists have at most 6, so options open a list screen instead |
+| Early boot | The Settings bundle starts about 50 s after the HMI. Until then the screen cannot be built, so the soft key is disabled and looks greyed out like the stock ones |
+
+The kill switch therefore cannot only check in `lsd.sh`: it has to wait a few seconds for the card, or the core checks again once the card is mounted.
+
+## Menu rows
+
+- A checkbox changed only after the list scrolled. The rows consumed the knob press with `KeyEvent.consume(false)`, and the flag is `repaintNeeded`, so the screen didn't repaint. `CheckRow` and `Row` now pass `true`.
+- The MMI reboot combo (MENU 59, knob 17 and the top right button 11 held) reaches the focused row as a knob press with no release. It switched "Turn on the sound" off on two reboots in a row. `CheckRow` and `Row` now act on the knob release.
+- Most settings writes to `/mnt/persist` took about 0.1 s, but one took 2.7 s while the menu waited. Settings now save on a background thread.
+
+## Not verified
+
+- Whether rows repaint right after a press with `consume(true)`.

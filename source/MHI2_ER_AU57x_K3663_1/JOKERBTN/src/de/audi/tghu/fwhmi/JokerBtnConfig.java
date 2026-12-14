@@ -39,6 +39,7 @@ final class JokerBtnConfig implements Runnable {
     private static final int KEY_NAV = 5;
     private static final int KEY_PREV = 13;
     private static final int KEY_NEXT = 14;
+    private static final int KEY_BACK = 15;
     private static final int INC_ROLLER_RIGHT = 21;
     private static final int KEY_INFO = 49;
     private static final int KEY_JOKER1 = 50;
@@ -148,6 +149,8 @@ final class JokerBtnConfig implements Runnable {
             return KEY_RSE_MENU;
         } else if (function.equals("navinfo")) {
             return KEY_INFO;
+        } else if (function.equals("back")) {
+            return KEY_BACK;
         }
         return STOCK;
     }

@@ -131,7 +131,7 @@ The lookup is a linear search on every press, so changing a row at runtime works
 Long and double presses are only reported for DSI 50 (voice), and they skip the table.
 
 `KeyEventDistributor.keyPressed` gives every key for which `KeyEvent.isHardkey(code)` is true to all four hard-key listeners
-(`ApplicationManagerGUI`, `AudioAmplifierGUI`, `SharedHardkeysGUI`, `SDSManagerGUI`). All keys below are hard keys.
+(`ApplicationManagerGUI`, `AudioAmplifierGUI`, `SharedHardkeysGUI`, `SDSManagerGUI`). All keys below are hard keys, except BACK.
 
 | Function | HMI key | Who handles it |
 |---|---|---|
@@ -140,6 +140,7 @@ Long and double presses are only reported for DSI 50 (voice), and they skip the 
 | Radio, media, phone, nav | 1, 2, 4, 5 | `ApplicationManagerGUI` → hard-key models → `HardKeyManager` (TEL2ACP patches 4) |
 | MENU | `KEY_RSE_MENU` 59 | `ApplicationManagerGUI`. The MENU key itself is DSI 78 → 59. |
 | Nav announcement | `KEY_INFO` 49 | `SharedHardkeysGUI` → virtual button 14 |
+| BACK | `KEY_BACK` 15 | Not a hard key, so it goes to the screen in focus, like the BACK key itself (DSI 13 → 15) |
 
 ## Voice button
 

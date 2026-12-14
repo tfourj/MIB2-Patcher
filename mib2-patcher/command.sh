@@ -8,18 +8,16 @@
 # $VOLUME, so the SD1 slot is used then.
 #
 # PATCHER_RUN selects what runs, one patcher.sh call per line:
-#   update                 copy MIB2-Patcher to the unit and add its GEM screen (default)
-#   update-force           the same, also when the unit has the same version
-#   install                install every patch that config.txt turns on
-#   uninstall              remove every patch and MIB2-Patcher again
+#   update                 copy MIB2-Patcher to the unit and install it (default)
+#   update-force           the same, also when the unit has the same or a newer version
+#   install                install the copy on the unit again
+#   uninstall              remove MIB2-Patcher and its settings from the unit
 #   status                 only write the status to the logs
-#   <PATCH> <command>      run one patch's installer
 # Everything except update needs MIB2-Patcher on the unit, so keep update first.
 # Example:
 #   PATCHER_RUN="
-#   update
-#   TEL2ACP install
-#   JOKERBTN uninstall
+#   update-force
+#   status
 #   "
 PATCHER_RUN="update"
 

@@ -11,10 +11,10 @@ It isn't installed by MIB2-Patcher, and installing TOUCHCURSOR removes it. See [
 
 What the patch does differently from TOUCHDIAG 0.4.0's cursor mode:
 
-- No log of every event, no flag files: installed means on. Errors go to `/mnt/persist/touchcursor.log`.
+- No log of every event, no test flag files: installed means on. Errors go to `/mnt/persist/touchcursor.log`.
 - It only acts while a CarPlay session runs, from `startService` until the CarPlay DSI service goes away (`dio_manager` only runs during a session). Without it the CarPlay screen and touchpad are stock.
 - It switches the keypanel to map panning on the first press after CarPlay starts, after coming back from another screen, and after touchpad encoder keys show the terminal mode app set its own mode again.
-- The knob turns logged during the cursor tests were all from the knob itself (key 17, source 1), so the patch leaves the knob alone.
+- The knob turns logged during the cursor tests were all from the knob itself (key 17, source 1), so the patch leaves the knob alone unless it is set to reverse (see [Knob direction](#knob-direction)).
 
 ## TL;DR
 
@@ -119,6 +119,14 @@ TOUCHDIAG 0.3.0 with `/ramdisk/touchdiag.cursor`, after restarting only CarPlay 
 - Both axes ran the wrong way round: the `MOVED_REL` steps count opposite to the screen. 0.4.0 flips them.
 - The cursor stayed on screen when the pad wasn't used. 0.4.0 hides it after 5 seconds without touchpad use, with an HMI `Timer` through `TimerSyncer`, so the timeout also runs on the HMI thread.
 - Retested with 0.4.0: the cursor moves with the finger on both axes and hides after 5 seconds. With the cursor flag set before CarPlay connects, CarPlay starts with `inputFeatures=13` and needs no restart.
+
+## Knob direction
+
+Every knob tick in CarPlay reaches the iPhone through `DSICarplaySafeProxy.postRotaryEvent(ticks)`, with the sign as the direction.
+TOUCHCURSOR swallows the touchpad's encoder keys on the CarPlay screen, so only the knob calls it.
+The patched proxy negates `ticks` while `/mnt/persist/touchcursor_knob_reverse` exists, checked at most every 2 seconds.
+Only CarPlay is affected: the MMI's own screens get the knob as wheel key 17 from `KbdListener.updateEncoder`, which the patch doesn't touch.
+Not tested in the car.
 
 ## Diagnostic
 
