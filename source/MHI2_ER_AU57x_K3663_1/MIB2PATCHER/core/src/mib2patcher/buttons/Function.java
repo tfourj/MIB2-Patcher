@@ -20,6 +20,8 @@ final class Function {
     static final int KEY_NEXT = 14;
     static final int KEY_BACK = 15;
     static final int KEY_PTT = 18;
+    /** INC_ROLLER_LEFT: the left wheel press. */
+    static final int KEY_LEFT_WHEEL = 20;
     static final int KEY_PTT_LONGPRESSED = 23;
     static final int KEY_PTT_DOUBLEPRESSED = 28;
     /** INC_ROLLER_RIGHT: the volume wheel press, mute. */
@@ -29,6 +31,10 @@ final class Function {
     static final int KEY_INFO = 49;
     static final int KEY_JOKER1 = 50;
     static final int KEY_RSE_MENU = 59;
+
+    // WheelButtonEvent key codes of the steering wheel's volume wheel and left wheel
+    static final int WHEEL_VOLUME = 16;
+    static final int WHEEL_LEFT = 20;
 
     static final int STOCK = 0;
     static final int NOTHING = 1;

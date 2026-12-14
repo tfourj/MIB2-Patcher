@@ -8,7 +8,9 @@ import mib2patcher.Option;
  * the v1 patches JOKERBTN and TEL2ACP. New class, not part of lsd.jxe.
  *
  * Every key can be set to any function (Function). With "Separate CarPlay
- * settings" on, each key can do something else while CarPlay shows. KeyRemapper
+ * settings" on, each key can do something else while CarPlay shows. "Swap
+ * volume and left wheel" swaps the two steering wheel wheels, turns and
+ * presses; a function set on the volume press still comes first. KeyRemapper
  * does the work in the HMI event queue.
  *
  * Every option starts at Stock, so the module changes nothing until a row is
@@ -51,6 +53,7 @@ public final class Buttons extends Module {
 
     private final Option[] keys = new Option[KEY_IDS.length];
     private final Option[] carPlayKeys = new Option[KEY_IDS.length];
+    private final Option swapWheels;
     private final Option separateCarPlay;
     private final Option[] options;
 
@@ -58,9 +61,14 @@ public final class Buttons extends Module {
         super(ID, "Button Remapper", true, APPLY_NOW);
         this.separateCarPlay = new Option("carplay_separate", "Separate CarPlay settings",
                 new String[] {"off", "on"}, new String[] {"Off", "On"}, 0).inSection(IN_CARPLAY);
-        this.options = new Option[KEY_IDS.length * 2 + 1];
+        this.swapWheels = new Option("swap_wheels", "Swap volume and left wheel", new String[] {"off", "on"},
+                new String[] {"Off", "On"}, 0).inSection(STEERING_WHEEL);
+        this.options = new Option[KEY_IDS.length * 2 + 2];
         int n = 0;
         for (int i = 0; i < KEY_IDS.length; i++) {
+            if (i == FIRST_CONSOLE_KEY) {
+                this.options[n++] = this.swapWheels;
+            }
             this.keys[i] = new Option(KEY_IDS[i], KEY_LABELS[i], Function.VALUES, Function.LABELS, 0)
                     .inSection(i < FIRST_CONSOLE_KEY ? STEERING_WHEEL : CENTER_CONTROL);
             this.options[n++] = this.keys[i];
@@ -106,6 +114,11 @@ public final class Buttons extends Module {
             }
         }
         return this.keys[keyIndex].getIndex(this);
+    }
+
+    /** True if the volume wheel and the left wheel are swapped. */
+    boolean swapWheels() {
+        return isOn() && this.swapWheels.getIndex(this) == 1;
     }
 
     /**
