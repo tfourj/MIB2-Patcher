@@ -96,6 +96,7 @@ The v1 TOUCHCURSOR findings ([docs/TOUCHCURSOR/FINDINGS.md](../TOUCHCURSOR/FINDI
 - Readiness Sound keeps v1's replaced `WelcomeSound$AudioPowerEventListener` and `WelcomeSound$AppAudioListener`. Settings load lazily from `settings.conf`, so the module check works at MMI start, before the menu.
 - The adaptation (SysConst 121) is only read through `AudioEnv.isWelcomeSoundEnabled()`, by `ATIPAudioManager.<init>` and `AudioActivator.registerAndTrackOtherServices` at MMI start. `AudioEnv` is small (15 pass-through methods), so the core replaces it 1:1 and only changes that method.
 - In the car, with the adaptation off, the module turned the sound on and the Java side did all of it: volume 12, connection 48 faded in, `WelcomeSoundPlayer.play()` sent tone 10 in mode 0 to the real wave player. Nothing was heard. The connection closed 10 s after the request, the length of `WelcomeSound`'s auto release timer, so the wave player never reported the tone finished. The replaced `WelcomeSoundPlayer` and `WavePlayerLog` now log the states the wave player reports, to tell whether the native player refuses the tone.
+- Second try: the wave player reported no state at all for the tone, neither playing nor an error. `WavePlayerMaster` reports states only through the client's listener, so the request either never reached the native player (no `DSIWavePlayer`, or `canPlay` queued it) or the native player never answered. `WavePlayerLog.dump` now logs the master's private state by reflection around the request.
 
 ## Menu overlay
 
