@@ -71,7 +71,16 @@ public final class MenuDiag {
     static final int TEXT_EXEC = 4;
     static final int TEXT_CLOSE = 5;
     static final int TEXT_TITLE = 6;
-    private static final int TEXT_LAST = 6;
+    static final int TEXT_OPTION = 7;
+    // Options of the test combo, TEXT_OPTION_FIRST + index
+    static final int TEXT_OPTION_FIRST = 8;
+    private static final String[] OPTIONS = {"Stock", "Reversed", "Volume", "Next track", "Previous track", "Off"};
+    private static final int TEXT_LAST = TEXT_OPTION_FIRST + 5;
+
+    // ComboBoxWidget setup of the stock time source row (SettingsScreenBag)
+    private static final int COMBO_FONTS = 4;
+    private static final int COMBO_COLORS = 8;
+    private static final int[] COMBO_BITMAPS = {8132, 8133, 8134, 8206, 8207, 8208, 8209, 8210, 8211, 8212};
 
     private static final String[] SD_PATHS = {"/fs/sda0", "/fs/sdb0", "/fs/usb0", "/fs/usb1"};
 
@@ -85,6 +94,7 @@ public final class MenuDiag {
     private static int terminalId = -1;
     private static int pressCount = 0;
     private static boolean toggle = false;
+    private static final MenuDiagChoice option = new MenuDiagChoice("testOption", 0);
 
     static {
         setText(TEXT_SETUP_ROW, "MIB2-Patcher");
@@ -93,6 +103,10 @@ public final class MenuDiag {
         setText(TEXT_EXEC, "Shell test (on -f rcc)");
         setText(TEXT_CLOSE, "Close");
         setText(TEXT_TITLE, "MIB2-Patcher");
+        setText(TEXT_OPTION, "Test option");
+        for (int i = 0; i < OPTIONS.length; i++) {
+            setText(TEXT_OPTION_FIRST + i, OPTIONS[i]);
+        }
     }
 
     private MenuDiag() {
@@ -193,6 +207,7 @@ public final class MenuDiag {
             }
             menu.add(newRow(TEXT_COUNTER));
             menu.add(newRow(TEXT_TOGGLE));
+            menu.add(newCombo(terminal));
             menu.add(newRow(TEXT_EXEC));
             menu.add(newRow(TEXT_CLOSE));
             retitle(widget);
@@ -307,6 +322,21 @@ public final class MenuDiag {
             line.append(' ').append(SD_PATHS[i]).append(new File(SD_PATHS[i]).exists() ? "=yes" : "=no");
         }
         log(line.toString());
+    }
+
+    private static MenuDiagCombo newCombo(int terminal) {
+        MenuDiagCombo combo = new MenuDiagCombo(option);
+        combo.setWidgetName("mib2patcherOption");
+        combo.setLabelId(labelId(TEXT_OPTION));
+        int[] content = new int[OPTIONS.length];
+        for (int i = 0; i < content.length; i++) {
+            content[i] = labelId(TEXT_OPTION_FIRST + i);
+        }
+        combo.setContent(content);
+        combo.setFonts(settingsFactory.fonts(COMBO_FONTS, terminal));
+        combo.setColors(settingsFactory.colors(COMBO_COLORS));
+        combo.setBitmaps(COMBO_BITMAPS);
+        return combo;
     }
 
     private static MenuDiagRow newRow(int key) {

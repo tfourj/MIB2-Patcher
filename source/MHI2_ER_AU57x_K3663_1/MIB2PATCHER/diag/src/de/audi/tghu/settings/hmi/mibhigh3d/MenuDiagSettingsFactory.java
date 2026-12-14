@@ -2,6 +2,7 @@ package de.audi.tghu.settings.hmi.mibhigh3d;
 
 import de.audi.atip.base.IFrameworkAccess;
 import de.audi.atip.hmi.view.Screen;
+import fi.hybrid.hwg.Font;
 import mib2patcher.diag.MenuDiag;
 
 /**
@@ -38,6 +39,16 @@ public class MenuDiagSettingsFactory extends SettingsScreenFactory {
     public String getText(int textId) {
         String text = MenuDiag.factoryText(textId);
         return text != null ? text : super.getText(textId);
+    }
+
+    /** Fonts of a stock widget type, for widgets MenuDiag adds. */
+    public Font[] fonts(int index, int terminalId) {
+        return getFonts(index, terminalId);
+    }
+
+    /** A stock colour set, for widgets MenuDiag adds. */
+    public int[][] colors(int index) {
+        return getColorArray(index);
     }
 
     /** A stock SETUP MMI screen for MenuDiag to reuse. */
