@@ -83,6 +83,7 @@ The instrument cluster probably reads the left thumbwheel itself, so its own men
 ## Safeguards
 
 - **Kill switch:** an `mib2-patcher.disable` file on an SD card or USB stick keeps `lsd.sh` from loading the jar.
+  Cards mount a few seconds after `lsd.sh` runs, so it waits up to 5 s for one. The core checks again while the HMI runs and then keeps every module stock.
 - Install still checks the firmware id and the jar checksum.
 - The per-patch two-strike boot guards go away.
 
