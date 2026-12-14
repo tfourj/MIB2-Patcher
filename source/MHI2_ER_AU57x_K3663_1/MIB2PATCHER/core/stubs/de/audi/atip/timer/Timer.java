@@ -7,7 +7,14 @@ public class Timer {
     public Timer(String name, int group, LogChannel logChannel, TimerListener listener, long delay, boolean once) {
     }
 
+    public Timer(String name, long delay, boolean singleShot, TimerListener listener) {
+    }
+
     public synchronized void restart() {
+    }
+
+    public boolean cancel() {
+        return false;
     }
 
     public long getDelay() {

@@ -2,6 +2,7 @@ package de.audi.atip.base;
 
 import de.audi.atip.hmi.HMIService;
 import de.audi.atip.hmi.IHMIServiceApp;
+import de.audi.atip.hmi.IHMITerminalRegistry;
 import de.audi.atip.hmi.KbdService;
 import de.audi.atip.log.LogChannel;
 import de.audi.atip.start.IStartupManager;
@@ -31,4 +32,6 @@ public interface IFrameworkAccess {
     LogChannel getLogChannel(String name);
 
     KbdService getKbdService();
+
+    IHMITerminalRegistry getHMITerminalRegistry();
 }
