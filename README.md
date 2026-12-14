@@ -9,7 +9,7 @@ All patches show up under a single **MIB2_Patcher** entry in the GEM. M.I.B. is 
 | [TEL2ACP](docs/TEL2ACP/README.md) | The TEL key opens Apple CarPlay | ✅ Tested |
 | [MENUSCREEN](docs/MENUSCREEN/README.md) | A MENU tile that opens a screen with Open GEM, Open REM and Restart CarPlay | ✅ Tested |
 | [NAVIGNORE](docs/NAVIGNORE/README.md) | The MMI navigation keeps running when a CarPlay route starts | ✅ Tested |
-| [TOUCHCURSOR](docs/TOUCHCURSOR/README.md) | The MMI touchpad moves a cursor in CarPlay, and a tap touches where it is | ✅ Tested |
+| [TOUCHCURSOR](docs/TOUCHCURSOR/README.md) | The MMI touchpad moves a cursor in CarPlay, a tap touches where it is, and the knob can be reversed in CarPlay | ✅ Tested |
 | [READYSOUND](docs/READYSOUND/README.md) | The vehicle readiness sound plays at ignition on and when the MMI starts, not only when CarPlay connects | 🧪 Not tested yet |
 
 Supported firmware: **`MHI2_ER_AU57x_K3663_1`** (MU1425, e.g. A6/A7 C7). The patcher only offers patches built for the unit's firmware.
@@ -130,7 +130,7 @@ MIB2_Patcher           Status, Update, Force update, Install all, Uninstall ever
 ├── TEL2ACP            Status, TEL modes, Install, Uninstall, Restore
 │   ├── Set_CarPlay_Custom
 │   └── Set_CarPlay_Keys
-└── TOUCHCURSOR        Status, Install, Uninstall, Restore
+└── TOUCHCURSOR        Status, knob direction, Install, Uninstall, Restore
 ```
 
 ## Setting up SSH
