@@ -31,7 +31,8 @@ Send only these files, not the whole M.I.B. backup: it holds the unit's password
 ## Requirements
 
 - Audi MHI2 with a supported firmware.
-- [M.I.B.](https://wiki.mibsolution.one/en/MHI2) on an SD card in the **SD1 slot** (`sda0`), with GEM enabled, for the first install unless you install over SSH.
+- [M.I.B.](https://github.com/Mr-MIBonk/M.I.B._More-Incredible-Bash) on an SD card in the **SD1 slot** (`sda0`), with GEM enabled, for the first install unless you install over SSH.
+  The [MIB Vault wiki](https://mibvault.com/wiki/mhi2-mhi2q-harman-aisin/m-i-b-more-incredible-bash) has a guide for it.
 - SSH access to the unit (recommended, see [Setting up SSH](#setting-up-ssh)).
 
 ## Install
@@ -123,11 +124,11 @@ Keep the logs ([Save logs to SD card](#logs)), they show what happened. **Debug 
 No cable is needed if the car has a Wi-Fi hotspot (the A6 C7 these were built on does).
 
 1. Turn on the car's Wi-Fi hotspot in the MMI settings and connect your laptop to it.
-2. Turn on SSH with M.I.B. (its `sshd` mod). The [M.I.B. wiki](https://wiki.mibsolution.one/en/MHI2) has the menu entry and the login details.
+2. Turn on SSH with M.I.B. (its `sshd` mod). The [M.I.B. guide on MIB Vault](https://mibvault.com/wiki/mhi2-mhi2q-harman-aisin/m-i-b-more-incredible-bash) has the menu entry and the login details.
 3. Connect with `ssh root@10.173.189.1` (the MMI's hotspot address on the MU1425 unit).
    If the laptop refuses the MMI's old key type, add `-o HostKeyAlgorithms=+ssh-rsa`.
 
-Without a hotspot, a USB-to-Ethernet adapter in the car's USB port works too. Check the M.I.B. wiki for supported adapters.
+Without a hotspot, a USB-to-Ethernet adapter in the car's USB port works too. Check the [M.I.B. guide](https://mibvault.com/wiki/mhi2-mhi2q-harman-aisin/m-i-b-more-incredible-bash) for supported adapters.
 
 ## Development
 
@@ -139,7 +140,7 @@ GPLv3, see [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md).
 
 ## Credits
 
-- M.I.B. by MIBonk and MIB-Wiki, for the SD card toolkit and the `-Xbootclasspath/p:` approach.
+- [M.I.B.](https://github.com/Mr-MIBonk/M.I.B._More-Incredible-Bash) by MIBonk and MIB-Wiki, for the SD card toolkit and the `-Xbootclasspath/p:` approach.
 - zrnec and mrfixpl in [jilleb/mib2-toolbox#283](https://github.com/jilleb/mib2-toolbox/issues/283), for the first findings on Audi button mapping.
 - M.I.B.'s NavActiveIgnore mod, the idea behind Keep MMI Navigation.
 - LuKa's [mib2q-carplay-rgi](https://github.com/luka-dev/mib2q-carplay-rgi), whose touchpad gestures and ring cursor Touchpad Cursor is ported from.
