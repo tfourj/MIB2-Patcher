@@ -195,6 +195,7 @@ public final class MenuDiag {
             menu.add(newRow(TEXT_EXEC));
             menu.add(newRow(TEXT_CLOSE));
             retitle(widget);
+            logRows(menu);
             log("build: screen " + screenId + " built for terminal " + terminal);
             return screen;
         } catch (Throwable t) {
@@ -334,6 +335,16 @@ public final class MenuDiag {
             }
         }
         return null;
+    }
+
+    // Visibility and text of the rows, to see why a row draws blank
+    private static void logRows(AbstractWidget menu) {
+        List children = menu.getChildren();
+        for (int i = 0; children != null && i < children.size(); i++) {
+            AbstractWidget child = (AbstractWidget) children.get(i);
+            String text = child instanceof MenuDiagRow ? ((MenuDiagRow) child).getText() : "-";
+            log("build: row " + i + " " + child.getWidgetName() + " visible " + child.isVisible() + " text " + text);
+        }
     }
 
     private static void logTree(AbstractWidget widget, int depth) {
