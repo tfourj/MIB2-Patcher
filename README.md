@@ -76,15 +76,8 @@ An update keeps the settings. The previous version stays in `/mnt/app/eso/mib2-p
 
 ## Moving from v1
 
-v1 installed each patch on its own (JOKERBTN, TEL2ACP, TOUCHCURSOR, NAVIGNORE, READYSOUND, MENUSCREEN) and had GEM screens.
-Update as above, from GEM → MIB2_Patcher → **Update from SD card**, M.I.B. or SSH. The v2 install:
-
-- turns on the modules of the v1 patches it finds, and copies their settings: the joker, INFO and voice buttons, the TEL modes and keys, and the reversed knob,
-- removes the v1 patches, their settings files and the GEM screens.
-
-MENUSCREEN has no replacement: its Open GEM, Open REM and Restart CarPlay are on the Debug screen. The v1 `config.txt` on the card is not used any more and can be deleted.
-The patches of the older separate repos (`MIB2-A6C7-JOKERBTN`, `MIB2-A6C7-TEL2ACP`, `MIB2-A6C7-MENUSCREEN`) are removed the same way.
-Delete the `custom-patches` folder and the old `mod/command.sh` from the card afterwards.
+Update as above, from GEM → MIB2_Patcher → **Update from SD card**, M.I.B. or SSH. The update turns on the modules of the v1 patches you installed,
+copies their settings and removes the v1 patches and GEM screens. See [Moving from 1.4.0 to 2.0.0](docs/MIGRATION.md) for the steps and where each setting went.
 
 ## Uninstall
 
