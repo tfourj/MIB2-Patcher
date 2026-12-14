@@ -14,7 +14,7 @@
 #               choose what a button does, works without a reboot once installed
 #               button:   joker (star button), info (nav announcement button)
 #                         or voice (voice control button)
-#               function: stock prev next mute radio media phone nav menu navinfo
+#               function: stock prev next mute radio media phone nav menu navinfo back
 #   gem-on      add the JOKERBTN screens to the GEM (green engineering menu)
 #   gem-off     remove the JOKERBTN screens from the GEM
 #   -force      install even if the firmware fingerprint does not match
@@ -83,7 +83,7 @@ FLAG_FAILED="$PERSIST/jokerbtn_failed"
 
 # Button settings, read by the patched class every few seconds
 CONFIG="$PERSIST/jokerbtn.conf"
-FUNCTIONS="stock prev next mute radio media phone nav menu navinfo"
+FUNCTIONS="stock prev next mute radio media phone nav menu navinfo back"
 
 # Used by install when there are no settings yet
 DEFAULT_JOKER="stock"
@@ -327,6 +327,7 @@ describe() {
 		nav) echo "navigation (like the NAV key)" ;;
 		menu) echo "MENU" ;;
 		navinfo) echo "nav announcement" ;;
+		back) echo "BACK" ;;
 		*) echo "stock" ;;
 	esac
 }
