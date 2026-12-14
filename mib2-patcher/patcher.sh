@@ -415,7 +415,7 @@ remove_file() {
 
 # --- v1 ---
 
-# Settings files of the v1 patches, flags of their boot guards, and their GEM screens.
+# Jars, settings files, boot guard flags, GEM screens, lsd.sh backups and logs of the v1 patches.
 # Removed for every v1 patch, installed or not
 remove_v1_files() {
 	for name in $V1_PATCHES; do
@@ -429,6 +429,13 @@ remove_v1_files() {
 			"$ENGDEFS/z_0mib2patcher_$name"_*.esd; do
 			remove_file "$link"
 		done
+		# Its lsd.sh backups, its installer logs on the unit and its runtime log
+		remove_file "$LSD_SH.$lower.bak"
+		if [ -d "$DATA/$name" ]; then
+			rm -rf "$DATA/$name" 2> /dev/null && log "removed ${DATA#$UNIT}/$name"
+		fi
+		remove_file "$PERSIST/$lower.log"
+		remove_file "$PERSIST/$lower.log.old"
 	done
 	# The MIB2_Patcher GEM screen of v1 (z_mib2patcher*.esd up to 1.2.3)
 	for link in "$ENGDEFS/z_0mib2patcher.esd" "$ENGDEFS"/z_0mib2patcher_*.esd "$ENGDEFS"/z_mib2patcher*.esd; do
