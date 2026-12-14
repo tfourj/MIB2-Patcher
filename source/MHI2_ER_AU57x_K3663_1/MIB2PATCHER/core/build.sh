@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Builds build/MIB2PATCHER.jar (the MIB2-Patcher v2 core and its modules) from src against the compile-only stubs.
+# Then copies it to mib2-patcher/trains/<train>, where the SD card installer takes it from.
 # Needs a JDK 8 (newer JDKs cannot target the old class format the MMI's J9 VM expects).
 # Set JAVA_HOME to a JDK 8 if javac on PATH is newer. Set JXE to check the jar against the firmware
 # (defaults to build/fw/lsd.jxe in the repo when it exists).
@@ -37,3 +38,11 @@ if [ -f "$JXE" ]; then
     PYTHON="$(command -v python3 || command -v python)"
     "$PYTHON" ../../../../tools/jxe/checkrefs.py "$JXE" build/MIB2PATCHER.jar
 fi
+
+# The card folder the installer copies from: mib2-patcher/trains/<train>, the train being
+# the folder above MIB2PATCHER. Only reached when the checks above passed
+TRAIN="$(basename "$(cd ../.. && pwd)")"
+CARD_TRAIN="../../../../mib2-patcher/trains/$TRAIN"
+mkdir -p "$CARD_TRAIN"
+cp build/MIB2PATCHER.jar build/MIB2PATCHER.jar.sha1 "$CARD_TRAIN/"
+echo "copied to mib2-patcher/trains/$TRAIN"
