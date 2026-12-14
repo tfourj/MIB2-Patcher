@@ -27,6 +27,17 @@ public final class Modules {
         return null;
     }
 
+    /** Tells every module that the kill switch changed. Never throws. */
+    static void killSwitchChanged() {
+        for (int i = 0; i < ALL.length; i++) {
+            try {
+                ALL[i].changed();
+            } catch (Throwable t) {
+                Log.log("module " + ALL[i].getId() + " did not follow the kill switch", t);
+            }
+        }
+    }
+
     /** True if the module is on. Never throws: on an error the firmware behaves as stock. */
     public static boolean isOn(String id) {
         try {

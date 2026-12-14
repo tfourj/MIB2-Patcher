@@ -74,7 +74,7 @@ public abstract class Module {
         changed();
     }
 
-    /** Called after the switch or an option changed. */
+    /** Called after the switch, an option or the kill switch changed. */
     protected void changed() {
     }
 }

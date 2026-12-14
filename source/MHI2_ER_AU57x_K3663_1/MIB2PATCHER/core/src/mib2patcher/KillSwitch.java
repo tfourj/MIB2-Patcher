@@ -9,37 +9,72 @@ import java.io.File;
  * lsd.sh checks for it before it starts the HMI and then doesn't load the
  * jar at all. The card can mount a few seconds after that, so the core checks
  * again: while the file is there, every module behaves like the stock
- * firmware. The check looks at the cards at most every 3 seconds.
+ * firmware.
+ *
+ * A background thread looks at the cards every 3 seconds, so isActive() never
+ * touches a card: key handlers ask it on every press, and a card read on the
+ * HMI thread can stall the screen. When the state changes, every module is
+ * told, so it can put the stock behaviour back or apply its settings again.
  */
-public final class KillSwitch {
+public final class KillSwitch implements Runnable {
 
     public static final String FILE_NAME = "mib2-patcher.disable";
+
     private static final long CHECK_INTERVAL = 3000;
 
-    private static long lastCheck = 0;
-    private static String foundOn = null;
+    private static volatile String foundOn = null;
+    private static boolean started = false;
 
     private KillSwitch() {
     }
 
     /** True while a card or stick has mib2-patcher.disable. */
-    public static synchronized boolean isActive() {
-        long now = System.currentTimeMillis();
-        if (lastCheck == 0 || now - lastCheck >= CHECK_INTERVAL) {
-            lastCheck = now;
-            String found = find();
-            if (found == null ? foundOn != null : !found.equals(foundOn)) {
-                Log.log(found != null ? "kill switch on " + found : "kill switch off");
-            }
-            foundOn = found;
-        }
+    public static boolean isActive() {
+        start();
         return foundOn != null;
     }
 
     /** The card or stick with the kill switch file, or null. */
-    public static synchronized String foundOn() {
-        isActive();
+    public static String foundOn() {
+        start();
         return foundOn;
+    }
+
+    /** Checks the cards once and starts the background check. Never throws. */
+    private static synchronized void start() {
+        if (started) {
+            return;
+        }
+        started = true;
+        foundOn = find();
+        if (foundOn != null) {
+            Log.log("kill switch on " + foundOn);
+        }
+        try {
+            Thread thread = new Thread(new KillSwitch(), "MIB2PatcherKillSwitch");
+            thread.setDaemon(true);
+            thread.setPriority(Thread.MIN_PRIORITY);
+            thread.start();
+        } catch (Throwable t) {
+            Log.log("kill switch thread not started", t);
+        }
+    }
+
+    public void run() {
+        while (true) {
+            try {
+                Thread.sleep(CHECK_INTERVAL);
+            } catch (InterruptedException e) {
+                return;
+            }
+            String found = find();
+            String last = foundOn;
+            if (found == null ? last != null : !found.equals(last)) {
+                foundOn = found;
+                Log.log(found != null ? "kill switch on " + found : "kill switch off");
+                Modules.killSwitchChanged();
+            }
+        }
     }
 
     private static String find() {
