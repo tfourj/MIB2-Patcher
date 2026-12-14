@@ -5,7 +5,7 @@ import de.audi.atip.hmi.HMIService;
 import de.audi.atip.hmi.event.KeyEvent;
 
 /**
- * Open GEM, open the red engineering menu, restart CarPlay. New class, not
+ * Open GEM, open the red engineering menu, restart CarPlay, reboot. New class, not
  * part of lsd.jxe. Ported from the v1 MENUSCREEN patch (MenuScreenActions).
  *
  * GEM opens the way its key combination does in de.audi.tghu.fwkbd.ComboKeyDetector:
@@ -14,6 +14,8 @@ import de.audi.atip.hmi.event.KeyEvent;
  * the event its KEY_SET_BACK hard key ends up as.
  * Restart CarPlay switches the USB power of the media connector off and on
  * with the firmware's own scripts, the same as unplugging the phone.
+ * Reboot asks the RCC to restart the whole unit, as M.I.B.'s reboot app does
+ * on MHI2 (on -f rcc /usr/apps/mib2_ioc_flash reboot).
  *
  * Each returns a line for the screen. None throws.
  */
@@ -33,6 +35,8 @@ public final class Tools {
             + "/bin/sh /etc/scripts/disable_usb_pwr_0.sh > /dev/null 2>&1; "
             + "sleep 3; "
             + "/bin/sh /etc/scripts/enable_usb_pwr_0.sh > /dev/null 2>&1";
+    private static final String REBOOT = "sync; PATH=/proc/boot:/sbin:/bin:/usr/bin:/usr/sbin:$PATH; "
+            + "on -f rcc /usr/apps/mib2_ioc_flash reboot";
     // Ignore presses while a restart runs (power off, 3 s, power on, phone reconnects)
     private static final long RESTART_LOCK_MS = 15000;
 
@@ -97,6 +101,23 @@ public final class Tools {
         } catch (Throwable t) {
             Log.log("CarPlay restart failed", t);
             return "Could not restart CarPlay";
+        }
+    }
+
+    /**
+     * Reboots the unit. Blocks, so not on the HMI thread. Returns null when the
+     * reboot started, else a line for the screen.
+     */
+    public static String reboot() {
+        try {
+            Log.log("reboot requested");
+            Process p = Runtime.getRuntime().exec(new String[] {"/bin/sh", "-c", REBOOT});
+            int exit = p.waitFor();
+            Log.log("reboot command finished with exit code " + exit);
+            return exit == 0 ? null : "Reboot failed (exit code " + exit + ")";
+        } catch (Throwable t) {
+            Log.log("reboot failed", t);
+            return "Reboot failed";
         }
     }
 }

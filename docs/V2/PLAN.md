@@ -32,7 +32,7 @@ Every Update / Uninstall action asks first:
 - **Force update:** the same, with a note when the card has the same or an older version.
 - **Uninstall:** "Removes MIB2-Patcher 2.0.0 and all settings", then Uninstall or Cancel.
 
-Afterwards the screen shows the result and asks to reboot now or later.
+Afterwards the logs are saved to the card as with Save logs, and the screen shows the result. A run that finished offers **Reboot now** (the RCC restarts the unit, as M.I.B.'s reboot app does) and **Exit without reboot**; a failed one shows where the logs are.
 The actions run the existing `patcher.sh` on the RCC (`on -f rcc`). The card gets a plain `mib2-patcher/VERSION` file for the version check.
 
 **Back row:** off by default. With `menu.back_row=on` in the installer config, every menu screen ends with a Back row, for cars whose BACK key does not reach the menu.
