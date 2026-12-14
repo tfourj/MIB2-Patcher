@@ -17,6 +17,10 @@ public class Timer {
         return false;
     }
 
+    public final boolean isCanceled() {
+        return false;
+    }
+
     public long getDelay() {
         return 0;
     }

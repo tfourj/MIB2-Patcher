@@ -22,6 +22,10 @@ public abstract class LogChannel {
         return false;
     }
 
+    public final boolean log(int level, int messageId, Object value, long a, long b) {
+        return false;
+    }
+
     public final boolean log(int level, int messageId, long value1, long value2) {
         return false;
     }
