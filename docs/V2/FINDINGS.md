@@ -104,7 +104,7 @@ The v1 TOUCHCURSOR findings ([docs/TOUCHCURSOR/FINDINGS.md](../TOUCHCURSOR/FINDI
 - The box and its centring work in the car.
 - `HWGManager.getTexture(format, width, height)` takes a `Bitmap` format: 1 RGBA, 2 RGB, 3 ALPHA. ALPHA keeps only the alpha, so the box first drawn in format 3 (as the cursor ring is) came out see-through. The box now uses RGBA, like the nav tooltip frame.
 - Colours for `SolidPaint` are ARGB (`WizardWidgetD4.renderHighlighBorderDebug` uses 0xFFFF0000).
-- Order on screen comes from the widget depth: lower draws in front (the touchpad ring uses `Integer.MIN_VALUE` for the very front). List rows (`LabelCellWidget`) use 50, stock popup backgrounds 500, behind their content. New widgets have 0, in front of the rows. The overlay puts its box at 1 and keeps 0 for its text and icon, and leaves the list alone. Putting the overlay at 500 hid it behind the screen.
+- Order on screen comes from the widget depth: lower draws in front (the touchpad ring uses `Integer.MIN_VALUE` for the very front). New widgets are not at 0: `LabelWidget` starts at 50 and `DecoratorWidget` at 100. Stock popups put their background at 500, behind text at 50. The overlay puts its box at 1, in front of the list rows, and its text and icon at 0, in front of the box.
 
 ## Running commands from the menu
 
