@@ -8,3 +8,4 @@ backup/
 rom.classes
 *.dis
 .DS_Store
+/sdcard
