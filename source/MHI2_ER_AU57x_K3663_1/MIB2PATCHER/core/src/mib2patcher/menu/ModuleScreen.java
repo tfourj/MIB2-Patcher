@@ -82,7 +82,8 @@ final class ModuleScreen extends MenuScreen {
             }
             ChoiceListener listener = new ChoiceListener() {
                 public int current() {
-                    return option.getIndex(module);
+                    int locked = option.lockedIndex();
+                    return locked >= 0 ? locked : option.getIndex(module);
                 }
 
                 public void selected(int index) {
@@ -112,7 +113,7 @@ final class ModuleScreen extends MenuScreen {
         return labels.length == 2 && "Off".equals(labels[0]) && "On".equals(labels[1]);
     }
 
-    // Greys out options whose required switch is off
+    // Greys out options whose required switch is off or whose value is locked
     protected void update() {
         Option[] options = this.module.getOptions();
         for (int i = 0; this.rows != null && i < this.rows.length && i < options.length; i++) {

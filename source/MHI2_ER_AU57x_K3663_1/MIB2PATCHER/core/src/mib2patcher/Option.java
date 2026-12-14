@@ -8,6 +8,12 @@ package mib2patcher;
  */
 public final class Option {
 
+    /** Says when something outside the menu fixes an option's value. */
+    public interface Lock {
+        /** The index the option is fixed at, or -1 while the menu decides. */
+        int lockedIndex();
+    }
+
     private final String key;
     private final String label;
     private final String[] values;
@@ -16,6 +22,7 @@ public final class Option {
     private String section = null;
     private String page = null;
     private Option requires = null;
+    private Lock lock = null;
 
     /**
      * @param key setting name within the module, e.g. "joker"
@@ -44,9 +51,25 @@ public final class Option {
         return this;
     }
 
-    /** True unless the option it requires is off. */
+    /** Shows the value lock gives, greyed out, while lock fixes one. Returns this option. */
+    public Option lockedBy(Lock lock) {
+        this.lock = lock;
+        return this;
+    }
+
+    /** The index something outside the menu fixes, or -1. Never throws. */
+    public int lockedIndex() {
+        try {
+            int index = this.lock == null ? -1 : this.lock.lockedIndex();
+            return index >= 0 && index < this.values.length ? index : -1;
+        } catch (Throwable t) {
+            return -1;
+        }
+    }
+
+    /** True unless the option it requires is off or its value is locked. */
     public boolean isAvailable(Module module) {
-        return this.requires == null || this.requires.getIndex(module) == 1;
+        return (this.requires == null || this.requires.getIndex(module) == 1) && lockedIndex() < 0;
     }
 
     /**
