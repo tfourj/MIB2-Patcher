@@ -28,7 +28,7 @@
 # The kill switch: an mib2-patcher.disable file on an SD card or USB stick keeps
 # lsd.sh from loading the jar at the next MMI start.
 
-VERSION="2.0.0"
+VERSION="2.0.0-beta1"
 
 export PATH=:/proc/boot:/sbin:/bin:/usr/bin:/usr/sbin:/net/mmx/bin:/net/mmx/usr/bin:/net/mmx/usr/sbin:/net/mmx/sbin:/net/mmx/mnt/app/armle/bin:/net/mmx/mnt/app/armle/sbin:/net/mmx/mnt/app/armle/usr/bin:/net/mmx/mnt/app/armle/usr/sbin
 export LD_LIBRARY_PATH=/net/mmx/mnt/app/root/lib-target:/net/mmx/mnt/eso/lib:/net/mmx/eso/lib:/net/mmx/mnt/app/usr/lib:/net/mmx/mnt/app/armle/lib:/net/mmx/mnt/app/armle/lib/dll:/net/mmx/mnt/app/armle/usr/lib
@@ -185,10 +185,22 @@ read_version() {
 	return 1
 }
 
-# True if version $1 is newer than $2 (dotted numbers, like 1.10.0 > 1.9.2)
+# The order of pre-release suffix $1: alpha 1, beta 2, rc 3, anything else 0
+pre_rank() {
+	case "$1" in
+		alpha*) echo 1 ;;
+		beta*) echo 2 ;;
+		rc*) echo 3 ;;
+		*) echo 0 ;;
+	esac
+}
+
+# True if version $1 is newer than $2. The dotted numbers decide first (1.10.0 > 1.9.2).
+# With the same numbers, a release is newer than its pre-releases (2.0.0 > 2.0.0-beta1),
+# rc > beta > alpha, then the suffix number (beta2 > beta1). The menu compares the same way
 version_gt() {
-	a="$1"
-	b="$2"
+	a="${1%%-*}"
+	b="${2%%-*}"
 	while [ -n "$a$b" ]; do
 		x="${a%%.*}"
 		y="${b%%.*}"
@@ -197,7 +209,20 @@ version_gt() {
 		[ "${x:-0}" -gt "${y:-0}" ] 2> /dev/null && return 0
 		[ "${x:-0}" -lt "${y:-0}" ] 2> /dev/null && return 1
 	done
-	return 1
+	sa=""
+	sb=""
+	case "$1" in *-*) sa="${1#*-}" ;; esac
+	case "$2" in *-*) sb="${2#*-}" ;; esac
+	if [ -z "$sa" ] || [ -z "$sb" ]; then
+		[ -z "$sa" ] && [ -n "$sb" ]
+		return
+	fi
+	ra=$(pre_rank "$sa")
+	rb=$(pre_rank "$sb")
+	[ "$ra" != "$rb" ] && { [ "$ra" -gt "$rb" ]; return; }
+	na="${sa##*[!0-9]}"
+	nb="${sb##*[!0-9]}"
+	[ "${na:-0}" -gt "${nb:-0}" ] 2> /dev/null
 }
 
 # The first mib2-patcher folder on a card or stick

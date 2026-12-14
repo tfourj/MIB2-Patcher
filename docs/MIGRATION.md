@@ -29,7 +29,7 @@ For installing from scratch, see the [main README](../README.md#install).
    The output lists the patches it replaces and every setting it copies, then `done, reboot the MMI to activate`.
    GEM closes it after 10 seconds. The whole log is in `mib2-patcher/logs/patcher.log` on the card.
 3. Reboot the MMI: GEM → M.I.B. → Reboot, or hold MENU, the knob and the top right button.
-4. Open **SETUP MMI → MIB2-Patcher → Status**. It shows `Installed: 2.0.0` and which modules are on.
+4. Open **SETUP MMI → MIB2-Patcher → Status**. It shows the installed version, like `Installed: 2.0.0`, and which modules are on.
    The MIB2_Patcher entry in the GEM is gone.
 
 If the update stops with an error, `lsd.sh` is unchanged and the 1.4.0 patches keep working. Send the log from the card when reporting it.
