@@ -2,7 +2,6 @@ package mib2patcher.menu;
 
 import de.audi.atip.hmi.event.KeyEvent;
 import de.audi.atip.hmi.view.Screen;
-import de.audi.tghu.hmi.view.ICell;
 import de.audi.tghu.hmi.view.ScreenWidget;
 import de.audi.tghu.hmi.view.SubmenuWidget;
 import mib2patcher.Log;
@@ -15,7 +14,7 @@ import mib2patcher.Log;
  * text, e.g. a status value. A heading is a text line greyed out like a
  * disabled stock row, so it doesn't read as something to pick.
  */
-public final class Row extends SubmenuWidget implements Marquee.Host {
+public final class Row extends SubmenuWidget {
 
     // The MMI knob press, as in SubmenuWidget.keyPressed
     private static final int KEY_KNOB = 17;
@@ -47,7 +46,6 @@ public final class Row extends SubmenuWidget implements Marquee.Host {
     }
 
     public void setText(String text) {
-        Marquee.release(this);
         Texts.set(this.textKey, text);
         refresh();
     }
@@ -82,30 +80,13 @@ public final class Row extends SubmenuWidget implements Marquee.Host {
     public void refresh() {
         try {
             setLabelId(Texts.id(this.textKey));
-            repaint();
+            setCompositeDirty(0);
+            Screen screen = this.initContext == null ? null : this.initContext.getScreen();
+            if (screen instanceof ScreenWidget) {
+                ((ScreenWidget) screen).doCheckedRepaint();
+            }
         } catch (Throwable t) {
             Log.log("row refresh failed", t);
-        }
-    }
-
-    /** Scrolls the label while the row is focused, if it doesn't fit. */
-    public void setFocused(boolean focused) {
-        super.setFocused(focused);
-        Marquee.focusChanged(this, this.textKey, focused);
-    }
-
-    // Marquee.Host
-    public ICell labelCell() {
-        ICell[] all = this.cells;
-        return all == null || all.length == 0 ? null : all[0];
-    }
-
-    // Marquee.Host
-    public void repaint() {
-        setCompositeDirty(0);
-        Screen screen = this.initContext == null ? null : this.initContext.getScreen();
-        if (screen instanceof ScreenWidget) {
-            ((ScreenWidget) screen).doCheckedRepaint();
         }
     }
 }
