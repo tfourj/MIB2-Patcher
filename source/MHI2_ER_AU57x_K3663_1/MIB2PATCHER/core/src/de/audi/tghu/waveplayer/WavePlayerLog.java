@@ -1,5 +1,6 @@
 package de.audi.tghu.waveplayer;
 
+import java.lang.reflect.Field;
 import mib2patcher.Log;
 
 /**
@@ -8,9 +9,14 @@ import mib2patcher.Log;
  * because the client's listener field is package-private.
  *
  * watch() puts a logging listener in front of the client's own listener, which
- * still gets every call.
+ * still gets every call. dump() logs the master's private state by reflection.
  */
 public final class WavePlayerLog implements WavePlayerListener {
+
+    // WavePlayerMaster fields dump() logs
+    private static final String[] MASTER_FIELDS = {
+        "playerState", "intState", "cachedTone", "activeSession", "lastRequestedAudioMode", "dsiWavePlayer"
+    };
 
     private final String name;
     private final WavePlayerListener target;
@@ -33,6 +39,62 @@ public final class WavePlayerLog implements WavePlayerListener {
             }
         } catch (Throwable t) {
             Log.log(name + ": watching the wave player failed", t);
+        }
+    }
+
+    /** Logs the wave player master's state, now and after each delay in ms, on its own thread. Never throws. */
+    public static void dump(final String name, final RingTonePlayer player, final String when, final int[] delays) {
+        dumpNow(name, player, when);
+        if (delays == null || delays.length == 0) {
+            return;
+        }
+        try {
+            Thread thread = new Thread("MIB2PatcherWavePlayerLog") {
+                public void run() {
+                    int waited = 0;
+                    for (int i = 0; i < delays.length; i++) {
+                        try {
+                            Thread.sleep(delays[i] - waited);
+                        } catch (InterruptedException e) {
+                            return;
+                        }
+                        waited = delays[i];
+                        dumpNow(name, player, delays[i] + " ms later");
+                    }
+                }
+            };
+            thread.setDaemon(true);
+            thread.start();
+        } catch (Throwable t) {
+            Log.log(name + ": wave player log thread failed", t);
+        }
+    }
+
+    private static void dumpNow(String name, RingTonePlayer player, String when) {
+        try {
+            if (!(player instanceof WavePlayerClient)) {
+                return;
+            }
+            Object master = ((WavePlayerClient) player).waveplayer;
+            StringBuffer text = new StringBuffer(name + ": wave player " + when + ":");
+            for (int i = 0; i < MASTER_FIELDS.length; i++) {
+                text.append(' ').append(MASTER_FIELDS[i]).append('=');
+                try {
+                    Field field = master.getClass().getDeclaredField(MASTER_FIELDS[i]);
+                    field.setAccessible(true);
+                    Object value = field.get(master);
+                    if (MASTER_FIELDS[i].startsWith("dsi")) {
+                        text.append(value == null ? "null" : "set");
+                    } else {
+                        text.append(value);
+                    }
+                } catch (Throwable t) {
+                    text.append('?').append(t.getClass().getName());
+                }
+            }
+            Log.log(text.toString());
+        } catch (Throwable t) {
+            Log.log(name + ": reading the wave player failed", t);
         }
     }
 

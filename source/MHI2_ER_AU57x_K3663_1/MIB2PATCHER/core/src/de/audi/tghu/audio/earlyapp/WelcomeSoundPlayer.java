@@ -21,6 +21,8 @@ public class WelcomeSoundPlayer {
     private static final int LOG_LEVEL = 10000000;
     private static final int LOG_PLAY = 1758;
     private static final int LOG_STOP = 1759;
+    // When the wave player state is logged again after the tone request, in ms
+    private static final int[] DUMP_DELAYS = {1000, 5000};
     // DSIWavePlayer.TONEID_HEARTBEAT
     private static final int TONE_HEARTBEAT = 10;
 
@@ -52,10 +54,16 @@ public class WelcomeSoundPlayer {
         try {
             Log.log("readysound: play tone " + TONE_HEARTBEAT + " mode " + this.playMode + " on " + player);
             WavePlayerLog.watch("readysound", player);
+            WavePlayerLog.dump("readysound", player, "before", null);
         } catch (Throwable t) {
             // Logging must never stop the sound
         }
         player.playTone(this.playMode, TONE_HEARTBEAT);
+        try {
+            WavePlayerLog.dump("readysound", player, "after", DUMP_DELAYS);
+        } catch (Throwable t) {
+            // Logging must never stop the sound
+        }
     }
 
     public void stop() {
