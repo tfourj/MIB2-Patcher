@@ -93,10 +93,11 @@ Remove it with `sh /mnt/persist/menudiag/menudiag.sh uninstall`, reboot the MMI,
 | Screen rows | Show text once the factory answers our text IDs. The knob press reaches the rows, BACK and MENU close the screen |
 | Shell test | `on -f rcc` runs. Plain `/bin/echo` and `date` do not exist |
 | SD card at boot | Not mounted when `lsd.sh` starts the HMI, mounted within 5 s |
+| Option list | A `ComboBoxWidget` with its own choice model opens its list, scrolls with the knob and shows the picked option |
+| Early boot | The Settings bundle starts about 50 s after the HMI. Until then the screen cannot be built, so the soft key is greyed out like the stock ones |
 
 The kill switch therefore cannot only check in `lsd.sh`: it has to wait a few seconds for the card, or the core checks again once the card is mounted.
 
 ## Not verified
 
 - Whether the row text refreshes on screen right after a press.
-- Whether a `ComboBoxWidget` with its own choice model (no model bank) opens its option list and shows the new value.
