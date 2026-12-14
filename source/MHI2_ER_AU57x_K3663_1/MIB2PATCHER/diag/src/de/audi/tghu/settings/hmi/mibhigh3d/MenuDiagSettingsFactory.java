@@ -1,0 +1,38 @@
+package de.audi.tghu.settings.hmi.mibhigh3d;
+
+import de.audi.atip.base.IFrameworkAccess;
+import de.audi.atip.hmi.view.Screen;
+import mib2patcher.diag.MenuDiag;
+
+/**
+ * The stock SETUP MMI screen factory, plus a MIB2-Patcher row at the end of
+ * the SETUP MMI list. New class, not part of lsd.jxe.
+ *
+ * The factory also builds the MIB2-Patcher screen: MenuDiag takes the stock
+ * SETUP MMI screen from SettingsScreenBag2 and swaps its rows for its own, so
+ * the screen looks like any other settings list.
+ */
+public class MenuDiagSettingsFactory extends SettingsScreenFactory {
+
+    // SettingsScreenFactory.createScreen: 110024 builds SettingsScreenBag2.mainSKSetupMain
+    private static final int SCREEN_SETUP_MAIN = 110024;
+
+    public MenuDiagSettingsFactory(IFrameworkAccess framework) {
+        super(framework);
+        MenuDiag.setSettingsFactory(this);
+        MenuDiag.log("settings factory created");
+    }
+
+    protected Screen createScreen(int screenId, int terminalId) {
+        Screen screen = super.createScreen(screenId, terminalId);
+        if (screenId == SCREEN_SETUP_MAIN) {
+            MenuDiag.addSetupRow(getFramework(), screen, terminalId);
+        }
+        return screen;
+    }
+
+    /** A stock SETUP MMI screen for MenuDiag to reuse. */
+    public Screen newSetupMainScreen(int terminalId) {
+        return SettingsScreenBag2.mainSKSetupMain(this, terminalId);
+    }
+}
