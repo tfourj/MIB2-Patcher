@@ -62,9 +62,15 @@ A setting you already changed in the 2.0.0 menu is never overwritten, so running
 
 - The 1.4.0 patches: their `lsd.sh` lines, jars, boot guard flags and settings files in `/mnt/persist`.
 - The GEM screens.
-- The 1.4.0 copy in `/mnt/app/eso/mib2-patcher`, replaced by 2.0.0.
 
 `lsd.sh` as it was before the update, with the 1.4.0 patches, is saved to `/mnt/persist/mib2-patcher/backup/lsd.sh`.
+
+These stay:
+
+- The 1.4.0 copy, moved to `/mnt/app/eso/mib2-patcher.old`, with its `config.txt`. The next update or an uninstall removes it.
+- The `lsd.sh` backups of the 1.4.0 patches: `/mnt/app/eso/hmi/lsd/lsd.sh.<patch>.bak` and `/mnt/persist/mib2-patcher/<PATCH>/`.
+- The logs of the 1.4.0 patches in `/mnt/persist`. **Save logs to SD card** still copies them.
+
 Afterwards, delete `config.txt` from the card's `mib2-patcher` folder if it is still there.
 
 ## Going back to 1.4.0
