@@ -2,6 +2,7 @@ package de.audi.app.terminalmode.dsi.carplay;
 
 import de.audi.app.terminalmode.dsi.NotificationProxy;
 import de.audi.atip.log.LogChannel;
+import mib2patcher.buttons.Buttons;
 import mib2patcher.touchpad.TouchCursor;
 import org.dsi.ifc.base.DSIBase;
 import org.dsi.ifc.base.DSIListener;
@@ -30,6 +31,9 @@ import org.dsi.ifc.carplay.TouchEvent;
  * - It gives the cursor a sink that sends touchscreen touches.
  * - Knob presses (BUTTON_SELECT) go to the cursor first, which clicks with
  *   them while it shows. Knob turns hide the cursor.
+ * - Knob turns go the other way round while Button Remapper reverses the
+ *   knob in CarPlay. CarPlay gets them from the encoder through here, not as
+ *   HMI wheel events.
  */
 public class DSICarplaySafeProxy extends NotificationProxy implements DSICarplaySafe {
 
@@ -106,7 +110,16 @@ public class DSICarplaySafeProxy extends NotificationProxy implements DSICarplay
 
     public void postRotaryEvent(int ticks) {
         TouchCursor.knobTurned();
-        this.dsi.postRotaryEvent(ticks);
+        this.dsi.postRotaryEvent(isKnobReversed() ? -ticks : ticks);
+    }
+
+    /** Never throws. */
+    private static boolean isKnobReversed() {
+        try {
+            return Buttons.get().reversesKnob(true);
+        } catch (Throwable t) {
+            return false;
+        }
     }
 
     public void postCharacterEvent(int alternatives, String[] characters) {
