@@ -3,6 +3,7 @@ package de.audi.tghu.system.hmi.mibhigh3d;
 import de.audi.atip.base.IFrameworkAccess;
 import de.audi.atip.hmi.view.Screen;
 import de.audi.tghu.hmi.view.LabelWidget;
+import de.audi.tghu.hmi.view.d4.SoftKeyWidgetD4;
 import mib2patcher.diag.MenuDiag;
 
 /**
@@ -10,16 +11,22 @@ import mib2patcher.diag.MenuDiag;
  * right soft key of the MENU screen. New class, not part of lsd.jxe.
  *
  * The MENU screen (ID 1, SystemScreenBag1.mainGroupsWizard) has a soft key
- * widget skSE that listens to the bottom right key (HMI key 12) but has no
- * label and no event, and the MENU state has no SK_SE transition. MenuDiag
- * gives the widget the label and the SK_SE event, and its event filter opens
- * the MIB2-Patcher screen when SK_SE arrives while MENU is showing.
+ * widget skSE for the bottom right key (HMI key 12), but its condition
+ * (evaluateMainGroupsWizardScreenSkSEVisibleCondition) hides it on this unit,
+ * and a hidden soft key ignores its key. So MenuDiag adds a second soft key at
+ * the same place, outside the screen's conditions, with the label and the
+ * SK_SE event. Its event filter opens the MIB2-Patcher screen when SK_SE
+ * arrives while MENU is showing; the MENU state has no SK_SE transition.
  */
 public class MenuDiagSystemFactory extends SystemScreenFactory {
 
     private static final int SCREEN_MENU = 1;
-    // Colour set of the bottom left soft key label skSWLabelInfo
+    // Colour sets of skSE and of the bottom left soft key label skSWLabelInfo
+    private static final int SOFT_KEY_COLORS = 6;
     private static final int SOFT_KEY_LABEL_COLORS = 7;
+    // Bitmap of skSE, and the HMI key and SM event of the bottom right soft key
+    private static final int SOFT_KEY_BITMAP = 8124;
+    private static final int KEY_SOFT_KEY_SE = 12;
 
     public MenuDiagSystemFactory(IFrameworkAccess framework) {
         super(framework);
@@ -29,9 +36,23 @@ public class MenuDiagSystemFactory extends SystemScreenFactory {
     protected Screen createScreen(int screenId, int terminalId) {
         Screen screen = super.createScreen(screenId, terminalId);
         if (screenId == SCREEN_MENU) {
-            MenuDiag.patchMenuScreen(getFramework(), screen, newSoftKeyLabel());
+            MenuDiag.patchMenuScreen(getFramework(), screen, newSoftKey());
         }
         return screen;
+    }
+
+    // Same place, key and bitmaps as skSE
+    private SoftKeyWidgetD4 newSoftKey() {
+        SoftKeyWidgetD4 key = new SoftKeyWidgetD4(587, 373, 208, 44);
+        key.setWidgetName("skSEMib2Patcher");
+        key.setListenEvent(KEY_SOFT_KEY_SE);
+        key.setColors(getColorArray(SOFT_KEY_COLORS));
+        key.setBitmaps(new int[] {SOFT_KEY_BITMAP, SOFT_KEY_BITMAP, SOFT_KEY_BITMAP, SOFT_KEY_BITMAP,
+            SOFT_KEY_BITMAP});
+        key.setEvent(MenuDiag.SK_SE);
+        key.setFunctional(true);
+        key.add(newSoftKeyLabel());
+        return key;
     }
 
     // Mirrors skSWLabelInfo (21, 387, 208, 44) on the bottom right soft key (587, 373)

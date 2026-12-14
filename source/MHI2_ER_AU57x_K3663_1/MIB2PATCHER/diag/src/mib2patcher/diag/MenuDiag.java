@@ -16,7 +16,6 @@ import de.audi.atip.hmi.view.Screen;
 import de.audi.atip.statemachine.SMInterpreter;
 import de.audi.tghu.hmi.view.AbstractLabelWidget;
 import de.audi.tghu.hmi.view.AbstractWidget;
-import de.audi.tghu.hmi.view.LabelWidget;
 import de.audi.tghu.hmi.view.ScreenWidget;
 import de.audi.tghu.settings.hmi.mibhigh3d.MenuDiagSettingsFactory;
 import de.audi.tghu.smi.SMI;
@@ -51,7 +50,7 @@ public final class MenuDiag {
     static final int SCREEN_MENU = 1;
     // SMEventSystem
     static final int SK_NW = 131;
-    static final int SK_SE = 134;
+    public static final int SK_SE = 134;
     static final int HK_RETURN = 121;
     static final int HK_MENU = 1400;
 
@@ -128,22 +127,21 @@ public final class MenuDiag {
         }
     }
 
-    /** Puts the label and the SK_SE event on the MENU soft key skSE. Never throws. */
-    public static void patchMenuScreen(IFrameworkAccess fw, Screen screen, LabelWidget label) {
+    /** Adds the MIB2-Patcher soft key next to the hidden MENU soft key skSE. Never throws. */
+    public static void patchMenuScreen(IFrameworkAccess fw, Screen screen, AbstractWidget softKey) {
         try {
             framework = fw;
             ensureFilter();
-            AbstractWidget softKey = find((AbstractWidget) screen, "skSE");
-            if (softKey == null) {
-                log("MENU: no skSE widget");
+            AbstractWidget stock = find((AbstractWidget) screen, "skSE");
+            AbstractWidget parent = stock == null ? null : stock.getParent();
+            if (parent == null) {
+                log("MENU: no skSE widget or parent");
                 return;
             }
-            softKey.add(label);
-            softKey.setEvent(SK_SE);
-            softKey.setFunctional(true);
-            log("MENU: skSE labelled, event " + SK_SE);
+            parent.add(softKey);
+            log("MENU: soft key added to " + parent.getWidgetName() + ", skSE visible " + stock.isVisible());
         } catch (Throwable t) {
-            log("MENU: patching skSE failed", t);
+            log("MENU: adding the soft key failed", t);
         }
     }
 
