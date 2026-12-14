@@ -23,7 +23,7 @@ MIB2-Patcher
 └── Debug                Key log, Save logs to SD card, Open GEM, Open REM, Restart CarPlay
 ```
 
-**Overlay:** any module can show a message over the menu screens (`Overlay.busy` with the turning busy icon, `Overlay.message` for 3 seconds), in a grey box with a border. Save logs uses it: "Copying logs...", then the number of files and the folder, e.g. `SD1: mib2-patcher-logs/20261214-153000`.
+**Overlay:** any module can show a message over the menu screens (`Overlay.busy` with the turning busy icon, `Overlay.message` for 3 seconds), in a grey box with a border, centred on the screen. Save logs uses it: "Copying logs...", then the number of files and the folder, e.g. `SD1: mib2-patcher-logs/20261214-153000`.
 
 Every Update / Uninstall action asks first:
 
@@ -40,7 +40,7 @@ The installer copies the value into `settings.conf`.
 ## Button remapper
 
 One module, **Button Remapper** (`buttons`), replaces JOKERBTN and TEL2ACP.
-Every button row has the same functions: Stock, Nothing, Previous song, Next song, Mute, Radio, Media, Phone, Nav, MENU, BACK, Nav announcement, CarPlay, the CarPlay Home, Phone, Maps, Music and Now Playing screens, and Play / Pause. Play / Pause sends the iPhone's play/pause while CarPlay is connected, and Mute otherwise.
+Every button row has the same functions: Stock, Nothing, Previous song, Next song, Mute, Radio, Media, Phone, Nav, MENU, BACK, Nav announcement, CarPlay, the CarPlay Home, Phone, Maps, Music and Now Playing screens, and Play / Pause. Play / Pause pauses or plays the iPhone while CarPlay is connected, and sends Mute otherwise.
 
 ```text
 Steering wheel
