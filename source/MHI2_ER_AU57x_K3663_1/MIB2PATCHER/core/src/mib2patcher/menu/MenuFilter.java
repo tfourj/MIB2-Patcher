@@ -1,10 +1,13 @@
 package mib2patcher.menu;
 
+import de.audi.atip.hmi.event.KeyEvent;
 import de.audi.atip.hmi.event.RunnableEvent;
 import de.audi.atip.hmi.event.StateMachineEvent;
+import de.audi.atip.hmi.event.WheelButtonEvent;
 import de.esolutions.fw.util.commons.job.BaseJobFilter;
 import de.esolutions.fw.util.commons.job.Job;
 import mib2patcher.Log;
+import mib2patcher.Settings;
 
 /**
  * Sits in the HMI event queue. New class, not part of lsd.jxe.
@@ -22,6 +25,28 @@ final class MenuFilter extends BaseJobFilter {
     static final int SK_SE = 134;
     private static final int HK_RETURN = 121;
     private static final int HK_MENU = 1400;
+    /** Setting of the key log: every key and wheel event goes to hmi.log, to find the codes of new buttons. */
+    static final String KEY_LOG = "core.keylog";
+
+    private static volatile boolean keyLog = Settings.isOn(KEY_LOG, false);
+
+    /** Turns the key log on or off. */
+    static void setKeyLog(boolean on) {
+        Settings.setOn(KEY_LOG, on);
+        keyLog = on;
+    }
+
+    // Wheel events are KeyEvents with a direction and a step count. Source 4 is the steering wheel (KBD_MFW)
+    private static void logKey(KeyEvent key) {
+        if (key instanceof WheelButtonEvent) {
+            WheelButtonEvent wheel = (WheelButtonEvent) key;
+            Log.log("wheel " + wheel.getKeyCode() + " source " + wheel.getKeySource() + " dir " + wheel.getDirection()
+                    + " steps " + wheel.getClickCount());
+        } else {
+            Log.log("key " + key.getKeyCode() + " event " + key.getID() + " source " + key.getKeySource());
+        }
+    }
+
     // A key that takes longer than this goes to the log
     private static final long SLOW_MS = 500;
     // Priority of the last event, used for posted work
@@ -33,6 +58,9 @@ final class MenuFilter extends BaseJobFilter {
         boolean drop = false;
         try {
             Object payload = job.getPayload();
+            if (keyLog && payload instanceof KeyEvent) {
+                logKey((KeyEvent) payload);
+            }
             if (payload instanceof StateMachineEvent) {
                 StateMachineEvent event = (StateMachineEvent) payload;
                 int id = event.getSMEventID();
