@@ -1,9 +1,13 @@
 package mib2patcher.menu;
 
+import mib2patcher.LogSaver;
 import mib2patcher.Settings;
 
 /** Tools for finding problems. New class, not part of lsd.jxe. */
 final class DebugScreen extends MenuScreen {
+
+    // Only one copy at a time; set on the HMI thread, cleared by the copy's thread
+    private volatile boolean saving = false;
 
     DebugScreen(MenuScreen parent) {
         super("Debug", parent);
@@ -19,5 +23,24 @@ final class DebugScreen extends MenuScreen {
                 MenuFilter.setKeyLog(index == 1);
             }
         }, this));
+        add(new Row("Save logs to SD card", new RowAction() {
+            public void pressed(int terminal) {
+                saveLogs();
+            }
+        }));
+    }
+
+    private void saveLogs() {
+        if (this.saving) {
+            return;
+        }
+        this.saving = true;
+        Overlay.busy("Copying logs...");
+        LogSaver.start(new LogSaver.Done() {
+            public void finished(int copied, String where) {
+                saving = false;
+                Overlay.message(copied > 0 ? "Copied " + copied + " log files" : "Logs not copied", where);
+            }
+        });
     }
 }
