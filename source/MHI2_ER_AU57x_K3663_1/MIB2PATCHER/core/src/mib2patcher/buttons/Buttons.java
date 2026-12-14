@@ -55,7 +55,7 @@ public final class Buttons extends Module {
     private final Option[] options;
 
     private Buttons() {
-        super(ID, "Buttons", true, APPLY_NOW);
+        super(ID, "Button Remapper", true, APPLY_NOW);
         this.separateCarPlay = new Option("carplay_separate", "Separate CarPlay settings",
                 new String[] {"off", "on"}, new String[] {"Off", "On"}, 0).inSection(IN_CARPLAY);
         this.options = new Option[KEY_IDS.length * 2 + 1];
