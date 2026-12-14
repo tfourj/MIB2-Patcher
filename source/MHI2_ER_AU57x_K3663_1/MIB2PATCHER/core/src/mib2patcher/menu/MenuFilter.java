@@ -22,6 +22,8 @@ final class MenuFilter extends BaseJobFilter {
     static final int SK_SE = 134;
     private static final int HK_RETURN = 121;
     private static final int HK_MENU = 1400;
+    // A key that takes longer than this goes to the log
+    private static final long SLOW_MS = 150;
     // Priority of the last event, used for posted work
     private int lastPriority = 0;
 
@@ -42,9 +44,12 @@ final class MenuFilter extends BaseJobFilter {
                         }
                     };
                 } else if (id == HK_RETURN && Menu.isShowing(terminal)) {
+                    final long seen = System.currentTimeMillis();
                     after = new Runnable() {
                         public void run() {
+                            long start = System.currentTimeMillis();
                             Menu.back(terminal);
+                            logIfSlow("back", seen, start);
                         }
                     };
                     drop = true;
@@ -64,6 +69,15 @@ final class MenuFilter extends BaseJobFilter {
         }
         if (after != null) {
             super.enqueue(new Job(new RunnableEvent(after)), priority);
+        }
+    }
+
+    // Splits a slow key into time spent waiting behind other HMI events and time of our own work
+    private static void logIfSlow(String what, long seen, long start) {
+        long end = System.currentTimeMillis();
+        if (end - seen > SLOW_MS) {
+            Log.log(what + " took " + (end - seen) + " ms: " + (start - seen) + " ms in the HMI queue, "
+                    + (end - start) + " ms in the menu");
         }
     }
 
