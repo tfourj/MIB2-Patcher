@@ -2,6 +2,7 @@ package mib2patcher.menu;
 
 import mib2patcher.LogSaver;
 import mib2patcher.Settings;
+import mib2patcher.Tools;
 
 /** Tools for finding problems. New class, not part of lsd.jxe. */
 final class DebugScreen extends MenuScreen {
@@ -26,6 +27,21 @@ final class DebugScreen extends MenuScreen {
         add(new Row("Save logs to SD card", new RowAction() {
             public void pressed(int terminal) {
                 saveLogs();
+            }
+        }));
+        add(new Row("Open GEM", new RowAction() {
+            public void pressed(int terminal) {
+                Overlay.message(Tools.openGem(terminal), null);
+            }
+        }));
+        add(new Row("Open REM", new RowAction() {
+            public void pressed(int terminal) {
+                Overlay.message(Tools.openRem(terminal), null);
+            }
+        }));
+        add(new Row("Restart CarPlay", new RowAction() {
+            public void pressed(int terminal) {
+                Overlay.message(Tools.restartCarPlay(), null);
             }
         }));
     }
