@@ -12,7 +12,7 @@ MIB2-Patcher
 ├── Status               version, firmware, module states, kill switch, last errors
 ├── Buttons              see Button remapper below
 ├── Modules              one on/off toggle per module, each with its options
-│   ├── TOUCHCURSOR      on/off
+│   ├── Touchpad Cursor  on/off, cursor speed, tap to click
 │   ├── NAVIGNORE        on/off
 │   ├── READYSOUND       on/off
 │   └── MENUSCREEN       Custom tile, off by default
@@ -47,6 +47,7 @@ Steering wheel
   Swap volume and left wheel, Reverse left wheel, Reverse volume wheel   (checkboxes)
 Center control
   TEL, NAV, RADIO, MEDIA, CAR, MENU, BACK, Skip back, Skip forward
+  MMI knob, turn: Stock, Reversed, Reversed in CarPlay only
 In CarPlay
   Separate CarPlay settings >   (a page: the checkbox, then one row per button: Same as outside, or any function)
 ```
@@ -58,7 +59,17 @@ How it works (details in [FINDINGS.md](FINDINGS.md#button-remapper)):
 - BACK and MENU stay stock while the MIB2-Patcher menu shows.
 - The instrument cluster reads the view buttons itself, so its own screens still change.
 
-Still to do: **MMI knob, turn** (Stock, Reversed, Reversed in CarPlay only). CarPlay takes knob turns from the encoder through `DSICarplaySafeProxy`, which TOUCHCURSOR replaces, so the row comes with the TOUCHCURSOR port.
+- CarPlay takes knob turns from the encoder through `DSICarplaySafeProxy`, not as HMI wheel events, so the core's proxy reverses them there.
+
+## Touchpad cursor
+
+**Touchpad Cursor** (`touchcursor`) replaces TOUCHCURSOR. Its gestures and ring cursor are ported from [mib2q-carplay-rgi](https://github.com/luka-dev/mib2q-carplay-rgi) (GPLv3), for the C7's single-finger pad (details in [FINDINGS.md](FINDINGS.md#touchpad-cursor)):
+
+- A slide wakes the ring, a tap shows it or clicks under it (Tap to click, on by default).
+- A knob press clicks under the ring, holding the knob drags. With the ring hidden the knob works as stock.
+- The ring fades after 3.8 s and hides at 4.5 s. A knob turn hides it at once.
+- Cursor speed: Very slow, Slow, Normal, Fast.
+- Turning the module on or off works after CarPlay reconnects, because CarPlay only gets the touchscreen at the start of a session.
 
 ## Modules
 
@@ -85,7 +96,7 @@ M.I.B.'s Run custom script stays the install method without SSH.
 0. `v2` branch from the BACK and knob work.
 1. MENUDIAG in the car: SETUP row, MENU soft key, native list screen, shell test, kill switch timing.
 2. Core: registry, settings file, log, kill switch.
-3. Modules: Button Remapper (JOKERBTN, TEL2ACP; done except the knob), TOUCHCURSOR with the knob row, NAVIGNORE, READYSOUND, MENUSCREEN.
+3. Modules: Button Remapper (JOKERBTN, TEL2ACP, knob), Touchpad Cursor (TOUCHCURSOR), NAVIGNORE, READYSOUND, MENUSCREEN.
 4. Menu screens, with prompts for Update / Uninstall.
 5. Installer: one `lsd.sh` block with the kill switch, v1 migration, an installer config file on the card (`menu.back_row`, off by default).
 6. Remove the GEM screens, per-patch installers, the v1 `config.txt` and per-patch jars. Update `build.sh`, `package.sh` and CI.
