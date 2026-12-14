@@ -42,6 +42,7 @@ The first install backs up `lsd.sh` to `/mnt/persist/mib2-patcher/backup/lsd.sh`
 | `docs/<patch>/` | README and firmware findings of each v1 patch |
 | `docs/DEVELOPMENT.md` | This guide |
 | `docs/MIGRATION.md` | Moving from 1.4.0 to 2.0.0 |
+| `docs/images/` | Screenshots of the MMI menu for the README |
 | `docs/CARPLAY2KOMBI/` | Findings on showing CarPlay in the cluster (experimental, not one of the patches) |
 | `source/<train>/CARPLAY2KOMBI/native/` | Experimental C hook that streams CarPlay to the cluster, installed by hand (see its findings) |
 | `source/<train>/TOUCHCURSOR/diag/` | Experimental touchpad diagnostic jar (TOUCHDIAG) and its installer, installed by hand (see the TOUCHCURSOR findings) |

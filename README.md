@@ -50,6 +50,18 @@ Button Remapper and Touchpad Cursor are on after the install, Keep MMI Navigatio
 
 ## The menu
 
+Press **MENU**: the **MIB2-Patcher** soft key at the bottom right opens the menu. It is also in **SETUP MMI → MIB2-Patcher**.
+
+<img src="docs/images/menu.png" width="600" alt="The MENU screen with the MIB2-Patcher soft key at the bottom right">
+
+| MIB2-Patcher | Status |
+|---|---|
+| <img src="docs/images/mib2-patcher.png" width="400" alt="The MIB2-Patcher menu"> | <img src="docs/images/status.png" width="400" alt="Status"> |
+| **Modules** | **Update / Uninstall** |
+| <img src="docs/images/modules.png" width="400" alt="Modules"> | <img src="docs/images/update.png" width="400" alt="Update / Uninstall"> |
+| **Debug** | |
+| <img src="docs/images/debug.png" width="400" alt="Debug"> | |
+
 ```text
 MIB2-Patcher
 ├── Status               menu version, installed version, which modules are on
