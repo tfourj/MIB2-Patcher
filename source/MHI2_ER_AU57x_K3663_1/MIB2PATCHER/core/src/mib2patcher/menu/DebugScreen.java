@@ -57,7 +57,7 @@ final class DebugScreen extends MenuScreen {
                 Overlay.message(Tools.restartCarPlay(), null);
             }
         }));
-        add(new Row("Version: " + Patcher.build(), null));
+        add(Row.heading("Version: " + Patcher.build()));
     }
 
     private void saveLogs() {
