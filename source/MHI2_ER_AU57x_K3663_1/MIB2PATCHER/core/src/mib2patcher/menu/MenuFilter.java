@@ -16,7 +16,7 @@ import mib2patcher.touchpad.TouchCursor;
 /**
  * Sits in the HMI event queue. New class, not part of lsd.jxe.
  *
- * - SK_SE (bottom right soft key) while MENU shows: opens the menu.
+ * - SK_SE (bottom right soft key) while MENU shows: opens the menu, unless the key is hidden.
  * - BACK on a menu screen: goes up one screen. The event is dropped.
  * - MENU on a menu screen: closes the menu and goes on to the state machine.
  * - Touchpad and key events go to the touchpad cursor first, which takes the
@@ -94,7 +94,7 @@ final class MenuFilter extends BaseJobFilter implements KeyRemapper.Queue {
                 StateMachineEvent event = (StateMachineEvent) payload;
                 int id = event.getSMEventID();
                 final int terminal = event.getStateMachineID();
-                if (id == SK_SE && Menu.currentScreenId() == Menu.SCREEN_MENU) {
+                if (id == SK_SE && Menu.softKeyShown() && Menu.currentScreenId() == Menu.SCREEN_MENU) {
                     after = new Runnable() {
                         public void run() {
                             Menu.openMain(terminal);
