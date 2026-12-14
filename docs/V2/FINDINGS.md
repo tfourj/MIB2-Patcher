@@ -53,6 +53,7 @@ It replaces the Settings and System `Activator`s, and is not one of the patches.
 - SETUP MMI gets a **MIB2-Patcher** row at the end of the list.
 - MENU gets a **MIB2-Patcher** label on the bottom right soft key, and the key opens the screen.
 - The screen is the stock SETUP MMI screen with its rows swapped for a press counter, a toggle, a shell test and Close.
+- Every key and wheel event goes to the log with its key code, source and direction, for the button remapper rows.
 - `lsd.sh` logs the SD and USB mount points over the first minute after the HMI starts, and skips the jar when an SD card or USB stick has `mib2-patcher.disable` (the v2 kill switch).
 
 Build (JDK 8, also runs `checkrefs.py` when `build/fw/lsd.jxe` exists):
@@ -74,7 +75,8 @@ Test:
 2. Open MENU, check the bottom right label, press the bottom right key. BACK and MENU should close the screen.
 3. Select **Shell test** and read `/mnt/persist/menudiag_exec.txt`.
 4. Put an empty `mib2-patcher.disable` on the SD card in SD1 and reboot. `/mnt/persist/menudiag_killswitch.txt` should appear and the row should be gone. Remove the file and reboot.
-5. Copy `/mnt/persist/menudiag.log` and `/mnt/persist/menudiag_boot.txt`.
+5. Press every steering wheel and console key once and turn both thumbwheels and the knob both ways.
+6. Copy `/mnt/persist/menudiag.log` and `/mnt/persist/menudiag_boot.txt`.
 
 Remove it with `sh /mnt/persist/menudiag/menudiag.sh uninstall`, reboot the MMI, then delete `/mnt/persist/menudiag`.
 
