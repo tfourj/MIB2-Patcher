@@ -1,14 +1,17 @@
 package mib2patcher.menu;
 
+import de.audi.atip.hmi.event.ATIPEvent;
 import de.audi.atip.hmi.event.KeyEvent;
 import de.audi.atip.hmi.event.RunnableEvent;
 import de.audi.atip.hmi.event.StateMachineEvent;
+import de.audi.atip.hmi.event.TouchEvent;
 import de.audi.atip.hmi.event.WheelButtonEvent;
 import de.esolutions.fw.util.commons.job.BaseJobFilter;
 import de.esolutions.fw.util.commons.job.Job;
 import mib2patcher.Log;
 import mib2patcher.Settings;
 import mib2patcher.buttons.KeyRemapper;
+import mib2patcher.touchpad.TouchCursor;
 
 /**
  * Sits in the HMI event queue. New class, not part of lsd.jxe.
@@ -16,6 +19,8 @@ import mib2patcher.buttons.KeyRemapper;
  * - SK_SE (bottom right soft key) while MENU shows: opens the menu.
  * - BACK on a menu screen: goes up one screen. The event is dropped.
  * - MENU on a menu screen: closes the menu and goes on to the state machine.
+ * - Touchpad and key events go to the touchpad cursor first, which takes the
+ *   touchpad on the CarPlay screen.
  * - Every key event goes to the BUTTONS key remapper first, except BACK and
  *   MENU while the menu shows, so a remapped BACK or MENU can't lock the menu.
  *
@@ -65,6 +70,17 @@ final class MenuFilter extends BaseJobFilter implements KeyRemapper.Queue {
         boolean drop = false;
         try {
             Object payload = job.getPayload();
+            if (keyLog && payload instanceof TouchEvent) {
+                TouchEvent touch = (TouchEvent) payload;
+                Log.log("touch " + touch.getID() + " x " + touch.getX() + " y " + touch.getY());
+            }
+            if ((payload instanceof TouchEvent || payload instanceof KeyEvent)
+                    && TouchCursor.intercept((ATIPEvent) payload)) {
+                if (keyLog && payload instanceof KeyEvent) {
+                    logKey((KeyEvent) payload);
+                }
+                return;
+            }
             if (payload instanceof KeyEvent) {
                 if (keyLog) {
                     logKey((KeyEvent) payload);
