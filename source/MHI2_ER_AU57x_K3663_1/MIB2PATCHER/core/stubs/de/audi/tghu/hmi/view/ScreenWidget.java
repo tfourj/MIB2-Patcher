@@ -11,6 +11,9 @@ public class ScreenWidget extends AbstractWidget implements Screen {
     public ScreenWidget(int type) {
     }
 
+    public void setCacheBehaviour(int behaviour) {
+    }
+
     public void setID(int id) {
     }
 
