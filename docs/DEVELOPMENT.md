@@ -27,7 +27,7 @@ The unit copy remembers it. `patcher.sh` on the card only runs `update` itself a
 The menu's **Update / Uninstall** screen runs the same commands.
 
 `install` finds the v1 patches by their `#<PATCH>` lines in `lsd.sh`. It turns on their modules and copies their settings into `settings.conf`,
-but never over a value the menu has set. It then removes their lines, jars, boot guard flags, settings files and GEM screens.
+but never over a value the menu has set. It then removes their lines, jars, boot guard flags, settings files, GEM screens, `lsd.sh` backups and logs.
 The first install backs up `lsd.sh` to `/mnt/persist/mib2-patcher/backup/lsd.sh`.
 
 `tools/test-patcher.sh` runs `update`, the v1 import, `uninstall` and the refusals against a fake unit on the computer. Pass a shell to try it with, e.g. `/bin/ksh`.
