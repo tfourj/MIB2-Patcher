@@ -8,8 +8,9 @@ import de.audi.tghu.hmi.view.CheckBoxWidget;
 import mib2patcher.Log;
 
 /**
- * A stock checkbox row for one value of an option, ticked while it is the
- * selected value. New class, not part of lsd.jxe.
+ * A stock checkbox row, ticked while ticked() is true: one value of an option
+ * in a PickScreen, or an Off/On option of its own (onOff). New class, not
+ * part of lsd.jxe.
  *
  * Its model gives 1 while its value is selected and 0 otherwise: with no
  * mapping, CheckBoxWidget ticks the box for any value above 0. The knob press
@@ -37,6 +38,24 @@ final class CheckRow extends CheckBoxWidget {
         setLabelId(Texts.id(textKey));
     }
 
+    /**
+     * An Off/On row of owner: ticked while listener's value is 1, the knob
+     * press switches it. Its label has the whole row, unlike a ChoiceRow's.
+     */
+    static CheckRow onOff(String text, final ChoiceListener listener, final MenuScreen owner) {
+        return new CheckRow(text, new Ticked() {
+            public boolean ticked() {
+                return listener.current() == 1;
+            }
+        }, new RowAction() {
+            public void pressed(int terminal) {
+                listener.selected(listener.current() == 1 ? 0 : 1);
+                // The owner's other rows may depend on this one
+                owner.shown();
+            }
+        });
+    }
+
     /** Whether a CheckRow is ticked. */
     interface Ticked {
         boolean ticked();
@@ -50,6 +69,9 @@ final class CheckRow extends CheckBoxWidget {
     public void keyPressed(KeyEvent e) {
         if (!e.isConsumed() && e.getKeyCode() == KEY_KNOB) {
             e.consume(false);
+            if (!isEnabled()) {
+                return;
+            }
             try {
                 this.action.pressed(this.terminal == null ? 0 : this.terminal.getTerminalID());
             } catch (Throwable t) {
