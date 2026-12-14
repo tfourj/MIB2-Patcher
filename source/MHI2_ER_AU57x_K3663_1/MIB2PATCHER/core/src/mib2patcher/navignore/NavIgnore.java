@@ -34,6 +34,10 @@ public final class NavIgnore extends Module {
         return INSTANCE;
     }
 
+    public String[] getDescription() {
+        return new String[] {"MMI route guidance keeps running when", "a CarPlay app starts navigating"};
+    }
+
     /** The app states as the firmware should see them. Never throws: on an error they pass unchanged. */
     public static AppState[] filter(AppState[] appStates) {
         try {
