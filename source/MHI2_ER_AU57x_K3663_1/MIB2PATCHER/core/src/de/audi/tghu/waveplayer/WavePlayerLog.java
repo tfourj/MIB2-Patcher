@@ -42,6 +42,24 @@ public final class WavePlayerLog implements WavePlayerListener {
         }
     }
 
+    /**
+     * 1 while player's master is connected to the native wave player (its DSIWavePlayer),
+     * 0 while it isn't, -1 if that can't be read. Never throws.
+     */
+    public static int connected(RingTonePlayer player) {
+        try {
+            if (!(player instanceof WavePlayerClient)) {
+                return -1;
+            }
+            Object master = ((WavePlayerClient) player).waveplayer;
+            Field field = master.getClass().getDeclaredField("dsiWavePlayer");
+            field.setAccessible(true);
+            return field.get(master) == null ? 0 : 1;
+        } catch (Throwable t) {
+            return -1;
+        }
+    }
+
     /** Logs the wave player master's state, now and after each delay in ms, on its own thread. Never throws. */
     public static void dump(final String name, final RingTonePlayer player, final String when, final int[] delays) {
         dumpNow(name, player, when);

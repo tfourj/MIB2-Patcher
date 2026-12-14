@@ -19,7 +19,9 @@ import mib2patcher.readysound.ReadinessSound;
  * that calls WelcomeSound.playWelcomeSound every 3 seconds until the heartbeat
  * connection fades in (the moment the firmware starts the sound), the ignition
  * goes off or 2 minutes pass. WelcomeSound's own 59 second replay lock keeps
- * the extra calls from playing it twice.
+ * the extra calls from playing it twice. The tries wait for the native wave
+ * player as well: before it connects, the tone request is dropped although the
+ * heartbeat connection fades in.
  *
  * Ported from the v1 READYSOUND patch. It only arms while the Readiness Sound
  * module is on, and logs to the core's log.
@@ -50,6 +52,7 @@ final class ReadySound implements TimerListener {
     private static int minVolume = -1;
     private static int lastConnStatus = -1;
     private static boolean amAvailable;
+    private static int waveplayer = -2;
 
     private ReadySound() {
     }
@@ -200,9 +203,22 @@ final class ReadySound implements TimerListener {
                 giveUp();
                 return;
             }
+            int connected = WelcomeSoundPlayer.connected();
             if (n == 1 || n % 10 == 0) {
                 log("try " + n + ": volume " + volume + ", minimum " + minVolume
-                        + ", audio management " + (amAvailable ? "available" : "not available"));
+                        + ", audio management " + (amAvailable ? "available" : "not available")
+                        + ", wave player " + waveplayerText(connected));
+            }
+            if (connected != waveplayer) {
+                if (waveplayer != -2 || connected != 1) {
+                    log("wave player " + waveplayerText(connected) + " (try " + n + ")");
+                }
+                waveplayer = connected;
+            }
+            // A tone sent before the native wave player connects is dropped
+            if (connected == 0) {
+                timer.restart();
+                return;
             }
             // Outside the lock: the audio service can call back into connStatus
             welcomeSound.playWelcomeSound();
@@ -215,8 +231,15 @@ final class ReadySound implements TimerListener {
     public void cancelTimer(Timer timer) {
     }
 
+    private static String waveplayerText(int connected) {
+        return connected == 1 ? "connected" : connected == 0 ? "not connected" : "unknown";
+    }
+
     private static void giveUp() {
         log("gave up after " + MAX_TRIES + " tries");
+        if (waveplayer == 0) {
+            log("the native wave player never connected");
+        }
         if (volume >= 0 && volume == minVolume) {
             log("the readiness sound volume is at its minimum, the firmware treats that as off");
         }
