@@ -75,6 +75,17 @@ Found with the core's key log (Status, Key log) and `audi.dis`.
 - The cluster reads the view buttons itself: it still changes screens while the MMI is off. Only the MMI's copy of a key can be remapped.
 - CarPlay gets knob turns from the encoder (`TerminalModeDSIKeyEventsController.updateRotary` → `DSICarplaySafeProxy.postRotaryEvent`), not from HMI wheel events. Reversing the knob in CarPlay needs the proxy, which TOUCHCURSOR replaces.
 
+## Touchpad cursor
+
+The v1 TOUCHCURSOR findings ([docs/TOUCHCURSOR/FINDINGS.md](../TOUCHCURSOR/FINDINGS.md)) still hold. What the port to the core found:
+
+- The C7 pad reports one finger. `TouchEvent` has only x, y and a finger ID, and `KbdListener.updateGesture2` drops the extra gesture values. In map panning mode moves come as relative steps. So mib2q-carplay-rgi's two-finger swipe and pinch, built for the B9 pad with absolute positions, can't work here. Its single-finger pointer, knob click and drag, timings and ring do.
+- The pad is beside the knob, not on top of it, so rgi's pre-press rewind and post-release guard (which undo the finger squish of pressing the pad) are left out.
+- The knob reaches CarPlay as `postButtonEvent(BUTTON_SELECT)` and `postRotaryEvent` through `DSICarplaySafeProxy`, so the core's proxy takes the knob for clicks and drags.
+- The core's jar comes first on the bootclasspath, so its proxy wins over v1 TOUCHCURSOR's while both are installed. v1's cursor then never sees a session and passes every event.
+- The event filter sees events when they are queued, on the thread that posts them. The cursor decides there whether to swallow an event and does its work in a posted `RunnableEvent` on the HMI thread.
+- `Path.appendEllipse(cx, cy, width, height)` takes the centre (`WizardWidgetD4.initializePaths`).
+
 ## Running commands from the menu
 
 MENUSCREEN already runs shell commands from the HMI (`Runtime.exec`, Restart CarPlay), and the GEM scripts run `on -f rcc patcher.sh ...`.
