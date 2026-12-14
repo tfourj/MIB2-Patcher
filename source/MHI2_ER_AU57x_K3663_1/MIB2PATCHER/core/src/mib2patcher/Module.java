@@ -69,6 +69,11 @@ public abstract class Module {
         changed();
     }
 
+    /** Called by the menu after an option changed. */
+    public final void optionChanged() {
+        changed();
+    }
+
     /** Called after the switch or an option changed. */
     protected void changed() {
     }

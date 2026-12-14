@@ -265,7 +265,7 @@ public final class Menu {
             }
             AbstractWidget title = find(widget, "title");
             if (title instanceof AbstractLabelWidget) {
-                ((AbstractLabelWidget) title).setText(menuScreen.getTitle());
+                menuScreen.setTitleLabel((AbstractLabelWidget) title);
             }
             return screen;
         } catch (Throwable t) {

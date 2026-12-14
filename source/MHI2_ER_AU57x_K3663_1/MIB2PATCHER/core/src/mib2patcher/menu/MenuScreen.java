@@ -2,6 +2,7 @@ package mib2patcher.menu;
 
 import java.util.Vector;
 
+import de.audi.tghu.hmi.view.AbstractLabelWidget;
 import de.audi.tghu.hmi.view.AbstractWidget;
 
 /**
@@ -14,7 +15,8 @@ import de.audi.tghu.hmi.view.AbstractWidget;
  */
 public abstract class MenuScreen {
 
-    private final String title;
+    private String title;
+    private AbstractLabelWidget titleLabel = null;
     private final MenuScreen parent;
     private final int index;
     private final Vector rows = new Vector();
@@ -28,6 +30,20 @@ public abstract class MenuScreen {
 
     public final String getTitle() {
         return this.title;
+    }
+
+    /** Changes the title, e.g. of a prompt. */
+    public final void setTitle(String title) {
+        this.title = title;
+        AbstractLabelWidget label = this.titleLabel;
+        if (label != null) {
+            label.setText(title);
+        }
+    }
+
+    final void setTitleLabel(AbstractLabelWidget label) {
+        this.titleLabel = label;
+        label.setText(this.title);
     }
 
     public final MenuScreen getParent() {
