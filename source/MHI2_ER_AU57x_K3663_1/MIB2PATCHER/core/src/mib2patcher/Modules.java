@@ -1,5 +1,7 @@
 package mib2patcher;
 
+import mib2patcher.buttons.Buttons;
+
 /**
  * Every module in the jar. New class, not part of lsd.jxe.
  *
@@ -8,7 +10,7 @@ package mib2patcher;
  */
 public final class Modules {
 
-    private static final Module[] ALL = {};
+    private static final Module[] ALL = {Buttons.get()};
 
     private Modules() {
     }
