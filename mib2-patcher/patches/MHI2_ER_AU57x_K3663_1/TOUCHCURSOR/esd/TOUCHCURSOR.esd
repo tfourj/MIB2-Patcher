@@ -10,6 +10,14 @@ script
    label    "Status"
 
 script
+   value    sys 1 0x0100 "/net/mmx/mnt/app/eso/mib2-patcher/patches/MHI2_ER_AU57x_K3663_1/TOUCHCURSOR/esd/set/knob-stock.sh"
+   label    "Knob in CarPlay: stock"
+
+script
+   value    sys 1 0x0100 "/net/mmx/mnt/app/eso/mib2-patcher/patches/MHI2_ER_AU57x_K3663_1/TOUCHCURSOR/esd/set/knob-reverse.sh"
+   label    "Knob in CarPlay: reversed"
+
+script
    value    sys 1 0x0100 "/net/mmx/mnt/app/eso/mib2-patcher/patches/MHI2_ER_AU57x_K3663_1/TOUCHCURSOR/esd/install.sh"
    label    "Install TOUCHCURSOR"
 

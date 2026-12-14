@@ -6,9 +6,12 @@
 # Usage: touchcursor.sh <command> [-force]
 #   install     copy TOUCHCURSOR.jar to the unit and add the boot guard block to lsd.sh
 #               (also re-arms the patch after the boot guard disabled it)
-#   uninstall   remove the lsd.sh block, the jar, the flags and the GEM screen
+#   uninstall   remove the lsd.sh block, the jar, the flags, the knob setting and the GEM screen
 #   restore     put back the lsd.sh backup made on first install
-#   status      show what is installed
+#   status      show what is installed and the knob setting
+#   knob <stock|reverse>
+#               turning the knob in CarPlay moves the other way round (reverse) or as stock,
+#               works within a few seconds once installed
 #   gem-on      add the TOUCHCURSOR screen to the GEM (green engineering menu)
 #   gem-off     remove the TOUCHCURSOR screen from the GEM
 #   -force      install even if the firmware fingerprint does not match
@@ -70,6 +73,9 @@ FLAG_PENDING="$PERSIST/touchcursor_pending"
 FLAG_DISABLED="$PERSIST/touchcursor_disabled"
 # Left by a start that didn't finish, a second one in a row disables the patch
 FLAG_FAILED="$PERSIST/touchcursor_failed"
+
+# Knob setting, read by the patched class every few seconds: CarPlay gets the knob reversed while it exists
+KNOB_REVERSE="$PERSIST/touchcursor_knob_reverse"
 
 # Firmware id (see jxe_id) of MHI2_ER_AU57x_K3663_1 (MU1425), the firmware the patch was built from
 SUPPORTED_JXE_ID="0b0340deda476160cd63d54ca2e36f316d08c068"
@@ -352,6 +358,7 @@ do_uninstall() {
 	fi
 	remove_gem_link
 	clear_flags
+	rm -f "$KNOB_REVERSE" 2> /dev/null
 	mount_ro
 	log "done, reboot the MMI to deactivate"
 }
@@ -367,6 +374,7 @@ do_restore() {
 	rm -f "$JARS/$JAR_NAME"
 	remove_gem_link
 	clear_flags
+	rm -f "$KNOB_REVERSE" 2> /dev/null
 	mount_ro
 	log "done, reboot the MMI"
 }
@@ -398,6 +406,7 @@ do_status() {
 		log "TOUCHDIAG:  the diagnostic is installed, Install removes it"
 	fi
 	if [ -L "$ESD_LINK" ] || [ -f "$ESD_LINK" ]; then log "GEM screen: on"; else log "GEM screen: off"; fi
+	log_knob
 
 	# patcher.sh exports the id it already checked
 	sum=${PATCHER_JXE_ID:-$(jxe_id "$LSD_JXE")}
@@ -408,6 +417,26 @@ do_status() {
 	else
 		log "firmware:   NOT supported (firmware id $sum)"
 	fi
+}
+
+log_knob() {
+	if [ -f "$KNOB_REVERSE" ]; then
+		log "knob:       reversed in CarPlay"
+	else
+		log "knob:       stock"
+	fi
+}
+
+do_knob() {
+	log "== knob $1"
+	[ -d "$PERSIST" ] || die "$PERSIST not found"
+	case "$1" in
+		stock) rm -f "$KNOB_REVERSE" 2> /dev/null ;;
+		reverse) ( : > "$KNOB_REVERSE" ) 2> /dev/null || die "could not write $KNOB_REVERSE" ;;
+		*) die "unknown knob setting '$1', use stock or reverse" ;;
+	esac
+	log_knob
+	log "saved, works within a few seconds once TOUCHCURSOR is installed and the MMI has restarted"
 }
 
 do_gem_on() {
@@ -436,11 +465,12 @@ case "$cmd" in
 	uninstall) do_uninstall ;;
 	restore) do_restore ;;
 	status) do_status ;;
+	knob) do_knob "$2" ;;
 	gem-on) do_gem_on ;;
 	gem-off) do_gem_off ;;
 	*)
 		echo "TOUCHCURSOR $VERSION"
-		echo "Usage: $0 install [-force] | uninstall | restore | status | gem-on | gem-off"
+		echo "Usage: $0 install [-force] | uninstall | restore | status | knob <stock|reverse> | gem-on | gem-off"
 		exit 1
 		;;
 esac
