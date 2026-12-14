@@ -45,7 +45,8 @@ final class MenuFilter extends BaseJobFilter implements KeyRemapper.Queue {
             Log.log("wheel " + wheel.getKeyCode() + " source " + wheel.getKeySource() + " dir " + wheel.getDirection()
                     + " steps " + wheel.getClickCount());
         } else {
-            Log.log("key " + key.getKeyCode() + " event " + key.getID() + " source " + key.getKeySource());
+            Log.log("key " + key.getKeyCode() + " event " + key.getID() + " source " + key.getKeySource()
+                    + " terminal " + key.getTerminalID());
         }
     }
 
