@@ -117,7 +117,8 @@ Keep the logs ([Save logs to SD card](#logs)), they show what happened. **Debug 
 - **Installer**: `mib2-patcher/logs` on the SD card or USB stick when one with a `mib2-patcher` folder is in,
   otherwise `/mnt/persist/mib2-patcher` on the unit (moved to the card the next time one is in).
 - **Modules and menu**: `/mnt/persist/mib2-patcher/hmi.log`. `lsd.txt` next to it says whether the jar was loaded at the last start.
-- **Debug → Save logs to SD card** copies the logs, the settings and the system log to `mib2-patcher-logs/<date>-<time>` on the card. Please attach them when reporting a problem.
+- **Debug → Save logs to SD card** copies the logs, the settings and the system log to `mib2-patcher/logs/<date>-<number>` on the card, like `20261214-003`.
+  The date is the one the MMI shows, the number counts up from `001` each day. Please attach them when reporting a problem.
 
 ## Setting up SSH
 
