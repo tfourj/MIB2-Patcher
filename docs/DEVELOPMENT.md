@@ -10,32 +10,36 @@ on -f rcc /net/mmx/mnt/app/eso/mib2-patcher/patcher.sh <command>
 
 | Command | Does |
 |---|---|
-| `update` | Copy MIB2-Patcher from the card to the unit if the card has a newer patcher or patch and nothing older, add the GEM screens and reinstall the installed patches |
-| `update-force` | The same, also when nothing on the card is newer or something is older |
-| `train` | Show the train the patcher picked |
-| `status` | Show the train and the status of every patch |
-| `install` | Install every patch on the unit (the ones `config.txt` turns on) |
-| `uninstall` | Uninstall every patch and remove MIB2-Patcher from the unit |
-| `gem-on`, `gem-off` | Add or remove the MIB2_Patcher screen and the screens of every patch |
+| `update` | Copy MIB2-Patcher from the card to the unit if the card has a newer version, then `install` |
+| `update-force` | The same, also when the card has the same or an older version |
+| `install` | Remove the v1 patches and take over their settings, copy the jar to `/eso/hmi/lsd/jars` and add the `#MIB2PATCHER` block to `lsd.sh` |
+| `uninstall` | Remove the jar, the `lsd.sh` block, the settings and the copy on the unit |
+| `status` | Show the version, the firmware, the jar and what the `lsd.sh` block did at the last start |
 | `logs` | Copy the logs to `mib2-patcher/logs` on the SD card |
-| `<PATCH> <command>` | Run one patch's installer, e.g. `patcher.sh JOKERBTN set info next` |
+| `train` | Show the train the patcher picked |
 
-Several commands can follow each other, e.g. `patcher.sh update install`. `-force` before the command passes `-force` to the patch installers,
+Several commands can follow each other, e.g. `patcher.sh update status`. `-force` before the command installs even if the firmware or the jar checksum can't be checked,
 and uses the only train folder when the firmware matches none.
 
 The first `update` picks the train by comparing the firmware id with `lsd.jxe.id` in each train folder.
 The id is the sha1 of the first 64 bytes of `/ifs/lsd.jxe`. They hold the CRC-32 and size of its classes, so the check is instant.
 The unit copy remembers it. `patcher.sh` on the card only runs `update` itself and passes every other command on to the copy on the unit.
+The menu's **Update / Uninstall** screen runs the same commands.
+
+`install` finds the v1 patches by their `#<PATCH>` lines in `lsd.sh`. It turns on their modules and copies their settings into `settings.conf`,
+but never over a value the menu has set. It then removes their lines, jars, boot guard flags, settings files and GEM screens.
+The first install backs up `lsd.sh` to `/mnt/persist/mib2-patcher/backup/lsd.sh`.
+
+`tools/test-patcher.sh` runs `update`, the v1 import, `uninstall` and the refusals against a fake unit on the computer. Pass a shell to try it with, e.g. `/bin/ksh`.
 
 ## Repository layout
 
 | Path | Contents |
 |---|---|
-| `mib2-patcher/` | The folder that goes on the SD card: `patcher.sh`, the `command.sh` hook and the MIB2_Patcher GEM screen. `update` copies it to the unit |
-| `mib2-patcher/config.txt` | Picks the patches `update` copies to the unit |
-| `mib2-patcher/patches/<train>/` | `lsd.jxe.id` of the train, and one folder per patch with its jar, installer and GEM screens |
-| `source/<train>/<patch>/` | Java source of the patch (`src/`) and compile-only firmware stubs (`stubs/`) |
-| `docs/<patch>/` | README and firmware findings of each patch |
+| `mib2-patcher/` | The folder that goes on the SD card: `patcher.sh` and the `command.sh` hook. `update` copies it to the unit |
+| `mib2-patcher/trains/<train>/` | `lsd.jxe.id` of the train, and the core jar `MIB2PATCHER.jar` with its `.sha1` |
+| `source/<train>/<patch>/` | Java source of the v1 patches (`src/`) and compile-only firmware stubs (`stubs/`), kept for reference |
+| `docs/<patch>/` | README and firmware findings of each v1 patch |
 | `docs/DEVELOPMENT.md` | This guide |
 | `docs/CARPLAY2KOMBI/` | Findings on showing CarPlay in the cluster (experimental, not one of the patches) |
 | `source/<train>/CARPLAY2KOMBI/native/` | Experimental C hook that streams CarPlay to the cluster, installed by hand (see its findings) |
@@ -44,7 +48,8 @@ The unit copy remembers it. `patcher.sh` on the card only runs `update` itself a
 | `source/<train>/MIB2PATCHER/diag/` | Experimental v2 menu diagnostic jar (MENUDIAG) and its installer, installed by hand (see the v2 findings) |
 | `docs/V2/` | Plan and findings for MIB2-Patcher v2 (settings menu, modules) |
 | `tools/jxe/` | Python tools for reading the firmware, see [TOOLS.md](TOOLS.md) |
-| `build.sh` | Builds a patch jar |
+| `tools/test-patcher.sh` | Tests `patcher.sh` against a fake unit |
+| `build.sh` | Builds the core jar and copies it to `mib2-patcher/trains/<train>` |
 | `package.sh` | Packages the SD card zip |
 | `.github/workflows/build.yml` | Builds the SD card zip on every push and publishes it on `v*` tags |
 
@@ -53,10 +58,11 @@ The unit copy remembers it. `patcher.sh` on the card only runs `update` itself a
 Needs a JDK 8, because newer JDKs can't produce the old class format the MMI's J9 VM uses.
 
 ```bash
-JAVA_HOME="/path/to/jdk8" ./build.sh MHI2_ER_AU57x_K3663_1 TEL2ACP
+JAVA_HOME="/path/to/jdk8" ./build.sh
 ```
 
-This rebuilds `mib2-patcher/patches/<train>/<patch>/<patch>.jar` and its `.sha1` from `source/<train>/<patch>/`.
+This builds the core from `source/<train>/MIB2PATCHER/core/` and copies the jar and its `.sha1` to `mib2-patcher/trains/<train>/`.
+The train defaults to `MHI2_ER_AU57x_K3663_1`.
 The classes in `stubs/` only stand in for firmware types at compile time and are not included in the jar.
 Set `JXE` to your `lsd.jxe` to also check the jar against the firmware (see [TOOLS.md](TOOLS.md#checkrefspy)).
 
@@ -67,7 +73,7 @@ Set `JXE` to your `lsd.jxe` to also check the jar against the firmware (see [TOO
 ```
 
 This packages the committed `mib2-patcher` folder and `mod/command.sh` as `build/MIB2-Patcher-v<version>.zip`, ready to unzip to the root of the SD card.
-It checks every jar against its `.sha1` and that no script has CRLF line endings.
+It checks that every train folder has its jar, `.sha1` and `lsd.jxe.id`, the jar against its `.sha1`, and that no script has CRLF line endings.
 
 GitHub Actions runs it on every push and from **Run workflow**, and uploads the card layout as an artifact named `MIB2-Patcher-v<version>-<commit>`.
 To publish a release, bump `VERSION` in `patcher.sh` and push a matching tag:
@@ -81,25 +87,6 @@ The workflow stops if the tag doesn't match `VERSION`.
 
 ## Adding a train
 
-1. Make a folder `mib2-patcher/patches/<train>` with the train name M.I.B. shows, e.g. `MHI2_ER_AU57x_K3663_1`.
+1. Make a folder `mib2-patcher/trains/<train>` with the train name M.I.B. shows, e.g. `MHI2_ER_AU57x_K3663_1`.
 2. Put the firmware id of that firmware's `lsd.jxe` in `lsd.jxe.id` in it: `head -c 64 lsd.jxe | sha1sum`. [`compat.py`](TOOLS.md#compatpy) prints it too.
-3. For each patch, check it against the firmware with [`checkrefs.py`](TOOLS.md#checkrefspy) (and [`compat.py`](TOOLS.md#compatpy) for TEL2ACP).
-   Copy the patch folder, or put adapted source in `source/<train>/<patch>` and build it.
-4. In the copied folder, set `SUPPORTED_JXE_ID` in the installer and change the train name in the paths in `esd/*.esd`.
-
-## Adding a patch
-
-A patch is a folder in `mib2-patcher/patches/<train>/` with one installer `.sh` file. The patcher calls it with
-`install`, `uninstall`, `status`, `gem-on` and `gem-off`, and passes anything else on from `patcher.sh <PATCH> ...`.
-
-- It sets `VERSION="..."` in its installer. Bump it with every change to the patch, so **Update from SD card** sees it.
-- It marks its `lsd.sh` lines with `#<PATCH>`, which is how `update` sees that it is installed.
-- It writes its log to `$PATCHER_LOGS/<PATCH>` and its backups to `$PATCHER_DATA/<PATCH>` when the patcher sets them,
-  because its own folder on the unit is read-only.
-- Its main GEM screen uses `MIB2_Patcher` as parent and is linked into `/eso/hmi/engdefs` as `z_0mib2patcher_<PATCH>.esd`,
-  so it sorts after the MIB2_Patcher screen and before M.I.B.'s link to the SD card.
-- Its GEM entries run `patcher.sh <PATCH> <command>` from `/net/mmx/mnt/app/eso/mib2-patcher`.
-- Bump `VERSION` in `patcher.sh` only when the patcher itself changes.
-
-Give it a `docs/<PATCH>/README.md` that covers only what is specific to the patch (what it does, its settings, how to test it, how it works),
-and a `FINDINGS.md` with the firmware analysis. Install, uninstall, the boot guard and the logs are described once in the main README.
+3. Copy `source/<train>/MIB2PATCHER/core` to the new train, check it against the firmware with [`checkrefs.py`](TOOLS.md#checkrefspy), adapt it and build it with `./build.sh <train>`.
