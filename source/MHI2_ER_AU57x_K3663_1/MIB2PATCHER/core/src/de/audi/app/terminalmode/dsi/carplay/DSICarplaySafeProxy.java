@@ -3,6 +3,7 @@ package de.audi.app.terminalmode.dsi.carplay;
 import de.audi.app.terminalmode.dsi.NotificationProxy;
 import de.audi.atip.log.LogChannel;
 import mib2patcher.buttons.Buttons;
+import mib2patcher.buttons.CarPlayPlayback;
 import mib2patcher.touchpad.TouchCursor;
 import org.dsi.ifc.base.DSIBase;
 import org.dsi.ifc.base.DSIListener;
@@ -50,7 +51,8 @@ public class DSICarplaySafeProxy extends NotificationProxy implements DSICarplay
 
     public DSICarplaySafeProxy(LogChannel log, DSICarplayListener dsiListener) {
         super();
-        this.dsiListener = dsiListener;
+        // Passes every update on, and keeps the playback state for Play / Pause
+        this.dsiListener = new CarPlayPlayback(dsiListener);
         this.nullService = new NullDSICarplay(log);
         this.dsi = this.nullService;
         this.setNotification(new int[] {3, 4, 5, 7, 9, 10, 12}, this.dsiListener);
@@ -70,6 +72,7 @@ public class DSICarplaySafeProxy extends NotificationProxy implements DSICarplay
     protected synchronized void removeDSIService() {
         this.dsi = this.nullService;
         TouchCursor.sessionEnded();
+        CarPlayPlayback.sessionEnded();
     }
 
     protected DSIBase getDSI() {
