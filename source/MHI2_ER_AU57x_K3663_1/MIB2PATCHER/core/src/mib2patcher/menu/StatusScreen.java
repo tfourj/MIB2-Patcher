@@ -4,7 +4,6 @@ import mib2patcher.KillSwitch;
 import mib2patcher.Module;
 import mib2patcher.Modules;
 import mib2patcher.Patcher;
-import mib2patcher.Settings;
 import mib2patcher.Versions;
 
 /** Versions, kill switch and module states. New class, not part of lsd.jxe. */
@@ -24,15 +23,6 @@ final class StatusScreen extends MenuScreen {
         add(this.installed);
         this.killSwitch = new Row("", null);
         add(this.killSwitch);
-        add(CheckRow.onOff("Key log", new ChoiceListener() {
-            public int current() {
-                return Settings.isOn(MenuFilter.KEY_LOG, false) ? 1 : 0;
-            }
-
-            public void selected(int index) {
-                MenuFilter.setKeyLog(index == 1);
-            }
-        }, this));
         Module[] all = Modules.all();
         this.modules = new Row[all.length];
         for (int i = 0; i < all.length; i++) {
