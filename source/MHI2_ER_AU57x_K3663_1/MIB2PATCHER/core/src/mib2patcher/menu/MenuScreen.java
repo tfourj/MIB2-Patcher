@@ -63,15 +63,25 @@ public abstract class MenuScreen {
         this.rows.addElement(row);
     }
 
+    /**
+     * Creates the rows anew. The HMI can drop a built screen and build it
+     * again, so the rows of the last build go first.
+     */
+    final Vector buildRows(int terminal) {
+        this.rows.removeAllElements();
+        createRows(terminal);
+        return this.rows;
+    }
+
     final Vector getRows() {
         return this.rows;
     }
 
-    /** Called before the screen opens: update the row texts here. */
     /** Adds widgets outside the list to the built screen, e.g. a busy icon. */
     protected void addWidgets(ScreenWidget screen) {
     }
 
+    /** Called before the screen opens: update the row texts here. */
     protected void update() {
     }
 

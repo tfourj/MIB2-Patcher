@@ -269,8 +269,7 @@ public final class Menu {
                     list.remove(child);
                 }
             }
-            menuScreen.createRows(terminal);
-            Vector rows = menuScreen.getRows();
+            Vector rows = menuScreen.buildRows(terminal);
             for (int i = 0; i < rows.size(); i++) {
                 list.add((AbstractWidget) rows.elementAt(i));
             }
