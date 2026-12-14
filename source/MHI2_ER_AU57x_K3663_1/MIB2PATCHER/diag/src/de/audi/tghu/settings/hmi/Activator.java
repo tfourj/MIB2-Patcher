@@ -16,11 +16,23 @@ import de.audi.tghu.settings.hmi.mibhigh3d.SettingsScreenFactory;
  */
 public class Activator extends AbstractHMIActivator {
 
+    // The one Settings activator, so MenuDiag can get its factory before SETUP MMI opens
+    private static Activator current = null;
+
     private SettingsScreenFactory instance;
 
     public Activator() {
         super(11, "Settings", System.getProperty("variant.skin", "MIBHigh3D"));
         this.instance = null;
+        current = this;
+    }
+
+    /** Creates the Settings screen factory if SETUP MMI has not done so yet. MENUDIAG. */
+    public static void createScreenFactory() {
+        Activator activator = current;
+        if (activator != null) {
+            activator.getScreenFactory();
+        }
     }
 
     protected AbstractScreenFactory getScreenFactory() {

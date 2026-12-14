@@ -31,6 +31,15 @@ public class MenuDiagSettingsFactory extends SettingsScreenFactory {
         return screen;
     }
 
+    /**
+     * The row label cells take their text from the screen's factory, not from
+     * HMIRegistry, so the factory answers the MIB2-Patcher text IDs too.
+     */
+    public String getText(int textId) {
+        String text = MenuDiag.factoryText(textId);
+        return text != null ? text : super.getText(textId);
+    }
+
     /** A stock SETUP MMI screen for MenuDiag to reuse. */
     public Screen newSetupMainScreen(int terminalId) {
         return SettingsScreenBag2.mainSKSetupMain(this, terminalId);

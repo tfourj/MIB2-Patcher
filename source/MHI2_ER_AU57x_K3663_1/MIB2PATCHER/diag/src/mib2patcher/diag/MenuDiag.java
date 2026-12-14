@@ -17,6 +17,7 @@ import de.audi.atip.statemachine.SMInterpreter;
 import de.audi.tghu.hmi.view.AbstractLabelWidget;
 import de.audi.tghu.hmi.view.AbstractWidget;
 import de.audi.tghu.hmi.view.ScreenWidget;
+import de.audi.tghu.settings.hmi.Activator;
 import de.audi.tghu.settings.hmi.mibhigh3d.MenuDiagSettingsFactory;
 import de.audi.tghu.smi.SMI;
 import de.audi.tghu.smi.StateMachine;
@@ -281,6 +282,16 @@ public final class MenuDiag {
         return bundle == null ? 0 : bundle.getId() * 10000 + key;
     }
 
+    /** Text of a MIB2-Patcher text ID for the screen factory, or null. */
+    public static String factoryText(int textId) {
+        MenuDiagBundle current = bundle;
+        if (current == null) {
+            return null;
+        }
+        int key = textId - current.getId() * 10000;
+        return isOwnTextKey(key) ? text(key) : null;
+    }
+
     static boolean isOwnTextKey(int key) {
         return key >= 1 && key <= TEXT_LAST;
     }
@@ -376,6 +387,14 @@ public final class MenuDiag {
     private static synchronized boolean ensureBundle() {
         if (bundle != null) {
             return true;
+        }
+        if (framework != null && settingsFactory == null) {
+            try {
+                Activator.createScreenFactory();
+                log("bundle: settings factory created for the MENU soft key");
+            } catch (Throwable t) {
+                log("bundle: settings factory not created", t);
+            }
         }
         if (framework == null || settingsFactory == null) {
             log("bundle: not ready (framework " + (framework != null) + ", settings " + (settingsFactory != null) + ")");
