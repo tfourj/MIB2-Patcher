@@ -1,0 +1,74 @@
+package mib2patcher.menu;
+
+import de.audi.atip.hmi.event.RunnableEvent;
+import de.audi.atip.hmi.event.StateMachineEvent;
+import de.esolutions.fw.util.commons.job.BaseJobFilter;
+import de.esolutions.fw.util.commons.job.Job;
+import mib2patcher.Log;
+
+/**
+ * Sits in the HMI event queue. New class, not part of lsd.jxe.
+ *
+ * - SK_SE (bottom right soft key) while MENU shows: opens the menu.
+ * - BACK on a menu screen: goes up one screen. The event is dropped.
+ * - MENU on a menu screen: closes the menu and goes on to the state machine.
+ *
+ * Also runs work from other threads on the HMI thread (post). Every HMI event
+ * passes here, so the checks are cheap and never throw.
+ */
+final class MenuFilter extends BaseJobFilter {
+
+    // SMEventSystem
+    static final int SK_SE = 134;
+    private static final int HK_RETURN = 121;
+    private static final int HK_MENU = 1400;
+    // Priority of the last event, used for posted work
+    private int lastPriority = 0;
+
+    public void enqueue(Job job, int priority) {
+        this.lastPriority = priority;
+        Runnable after = null;
+        boolean drop = false;
+        try {
+            Object payload = job.getPayload();
+            if (payload instanceof StateMachineEvent) {
+                StateMachineEvent event = (StateMachineEvent) payload;
+                int id = event.getSMEventID();
+                final int terminal = event.getStateMachineID();
+                if (id == SK_SE && Menu.currentScreenId() == Menu.SCREEN_MENU) {
+                    after = new Runnable() {
+                        public void run() {
+                            Menu.openMain(terminal);
+                        }
+                    };
+                } else if (id == HK_RETURN && Menu.isShowing(terminal)) {
+                    after = new Runnable() {
+                        public void run() {
+                            Menu.back(terminal);
+                        }
+                    };
+                    drop = true;
+                } else if (id == HK_MENU && Menu.isShowing(terminal)) {
+                    after = new Runnable() {
+                        public void run() {
+                            Menu.close(terminal);
+                        }
+                    };
+                }
+            }
+        } catch (Throwable t) {
+            Log.log("menu filter failed", t);
+        }
+        if (!drop) {
+            super.enqueue(job, priority);
+        }
+        if (after != null) {
+            super.enqueue(new Job(new RunnableEvent(after)), priority);
+        }
+    }
+
+    /** Runs work on the HMI event thread, after the events already queued. */
+    void post(Runnable work) {
+        super.enqueue(new Job(new RunnableEvent(work)), this.lastPriority);
+    }
+}

@@ -1,0 +1,69 @@
+package mib2patcher.menu;
+
+import java.util.Vector;
+
+import de.audi.tghu.hmi.view.AbstractWidget;
+
+/**
+ * A screen of the menu: a title and a list of rows. New class, not part of
+ * lsd.jxe.
+ *
+ * The HMI builds a screen once and keeps it, so the rows are fixed. What
+ * changes is their text and value, which shown() refreshes every time the
+ * screen opens.
+ */
+public abstract class MenuScreen {
+
+    private final String title;
+    private final MenuScreen parent;
+    private final int index;
+    private final Vector rows = new Vector();
+
+    /** A screen with this title. BACK goes to parent, or closes the menu if it is null. */
+    protected MenuScreen(String title, MenuScreen parent) {
+        this.title = title;
+        this.parent = parent;
+        this.index = Menu.register(this);
+    }
+
+    public final String getTitle() {
+        return this.title;
+    }
+
+    public final MenuScreen getParent() {
+        return this.parent;
+    }
+
+    final int getIndex() {
+        return this.index;
+    }
+
+    /** Creates the rows, in order. Called when the HMI builds the screen. */
+    protected abstract void createRows(int terminal);
+
+    /** Adds a row; for createRows. */
+    protected final void add(AbstractWidget row) {
+        this.rows.addElement(row);
+    }
+
+    final Vector getRows() {
+        return this.rows;
+    }
+
+    /** Called before the screen opens: update the row texts here. */
+    protected void update() {
+    }
+
+    /** Updates and redraws the rows. Runs on the HMI thread. */
+    final void shown() {
+        update();
+        for (int i = 0; i < this.rows.size(); i++) {
+            Object row = this.rows.elementAt(i);
+            if (row instanceof Row) {
+                ((Row) row).refresh();
+            } else if (row instanceof ChoiceRow) {
+                ((ChoiceRow) row).refresh();
+            }
+        }
+    }
+}
