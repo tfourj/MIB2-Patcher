@@ -84,8 +84,9 @@ A module screen says when a change works: at once, after CarPlay reconnects, or 
 2. Put it in SD1, SD2 or the USB port and open **SETUP MMI → MIB2-Patcher → Update / Uninstall → Check for updates**.
    It shows the installed version and the one on the card, and updates when the card's is newer.
    **Force update from SD card** installs the card's version anyway, for example to repair the copy on the unit.
-3. Reboot the MMI.
+3. When it finishes, pick **Reboot now**, or **Exit without reboot** and reboot the MMI later.
 
+The logs of the run are saved to the card, see [Logs](#logs). If the update fails, the screen shows their folder.
 An update keeps the settings. The previous version stays in `/mnt/app/eso/mib2-patcher.old` until the next update.
 
 ## Moving from v1
@@ -95,7 +96,7 @@ copies their settings and removes the v1 patches and GEM screens. See [Moving fr
 
 ## Uninstall
 
-**SETUP MMI → MIB2-Patcher → Update / Uninstall → Uninstall**, or `on -f rcc /net/mmx/mnt/app/eso/mib2-patcher/patcher.sh uninstall` over SSH. Reboot afterwards.
+**SETUP MMI → MIB2-Patcher → Update / Uninstall → Uninstall**, or `on -f rcc /net/mmx/mnt/app/eso/mib2-patcher/patcher.sh uninstall` over SSH. Reboot afterwards: the menu offers **Reboot now**.
 This removes MIB2-Patcher, its `lsd.sh` block and its settings from the unit. The logs stay in `/mnt/persist/mib2-patcher`.
 
 ## Safeguards
@@ -132,6 +133,7 @@ Keep the logs ([Save logs to SD card](#logs)), they show what happened. **Debug 
 - **Modules and menu**: `/mnt/persist/mib2-patcher/hmi.log`. `lsd.txt` next to it says whether the jar was loaded at the last start.
 - **Debug → Save logs to SD card** copies the logs, the settings and the system log to `mib2-patcher/logs/<date>-<number>` on the card, like `20261214-003`.
   The date is the one the MMI shows, the number counts up from `001` each day. Please attach them when reporting a problem.
+- **Update / Uninstall** in the menu saves the same folder after every run.
 
 ## Setting up SSH
 
