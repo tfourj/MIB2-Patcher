@@ -22,6 +22,7 @@ Send only these files, not the whole M.I.B. backup: it holds the unit's password
 | [Button Remapper](docs/V2/PLAN.md#button-remapper) | Sets the steering wheel and center console buttons to other functions, with separate settings while CarPlay shows. Can reverse the wheels and the MMI knob | ✅ Tested |
 | [Touchpad Cursor](docs/V2/PLAN.md#touchpad-cursor) | The MMI touchpad moves a cursor in CarPlay, a tap or a knob press clicks where it is | ✅ Tested |
 | [Keep MMI Navigation](docs/V2/PLAN.md#other-modules) | The MMI route guidance keeps running when a CarPlay app starts navigating | ✅ Tested |
+| [Cluster Song Title](docs/V2/PLAN.md#other-modules) | The cluster's CarPlay media tab shows the song title instead of "Media", the rows without "Track:", "Artist:" and "Album:" | 🧪 Not tested yet |
 | [Readiness Sound](docs/V2/PLAN.md#other-modules) | The vehicle readiness sound plays at ignition on and when the MMI starts, also without the adaptation | ✅ Tested |
 
 > [!WARNING]
@@ -157,6 +158,7 @@ GPLv3, see [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md).
 - zrnec and mrfixpl in [jilleb/mib2-toolbox#283](https://github.com/jilleb/mib2-toolbox/issues/283), for the first findings on Audi button mapping.
 - M.I.B.'s NavActiveIgnore mod, the idea behind Keep MMI Navigation.
 - LuKa's [mib2q-carplay-rgi](https://github.com/luka-dev/mib2q-carplay-rgi), whose touchpad gestures and ring cursor Touchpad Cursor is ported from.
+- MacsInSpace and contributors' [mib-cluster-map](https://github.com/MacsInSpace/mib-cluster-map), whose cluster media text Cluster Song Title is ported from.
 
 > [!NOTE]
 > AI was used to explore the firmware and write the modules, the installer and the analysis tools.
