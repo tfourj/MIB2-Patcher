@@ -153,11 +153,16 @@ Run `update` as above, which removes their old GEM screens, then delete the `cus
 
 The `patcher.sh` commands, building, packaging and adding trains or patches are in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
+## License
+
+GPLv3, see [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md).
+
 ## Credits
 
 - M.I.B. by MIBonk and MIB-Wiki, for the SD card toolkit and the `-Xbootclasspath/p:` approach.
 - zrnec and mrfixpl in [jilleb/mib2-toolbox#283](https://github.com/jilleb/mib2-toolbox/issues/283), for the first findings on Audi button mapping.
 - M.I.B.'s NavActiveIgnore mod, the idea behind NAVIGNORE.
+- LuKa's [mib2q-carplay-rgi](https://github.com/luka-dev/mib2q-carplay-rgi), whose touchpad gestures and ring cursor the v2 touchpad cursor is ported from.
 
 > [!NOTE]
 > AI was used to explore the firmware and write the patches, installers and analysis tools.
