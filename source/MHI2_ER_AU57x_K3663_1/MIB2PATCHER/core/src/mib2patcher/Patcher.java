@@ -1,0 +1,24 @@
+package mib2patcher;
+
+/**
+ * Version and paths of the MIB2-Patcher core. New class, not part of lsd.jxe.
+ *
+ * The core runs inside the HMI (J9 on the MMX), so the paths are MMX paths.
+ * The SD card and the USB stick are mounted on the MMX only.
+ */
+public final class Patcher {
+
+    public static final String VERSION = "2.0.0";
+
+    /** Settings, logs and backups. /mnt/app is read-only, /mnt/persist is not. */
+    public static final String DATA_DIR = "/mnt/persist/mib2-patcher";
+
+    /** The copy of MIB2-Patcher on the unit. Its patcher.sh holds the installed version. */
+    public static final String UNIT_DIR = "/mnt/app/eso/mib2-patcher";
+
+    /** Where the patcher looks for a mib2-patcher folder: SD1, SD2, USB (the same order as M.I.B.). */
+    public static final String[] CARDS = {"/fs/sda0", "/fs/sdb0", "/fs/usb0_0", "/fs/usb0"};
+
+    private Patcher() {
+    }
+}
