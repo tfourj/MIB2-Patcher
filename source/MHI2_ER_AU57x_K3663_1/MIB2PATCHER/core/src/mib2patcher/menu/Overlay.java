@@ -7,7 +7,6 @@ import de.audi.atip.hmi.event.TimerSyncer;
 import de.audi.atip.timer.Timer;
 import de.audi.atip.timer.TimerListener;
 import de.audi.tghu.hmi.view.AbstractWidget;
-import de.audi.tghu.hmi.view.DecoratorWidget;
 import de.audi.tghu.hmi.view.DecoratorWidgetAnimated;
 import de.audi.tghu.hmi.view.LabelWidget;
 import de.audi.tghu.hmi.view.ScreenWidget;
@@ -25,24 +24,25 @@ import mib2patcher.Patcher;
  * on whichever MIB2-Patcher screen is open, also after moving to another one,
  * and not outside the menu.
  *
- * Every menu screen gets the overlay's widgets when it is built: the stock
- * popup background (as SettingsScreenBag4's popups have it), two centred
- * labels like the stock popup title, and the busy icon of PromptScreen. The
- * screen's list hides while the overlay shows, so the text stays readable.
+ * Every menu screen gets the overlay's widgets when it is built: a grey box
+ * with a border (OverlayPanel), two centred labels like the stock popup title,
+ * and the busy icon of PromptScreen. The screen's list hides while the
+ * overlay shows, so the text stays readable. The stock popup background
+ * (bitmap 8227, type D4 background) was tried first and draws nothing here.
  */
 public final class Overlay {
 
-    // Full screen D4 popup background (SettingsScreenBag4.mainSKSetupOnlineUpdateSourcePopupNoEnoughSpace)
-    private static final int BACKGROUND_BITMAP = 8227;
-    private static final int DECORATOR_TYPE_D4_BACKGROUND = 1;
     private static final int SCREEN_WIDTH = 800;
-    private static final int SCREEN_HEIGHT = 480;
+    private static final int PANEL_X = 90;
+    private static final int PANEL_Y = 125;
+    private static final int PANEL_WIDTH = SCREEN_WIDTH - 2 * PANEL_X;
+    private static final int PANEL_HEIGHT = 210;
     // Colours and fonts of the stock popup title (SettingsScreenBag "titlePopup")
     private static final int TITLE_COLORS = 3;
     private static final int TITLE_FONTS = 1;
     private static final int ALIGN_CENTER = 2;
     private static final int ALIGN_MIDDLE = 5;
-    private static final int LINE_X = 40;
+    private static final int LINE_X = PANEL_X + 10;
     private static final int LINE_WIDTH = SCREEN_WIDTH - 2 * LINE_X;
     private static final int LINE_HEIGHT = 50;
     private static final int FIRST_LINE_Y = 205;
@@ -59,7 +59,7 @@ public final class Overlay {
     /** The overlay widgets of one built screen. */
     private static final class Parts {
         AbstractWidget list;
-        DecoratorWidget background;
+        OverlayPanel background;
         LabelWidget first;
         LabelWidget second;
         DecoratorWidgetAnimated busyIcon;
@@ -109,11 +109,8 @@ public final class Overlay {
     static void attach(ScreenWidget screen, AbstractWidget list, Mib2PatcherSettingsFactory factory, int terminal) {
         Parts parts = new Parts();
         parts.list = list;
-        parts.background = new DecoratorWidget(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
+        parts.background = new OverlayPanel(PANEL_X, PANEL_Y, PANEL_WIDTH, PANEL_HEIGHT);
         parts.background.setWidgetName("mib2patcherOverlay");
-        parts.background.setScaleFactor(SCREEN_WIDTH, SCREEN_HEIGHT);
-        parts.background.setDecoratorType(DECORATOR_TYPE_D4_BACKGROUND);
-        parts.background.setBitmaps(new int[] {BACKGROUND_BITMAP});
         screen.add(parts.background);
         parts.busyIcon = new DecoratorWidgetAnimated((SCREEN_WIDTH - BUSY_SIZE) / 2, BUSY_Y, BUSY_SIZE, BUSY_SIZE);
         parts.busyIcon.setWidgetName("mib2patcherOverlayBusy");
