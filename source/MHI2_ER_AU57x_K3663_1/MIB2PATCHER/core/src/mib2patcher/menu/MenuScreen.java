@@ -116,6 +116,8 @@ public abstract class MenuScreen {
                 ((ChoiceRow) row).refresh();
             } else if (row instanceof CheckRow) {
                 ((CheckRow) row).refresh();
+            } else if (row instanceof ModuleRow) {
+                ((ModuleRow) row).refresh();
             }
         }
     }

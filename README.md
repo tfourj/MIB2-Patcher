@@ -65,11 +65,12 @@ Press **MENU**: the **MIB2-Patcher** soft key at the bottom right opens the menu
 
 ```text
 MIB2-Patcher
-├── Status               menu version, installed version, which modules are on
-├── Modules              one screen per module: on/off and its options
+├── Status               menu version, installed version, a tick for each module that is on
+├── Modules              one row per module, ticked while it is on, opening its on/off and options
 │   ├── Button Remapper
 │   ├── Touchpad Cursor
 │   ├── Keep MMI Navigation
+│   ├── Cluster Song Title
 │   └── Readiness Sound
 ├── Update / Uninstall   Check for updates, Force update from SD card, Uninstall
 └── Debug                Kill switch, Key log, Save logs to SD card, Open GEM, Open REM, Restart CarPlay

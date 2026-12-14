@@ -11,7 +11,7 @@ Opened from **SETUP MMI → MIB2-Patcher** and from the **bottom right soft key 
 MIB2-Patcher
 ├── Status               version, firmware, module states, last errors
 ├── Buttons              see Button remapper below
-├── Modules              one on/off toggle per module, each with its options
+├── Modules              one row per module, ticked while it is on, opening its toggle and options
 │   ├── Touchpad Cursor       on/off, cursor speed, tap to click
 │   ├── Keep MMI Navigation   on/off, off by default
 │   ├── Cluster Song Title    on/off, tab shows, hide track/artist/album, hide CarPlay line, off by default

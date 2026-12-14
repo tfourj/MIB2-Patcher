@@ -17,7 +17,7 @@ final class DebugScreen extends MenuScreen {
 
     protected void createRows(int terminal) {
         // Ticked while a card or stick has mib2-patcher.disable. Only the file switches it, so always greyed out
-        CheckRow killSwitch = new CheckRow("Kill switch", new CheckRow.Ticked() {
+        CheckRow killSwitch = new CheckRow("Kill switch", new TickModel.Ticked() {
             public boolean ticked() {
                 return KillSwitch.foundOn() != null;
             }

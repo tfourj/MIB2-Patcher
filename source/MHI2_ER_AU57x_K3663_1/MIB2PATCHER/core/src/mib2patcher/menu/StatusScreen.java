@@ -5,11 +5,10 @@ import mib2patcher.Modules;
 import mib2patcher.Patcher;
 import mib2patcher.Versions;
 
-/** Versions and module states. New class, not part of lsd.jxe. */
+/** Versions, and each module with a box ticked while it is on. New class, not part of lsd.jxe. */
 final class StatusScreen extends MenuScreen {
 
     private Row installed;
-    private Row[] modules;
 
     StatusScreen(MenuScreen parent) {
         super("Status", parent);
@@ -20,10 +19,13 @@ final class StatusScreen extends MenuScreen {
         this.installed = new Row("", null);
         add(this.installed);
         Module[] all = Modules.all();
-        this.modules = new Row[all.length];
         for (int i = 0; i < all.length; i++) {
-            this.modules[i] = new Row("", null);
-            add(this.modules[i]);
+            final Module module = all[i];
+            add(new CheckRow(module.getName(), new TickModel.Ticked() {
+                public boolean ticked() {
+                    return module.isOn();
+                }
+            }, null));
         }
         update();
     }
@@ -34,9 +36,5 @@ final class StatusScreen extends MenuScreen {
         }
         String version = Versions.installed();
         this.installed.setText("Installed: " + (version != null ? version : "not found"));
-        Module[] all = Modules.all();
-        for (int i = 0; i < all.length && i < this.modules.length; i++) {
-            this.modules[i].setText(all[i].getName() + ": " + (all[i].isOn() ? "On" : "Off"));
-        }
     }
 }
