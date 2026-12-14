@@ -42,6 +42,8 @@ A subclass that handles key 17 itself needs no event and no state machine change
 The bottom left key belongs to the Asia info screen, so MIB2-Patcher takes the bottom right one.
 A hidden soft key ignores its key, so labelling `skSE` does nothing. A second `SoftKeyWidgetD4` (587, 373, 208, 44) with listen key 12, event `SK_SE` and a label, added next to `skSE`, shows and fires `SK_SE`.
 The screen's conditions only touch the widgets they were built with.
+To grey it out, the soft key is disabled and its label gets the chained action of `skSWLabelInfo` (`setChainedAction(9, 1025)`), so the label follows the key's state.
+The key must not be functional: `AbstractSoftKeyWidget.keyPressed` fires a functional key's event even while it is disabled.
 
 ## Running commands from the menu
 
@@ -94,7 +96,7 @@ Remove it with `sh /mnt/persist/menudiag/menudiag.sh uninstall`, reboot the MMI,
 | Shell test | `on -f rcc` runs. Plain `/bin/echo` and `date` do not exist |
 | SD card at boot | Not mounted when `lsd.sh` starts the HMI, mounted within 5 s |
 | Option list | A `ComboBoxWidget` with its own choice model opens its list, scrolls with the knob and shows the picked option |
-| Early boot | The Settings bundle starts about 50 s after the HMI. Until then the screen cannot be built, so the soft key is greyed out like the stock ones |
+| Early boot | The Settings bundle starts about 50 s after the HMI. Until then the screen cannot be built, so the soft key is disabled and looks greyed out like the stock ones |
 
 The kill switch therefore cannot only check in `lsd.sh`: it has to wait a few seconds for the card, or the core checks again once the card is mounted.
 
