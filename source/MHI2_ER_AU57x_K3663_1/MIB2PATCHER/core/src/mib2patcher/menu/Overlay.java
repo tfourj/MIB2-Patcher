@@ -6,7 +6,6 @@ import de.audi.atip.base.IFrameworkAccess;
 import de.audi.atip.hmi.event.TimerSyncer;
 import de.audi.atip.timer.Timer;
 import de.audi.atip.timer.TimerListener;
-import de.audi.tghu.hmi.view.AbstractWidget;
 import de.audi.tghu.hmi.view.DecoratorWidgetAnimated;
 import de.audi.tghu.hmi.view.LabelWidget;
 import de.audi.tghu.hmi.view.ScreenWidget;
@@ -25,10 +24,11 @@ import mib2patcher.Patcher;
  * and not outside the menu.
  *
  * Every menu screen gets the overlay's widgets when it is built: a grey box
- * with a border (OverlayPanel), two centred labels like the stock popup title,
- * and the busy icon of PromptScreen. The screen's list hides while the
- * overlay shows, so the text stays readable. The stock popup background
- * (bitmap 8227, type D4 background) was tried first and draws nothing here.
+ * with a border (OverlayPanel), centred labels like the stock popup title,
+ * and the busy icon of PromptScreen. They draw at popup depth, in front of
+ * the list rows (depth 50), so the list stays as it is underneath. The stock
+ * popup background (bitmap 8227, type D4 background) was tried first and
+ * draws nothing here.
  */
 public final class Overlay {
 
@@ -60,11 +60,13 @@ public final class Overlay {
     private static final int BUSY_GAP = 12;
     private static final int BUSY_Y = MIDDLE_Y - BUSY_GAP - BUSY_SIZE;
     private static final long MESSAGE_MS = 3000;
+    // Higher depths draw in front: list rows use 50, stock popup backgrounds 500 (SettingsScreenBag popups)
+    private static final int PANEL_DEPTH = 500;
+    private static final int CONTENT_DEPTH = 510;
     private static final int TERMINAL = 0;
 
     /** The overlay widgets of one built screen. */
     private static final class Parts {
-        AbstractWidget list;
         OverlayPanel background;
         LabelWidget center;
         LabelWidget upper;
@@ -113,15 +115,16 @@ public final class Overlay {
     }
 
     /** Adds the overlay to a menu screen being built. Menu.buildScreen calls this. */
-    static void attach(ScreenWidget screen, AbstractWidget list, Mib2PatcherSettingsFactory factory, int terminal) {
+    static void attach(ScreenWidget screen, Mib2PatcherSettingsFactory factory, int terminal) {
         Parts parts = new Parts();
-        parts.list = list;
         parts.background = new OverlayPanel(PANEL_X, PANEL_Y, PANEL_WIDTH, PANEL_HEIGHT);
         parts.background.setWidgetName("mib2patcherOverlay");
+        parts.background.setDepth(PANEL_DEPTH);
         screen.add(parts.background);
         parts.busyIcon = new DecoratorWidgetAnimated((SCREEN_WIDTH - BUSY_SIZE) / 2, BUSY_Y, BUSY_SIZE, BUSY_SIZE);
         parts.busyIcon.setWidgetName("mib2patcherOverlayBusy");
         parts.busyIcon.setModulateColor(-1);
+        parts.busyIcon.setDepth(CONTENT_DEPTH);
         parts.busyIcon.setAnimationStyle(DecoratorWidgetAnimated.ANIMATION_STYLE_ROTATE);
         parts.busyIcon.setTime(BUSY_TIME);
         parts.busyIcon.setSteps(BUSY_STEPS);
@@ -141,6 +144,7 @@ public final class Overlay {
         LabelWidget label = new LabelWidget(LINE_X, y, LINE_WIDTH, LINE_HEIGHT);
         label.setWidgetName(name);
         label.setAlignment(ALIGN_CENTER, ALIGN_MIDDLE);
+        label.setDepth(CONTENT_DEPTH);
         label.setColors(factory.colors(TITLE_COLORS));
         label.setFonts(factory.fonts(TITLE_FONTS, terminal));
         return label;
@@ -168,9 +172,6 @@ public final class Overlay {
             show(parts.lower, busy ? firstLine : secondLine);
             parts.background.setVisible(showing);
             parts.busyIcon.setVisible(showing && busy);
-            if (parts.list != null) {
-                parts.list.setVisible(!showing);
-            }
         } catch (Throwable t) {
             Log.log("overlay update failed", t);
         }
