@@ -16,12 +16,14 @@ MIB2-Patcher
 │   ├── NAVIGNORE        on/off
 │   ├── READYSOUND       on/off
 │   └── MENUSCREEN       Custom tile, off by default
-├── Tools                Open GEM, Open REM, Restart CarPlay, Save logs to SD
-└── Update / Uninstall
-    ├── Check for updates      SD1, SD2 or USB
-    ├── Force update from SD
-    └── Uninstall
+├── Update / Uninstall
+│   ├── Check for updates      SD1, SD2 or USB
+│   ├── Force update from SD
+│   └── Uninstall
+└── Debug                Key log, Save logs to SD card, Open GEM, Open REM, Restart CarPlay
 ```
+
+**Overlay:** any module can show a message over the menu screens (`Overlay.busy` with the turning busy icon, `Overlay.message` for 3 seconds), on the stock popup background. Save logs uses it: "Copying logs...", then the number of files and the folder, e.g. `SD1: mib2-patcher-logs/20261214-153000`.
 
 Every Update / Uninstall action asks first:
 
