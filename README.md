@@ -51,7 +51,7 @@ Button Remapper and Touchpad Cursor are on after the install, Keep MMI Navigatio
 
 ## The menu
 
-Press **MENU**: the **MIB2-Patcher** soft key at the bottom right opens the menu. It is also in **SETUP MMI → MIB2-Patcher**.
+Press **MENU**: the **MIB2-Patcher** soft key at the bottom right opens the menu. It is also in **SETUP MMI → MIB2-Patcher**, which stays when **Debug → Show on MENU screen** hides the soft key.
 
 <img src="docs/images/menu.png" width="600" alt="The MENU screen with the MIB2-Patcher soft key at the bottom right">
 
@@ -73,8 +73,8 @@ MIB2-Patcher
 │   ├── Cluster Song Title
 │   └── Readiness Sound
 ├── Update / Uninstall   Check for updates, Force update from SD card, Uninstall
-└── Debug                Kill switch, Key log, Save logs to SD card, Open GEM, Open REM, Restart CarPlay,
-                         version and the commit it was built from
+└── Debug                Kill switch, Key log, Show on MENU screen, Save logs to SD card, Open GEM, Open REM,
+                         Restart CarPlay, version and the commit it was built from
 ```
 
 The knob turns through the rows, a knob press changes or opens one, BACK goes up.
