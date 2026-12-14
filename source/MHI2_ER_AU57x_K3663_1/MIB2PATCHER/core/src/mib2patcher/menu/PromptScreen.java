@@ -5,7 +5,8 @@ import de.audi.tghu.hmi.view.ScreenWidget;
 
 /**
  * A question with up to three lines of text, a confirm row and a cancel row.
- * New class, not part of lsd.jxe.
+ * New class, not part of lsd.jxe. The cancel row goes back unless it is given
+ * an action of its own.
  *
  * One screen serves every prompt: ask() sets its title, lines and rows before
  * it opens, and the rows can change while it shows, e.g. to report progress.
@@ -34,6 +35,7 @@ final class PromptScreen extends MenuScreen {
     private String pendingConfirm = null;
     private RowAction pendingAction = null;
     private String pendingCancel = "Cancel";
+    private RowAction pendingCancelAction = null;
     private boolean pendingBusy = false;
 
     PromptScreen(MenuScreen parent) {
@@ -49,7 +51,12 @@ final class PromptScreen extends MenuScreen {
         add(this.confirm);
         this.cancel = new Row("", new RowAction() {
             public void pressed(int terminal) {
-                Menu.back(terminal);
+                RowAction action = pendingCancelAction;
+                if (action != null) {
+                    action.pressed(terminal);
+                } else {
+                    Menu.back(terminal);
+                }
             }
         });
         add(this.cancel);
@@ -75,7 +82,14 @@ final class PromptScreen extends MenuScreen {
      * turns. Runs on the HMI thread.
      */
     void ask(String title, String[] lines, String confirmText, RowAction action, String cancelText, boolean busy) {
+        ask(title, lines, confirmText, action, cancelText, null, busy);
+    }
+
+    /** The same, with an action for the cancel row in place of going back. */
+    void ask(String title, String[] lines, String confirmText, RowAction action, String cancelText,
+            RowAction cancelAction, boolean busy) {
         setTitle(title);
+        this.pendingCancelAction = cancelAction;
         this.pendingBusy = busy;
         if (this.busyIcon != null) {
             this.busyIcon.setVisible(busy);
