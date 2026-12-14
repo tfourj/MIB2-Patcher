@@ -83,6 +83,7 @@ How it works (details in [FINDINGS.md](FINDINGS.md#button-remapper)):
 
 - One jar, `MIB2PATCHER.jar`. A core with the module registry, one settings file `/mnt/persist/mib2-patcher/settings.conf`, one log and the kill switch check.
 - A module has an id, default settings, and says whether a change works at once or after a CarPlay restart or a reboot.
+- A module can give a few short lines that say what it does. Its screen shows them greyed out under the options.
 - The replaced firmware classes stay, as hooks that ask `Modules.on(id)` and behave as stock while their module is off. Toggles need no reinstall.
 - The build fails if two modules replace the same firmware class.
 
