@@ -52,7 +52,7 @@ final class ModuleScreen extends MenuScreen {
             // A heading row where the section changes
             if (option.getSection() != null && !option.getSection().equals(section)) {
                 section = option.getSection();
-                add(new Row(section, null));
+                add(Row.heading(section));
             }
             if (this.pickScreens[i] != null) {
                 this.pickRows[i] = MainScreen.opener(this.pickScreens[i].summary(), this.pickScreens[i]);

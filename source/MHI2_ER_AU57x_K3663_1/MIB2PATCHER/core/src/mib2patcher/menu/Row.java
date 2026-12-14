@@ -11,7 +11,8 @@ import mib2patcher.Log;
  *
  * With an action it shows the stock arrow and runs the action on the knob
  * press instead of firing a state machine event. Without one it is a line of
- * text, e.g. a status value.
+ * text, e.g. a status value. A heading is a text line greyed out like a
+ * disabled stock row, so it doesn't read as something to pick.
  */
 public final class Row extends SubmenuWidget {
 
@@ -35,6 +36,13 @@ public final class Row extends SubmenuWidget {
             setBitmapsRtl(ARROW_RTL);
         }
         setLabelId(Texts.id(this.textKey));
+    }
+
+    /** A greyed out section heading, e.g. "Steering wheel". */
+    public static Row heading(String text) {
+        Row row = new Row(text, null);
+        row.setEnabled(false);
+        return row;
     }
 
     public void setText(String text) {
