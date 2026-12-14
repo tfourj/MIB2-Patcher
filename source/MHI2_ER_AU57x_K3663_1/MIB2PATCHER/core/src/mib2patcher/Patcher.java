@@ -1,5 +1,7 @@
 package mib2patcher;
 
+import de.audi.atip.base.IFrameworkAccess;
+
 /**
  * Version and paths of the MIB2-Patcher core. New class, not part of lsd.jxe.
  *
@@ -19,6 +21,18 @@ public final class Patcher {
     /** Where the patcher looks for a mib2-patcher folder: SD1, SD2, USB (the same order as M.I.B.). */
     public static final String[] CARDS = {"/fs/sda0", "/fs/sdb0", "/fs/usb0_0", "/fs/usb0"};
 
+    private static volatile IFrameworkAccess framework = null;
+
     private Patcher() {
+    }
+
+    /** The HMI framework, set when the first patched screen is built. */
+    public static void setFramework(IFrameworkAccess fw) {
+        framework = fw;
+    }
+
+    /** The HMI framework, or null before the first patched screen is built. */
+    public static IFrameworkAccess framework() {
+        return framework;
     }
 }

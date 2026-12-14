@@ -33,6 +33,7 @@ public class Mib2PatcherSystemFactory extends SystemScreenFactory {
 
     public Mib2PatcherSystemFactory(IFrameworkAccess framework) {
         super(framework);
+        Menu.start(framework);
     }
 
     protected Screen createScreen(int screenId, int terminalId) {

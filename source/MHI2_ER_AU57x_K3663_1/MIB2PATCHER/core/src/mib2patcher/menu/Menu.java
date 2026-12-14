@@ -72,10 +72,22 @@ public final class Menu {
         return settingsFactory;
     }
 
+    /**
+     * Starts the event filter when the System screen factory is created at
+     * HMI start, so key remaps work before MENU or SETUP MMI first shows.
+     * Never throws.
+     */
+    public static void start(IFrameworkAccess fw) {
+        framework = fw;
+        Patcher.setFramework(fw);
+        ensureFilter();
+    }
+
     /** Adds the MIB2-Patcher row to a new SETUP MMI screen. Never throws. */
     public static void addSetupRow(IFrameworkAccess fw, Screen screen) {
         try {
             framework = fw;
+            Patcher.setFramework(fw);
             ensureFilter();
             if (!ensureBundle()) {
                 return;
@@ -99,6 +111,7 @@ public final class Menu {
     public static void addMenuSoftKey(IFrameworkAccess fw, Screen screen, AbstractWidget key) {
         try {
             framework = fw;
+            Patcher.setFramework(fw);
             ensureFilter();
             AbstractWidget stock = find((AbstractWidget) screen, "skSE");
             AbstractWidget parent = stock == null ? null : stock.getParent();
