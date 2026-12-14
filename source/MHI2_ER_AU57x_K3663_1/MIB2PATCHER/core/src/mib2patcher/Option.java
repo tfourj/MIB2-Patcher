@@ -14,6 +14,7 @@ public final class Option {
     private final String[] labels;
     private final int defaultIndex;
     private String section = null;
+    private String page = null;
     private Option requires = null;
 
     /**
@@ -46,6 +47,20 @@ public final class Option {
     /** True unless the option it requires is off. */
     public boolean isAvailable(Module module) {
         return this.requires == null || this.requires.getIndex(module) == 1;
+    }
+
+    /**
+     * Puts the option on a page of its own, e.g. "Separate CarPlay settings":
+     * the module screen has one row that opens the page. Returns this option.
+     */
+    public Option inPage(String page) {
+        this.page = page;
+        return this;
+    }
+
+    /** The page, or null for the module screen itself. */
+    public String getPage() {
+        return this.page;
     }
 
     /** The section heading, or null. */
