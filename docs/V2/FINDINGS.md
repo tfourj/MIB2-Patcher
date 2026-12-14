@@ -75,7 +75,7 @@ Found with the core's key log (Status, Key log) and `audi.dis`.
 - The cluster reads the view buttons itself: it still changes screens while the MMI is off. Only the MMI's copy of a key can be remapped.
 - CarPlay gets knob turns from the encoder (`TerminalModeDSIKeyEventsController.updateRotary` → `DSICarplaySafeProxy.postRotaryEvent`), not from HMI wheel events. Reversing the knob in CarPlay needs the proxy, which TOUCHCURSOR replaces.
 - There is no play/pause key. `KeyEvent` has no such key code, and `TerminalModeDSIKeyEventsController.getKeyId` only sends the knob, BACK, the joystick and the touchpad soft keys to CarPlay.
-- Sending `BUTTON_PLAY_PAUSE` (15) to the iPhone did nothing in the car. The firmware's own media keys send `BUTTON_PLAY` (19) and `BUTTON_PAUSE` (18) instead (`CarplayDSIController.mapButtonId`). Play / Pause now picks one from the playback state the iPhone last sent (`DSICarplayListener.updatePlaybackState`), which the core's proxy reads by wrapping the firmware's listener.
+- Sending `BUTTON_PLAY_PAUSE` (15) to the iPhone did nothing in the car. The firmware's own media keys send `BUTTON_PLAY` (19) and `BUTTON_PAUSE` (18) instead (`CarplayDSIController.mapButtonId`). Play / Pause now picks one from the playback state the iPhone last sent (`DSICarplayListener.updatePlaybackState`), which the core's proxy reads by wrapping the firmware's listener. Works in the car.
 
 ## Touchpad cursor
 
@@ -95,6 +95,7 @@ The v1 TOUCHCURSOR findings ([docs/TOUCHCURSOR/FINDINGS.md](../TOUCHCURSOR/FINDI
 - `DecoratorWidget.render` draws whatever `getCurrentBitmap()` returns into its own composite, in its place among the screen's widgets. `OverlayPanel` overrides it with a texture drawn by `Graphics2D`, like the cursor ring.
 - A `DecoratorWidget` without a modulate colour came out see-through. `setModulateColor(-1)` draws the texture as it is, as PromptScreen does for its busy icon.
 - `setY` and `setBounds` only change the fields, not where the widget's composite was already drawn. The overlay uses labels in fixed places instead of moving one.
+- The box and its centring work in the car, but the menu rows still show faintly through the box. Not fixed, as the text stays readable.
 - Colours for `SolidPaint` are ARGB (`WizardWidgetD4.renderHighlighBorderDebug` uses 0xFFFF0000).
 - Widgets added after the list draw on top of it. Hiding the list while the overlay shows works.
 
