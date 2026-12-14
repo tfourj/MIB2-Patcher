@@ -49,6 +49,9 @@ make_unit() {
             echo "$name.jar" > "$JARS/$name.jar"
             ln -s /nowhere "$ENG/z_0mib2patcher_$name.esd"
             touch "$P/$(echo $name | tr A-Z a-z)_pending"
+            echo backup > "$LSD.$(echo $name | tr A-Z a-z).bak"
+            mkdir -p "$P/mib2-patcher/$name/backup"
+            echo backup > "$P/mib2-patcher/$name/backup/lsd.sh"
         done
         sed -n '4p' "$T/stock.sh"
     } > "$LSD"
@@ -60,6 +63,8 @@ make_unit() {
     echo on > "$P/tel2acp_key_nav"
     echo on > "$P/tel2acp_key_media"
     touch "$P/touchcursor_knob_reverse"
+    echo log > "$P/readysound.log"
+    echo log > "$P/menuscreen.log.old"
     # The v1 copy on the unit
     mkdir -p "$APP/eso/mib2-patcher/patches/$TRAIN/JOKERBTN"
     echo 'VERSION="1.4.0"' > "$APP/eso/mib2-patcher/patcher.sh"
@@ -87,6 +92,8 @@ check "jar installed" "cmp -s '$JARS/MIB2PATCHER.jar' '$CARD/trains/$TRAIN/MIB2P
 check "v1 jars removed" "! ls '$JARS' | grep -q -v MIB2PATCHER"
 check "v1 GEM screens removed" "[ -z \"\$(ls '$ENG')\" ]"
 check "v1 flags and settings removed" "! ls '$P' | grep -q 'pending\|jokerbtn\|tel2acp\|touchcursor'"
+check "v1 lsd.sh backups removed" "! ls '$APP/eso/hmi/lsd' | grep -q '\\.bak$' && ! ls '$P/mib2-patcher' | grep -q '[A-Z]'"
+check "v1 runtime logs removed" "[ ! -f '$P/readysound.log' ] && [ ! -f '$P/menuscreen.log.old' ]"
 check "lsd.sh backed up with v1" "grep -q '#JOKERBTN' '$P/mib2-patcher/backup/lsd.sh'"
 check "v2 copy on the unit" "grep -q 'VERSION=\"2' '$APP/eso/mib2-patcher/patcher.sh' && [ -f '$APP/eso/mib2-patcher/trains/$TRAIN/MIB2PATCHER.jar' ]"
 check "train file" "[ \"\$(cat '$APP/eso/mib2-patcher/train')\" = '$TRAIN' ]"
