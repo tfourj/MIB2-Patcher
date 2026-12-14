@@ -306,6 +306,7 @@ public final class Menu {
                 menuScreen.setTitleLabel((AbstractLabelWidget) title);
             }
             menuScreen.addWidgets(widget);
+            Overlay.attach(widget, list, settingsFactory, terminal);
             long took = System.currentTimeMillis() - start;
             if (menuScreen.countBuild() > 1) {
                 // Kept screens should not be built again: say who asked
