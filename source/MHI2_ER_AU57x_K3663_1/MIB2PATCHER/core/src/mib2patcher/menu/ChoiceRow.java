@@ -23,6 +23,9 @@ public final class ChoiceRow extends ComboBoxWidget {
     // ComboBoxWidget setup of the stock time source row (SettingsScreenBag)
     private static final int FONTS = 4;
     private static final int COLORS = 8;
+    /** Most values a ChoiceRow list holds: stock lists have at most 6, and 11 turned the screen black. */
+    static final int MAX_ENTRIES = 6;
+
     private static final int[] BITMAPS = {8132, 8133, 8134, 8206, 8207, 8208, 8209, 8210, 8211, 8212};
 
     private final ChoiceModel choice;
