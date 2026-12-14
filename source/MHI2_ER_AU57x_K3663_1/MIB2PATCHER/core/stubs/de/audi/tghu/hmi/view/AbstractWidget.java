@@ -19,6 +19,9 @@ public abstract class AbstractWidget implements IWidgetLogChannel, HMIView {
     public void setWidgetName(String name) {
     }
 
+    public void setDepth(int depth) {
+    }
+
     public void setBounds(int x, int y, int width, int height) {
     }
 
