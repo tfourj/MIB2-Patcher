@@ -86,6 +86,8 @@ public final class MenuDiag {
 
     private static final Hashtable texts = new Hashtable();
     private static MenuDiagSettingsFactory settingsFactory = null;
+    // The MENU soft key, greyed out until the Settings bundle has started
+    private static AbstractWidget menuSoftKey = null;
     private static IFrameworkAccess framework = null;
     private static MenuDiagBundle bundle = null;
     private static String systemSkin = null;
@@ -115,6 +117,25 @@ public final class MenuDiag {
     public static void setSettingsFactory(MenuDiagSettingsFactory factory) {
         settingsFactory = factory;
         logMounts("settings factory");
+        updateSoftKey();
+    }
+
+    // The screen is built from the Settings factory, so the key works once it exists
+    private static void updateSoftKey() {
+        AbstractWidget key = menuSoftKey;
+        if (key == null) {
+            return;
+        }
+        try {
+            boolean ready = settingsFactory != null;
+            if (key.isEnabled() != ready) {
+                key.setEnabled(ready);
+                key.setCompositeDirty(0);
+                log("MENU: soft key " + (ready ? "enabled" : "greyed out"));
+            }
+        } catch (Throwable t) {
+            log("MENU: soft key update failed", t);
+        }
     }
 
     /** Adds the MIB2-Patcher row to a new SETUP MMI screen. Never throws. */
@@ -154,6 +175,9 @@ public final class MenuDiag {
                 return;
             }
             parent.add(softKey);
+            menuSoftKey = softKey;
+            softKey.setEnabled(true);
+            updateSoftKey();
             log("MENU: soft key added to " + parent.getWidgetName() + ", skSE visible " + stock.isVisible());
         } catch (Throwable t) {
             log("MENU: adding the soft key failed", t);
@@ -420,8 +444,9 @@ public final class MenuDiag {
         }
         if (framework != null && settingsFactory == null) {
             try {
-                Activator.createScreenFactory();
-                log("bundle: settings factory created for the MENU soft key");
+                if (Activator.createScreenFactory()) {
+                    log("bundle: settings factory created for the MENU soft key");
+                }
             } catch (Throwable t) {
                 log("bundle: settings factory not created", t);
             }

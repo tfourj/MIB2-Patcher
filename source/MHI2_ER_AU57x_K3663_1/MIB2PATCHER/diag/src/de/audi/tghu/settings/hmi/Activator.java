@@ -27,12 +27,17 @@ public class Activator extends AbstractHMIActivator {
         current = this;
     }
 
-    /** Creates the Settings screen factory if SETUP MMI has not done so yet. MENUDIAG. */
-    public static void createScreenFactory() {
+    /**
+     * Creates the Settings screen factory if SETUP MMI has not done so yet.
+     * False while the Settings bundle has not started. MENUDIAG.
+     */
+    public static boolean createScreenFactory() {
         Activator activator = current;
-        if (activator != null) {
-            activator.getScreenFactory();
+        if (activator == null) {
+            return false;
         }
+        activator.getScreenFactory();
+        return true;
     }
 
     protected AbstractScreenFactory getScreenFactory() {

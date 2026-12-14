@@ -84,4 +84,8 @@ public abstract class AbstractWidget implements IWidgetLogChannel, HMIView {
 
     public void processModelUpdateEvent(de.audi.atip.hmi.event.ModelUpdateEvent e) {
     }
+
+    public boolean isEnabled() {
+        return false;
+    }
 }
