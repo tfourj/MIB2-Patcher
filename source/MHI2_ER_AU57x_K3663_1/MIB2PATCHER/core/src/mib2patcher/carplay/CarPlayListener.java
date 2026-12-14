@@ -1,4 +1,4 @@
-package mib2patcher.buttons;
+package mib2patcher.carplay;
 
 import org.dsi.ifc.carplay.AppState;
 import org.dsi.ifc.carplay.CallState;
@@ -11,14 +11,14 @@ import org.dsi.ifc.carplay.TrackData;
 import org.dsi.ifc.global.ResourceLocator;
 
 /**
- * Remembers whether the iPhone plays, for Play / Pause. New class, not part
- * of lsd.jxe.
+ * Sits between the iPhone and the firmware's CarPlay listener. New class, not
+ * part of lsd.jxe.
  *
- * DSICarplaySafeProxy registers this in place of the firmware's CarPlay
- * listener (CarplayDSILifecycleController$DSICarplayListenerImpl). It passes
- * every update on unchanged, and keeps the playback state on the way.
+ * DSICarplaySafeProxy registers this in place of the firmware's listener
+ * (CarplayDSILifecycleController$DSICarplayListenerImpl). It passes every
+ * update on, and keeps the playback state for Play / Pause on the way.
  */
-public final class CarPlayPlayback implements DSICarplayListener {
+public final class CarPlayListener implements DSICarplayListener {
 
     // DSICarplay.PLAYBACKSTATE_*
     private static final int PLAYING = 1;
@@ -30,12 +30,12 @@ public final class CarPlayPlayback implements DSICarplayListener {
 
     private final DSICarplayListener listener;
 
-    public CarPlayPlayback(DSICarplayListener listener) {
+    public CarPlayListener(DSICarplayListener listener) {
         this.listener = listener;
     }
 
     /** True while the iPhone plays, as it last told the car. */
-    static boolean isPlaying() {
+    public static boolean isPlaying() {
         int now = state;
         return now == PLAYING || now == SEEK_FORWARD || now == SEEK_BACKWARD;
     }

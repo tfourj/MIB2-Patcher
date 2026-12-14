@@ -10,6 +10,7 @@ import de.audi.atip.hmi.event.WheelButtonEvent;
 import de.esolutions.fw.util.commons.job.Job;
 import mib2patcher.Log;
 import mib2patcher.Patcher;
+import mib2patcher.carplay.CarPlayListener;
 
 /**
  * Gives keys their BUTTONS function in the HMI event queue. New class, not
@@ -264,7 +265,7 @@ public final class KeyRemapper {
 
     // Pause or play on the iPhone while CarPlay is connected, else a press of mute
     private static boolean playPause(KeyEvent event) {
-        int button = CarPlayPlayback.isPlaying() ? CarPlay.BUTTON_PAUSE : CarPlay.BUTTON_PLAY;
+        int button = CarPlayListener.isPlaying() ? CarPlay.BUTTON_PAUSE : CarPlay.BUTTON_PLAY;
         if (CarPlay.pressButton(button)) {
             Log.log("buttons: CarPlay button " + button + " sent");
             return true;
