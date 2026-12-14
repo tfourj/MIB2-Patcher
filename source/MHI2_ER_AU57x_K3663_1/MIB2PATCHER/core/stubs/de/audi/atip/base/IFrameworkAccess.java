@@ -20,6 +20,8 @@ public interface IFrameworkAccess {
 
     long getMonotonicTime();
 
+    int getKombiProtocol();
+
     SMInterpreter getSMInterpreter();
 
     IHMIServiceApp getHmiServiceApp();
