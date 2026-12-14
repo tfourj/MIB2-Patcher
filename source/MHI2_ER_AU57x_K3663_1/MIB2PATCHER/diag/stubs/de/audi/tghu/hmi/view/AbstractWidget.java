@@ -88,4 +88,10 @@ public abstract class AbstractWidget implements IWidgetLogChannel, HMIView {
     public boolean isEnabled() {
         return false;
     }
+
+    public void setChainedAction(int triggers, int actions) {
+    }
+
+    public void setMirrored(boolean mirrored) {
+    }
 }

@@ -27,6 +27,9 @@ public class MenuDiagSystemFactory extends SystemScreenFactory {
     // Bitmap of skSE, and the HMI key and SM event of the bottom right soft key
     private static final int SOFT_KEY_BITMAP = 8124;
     private static final int KEY_SOFT_KEY_SE = 12;
+    // Chained action of skSWLabelInfo: the label follows the soft key's state (greyed out when disabled)
+    private static final int CHAIN_TYPE = 9;
+    private static final int CHAIN_ACTION = 1025;
 
     public MenuDiagSystemFactory(IFrameworkAccess framework) {
         super(framework);
@@ -50,7 +53,8 @@ public class MenuDiagSystemFactory extends SystemScreenFactory {
         key.setBitmaps(new int[] {SOFT_KEY_BITMAP, SOFT_KEY_BITMAP, SOFT_KEY_BITMAP, SOFT_KEY_BITMAP,
             SOFT_KEY_BITMAP});
         key.setEvent(MenuDiag.SK_SE);
-        key.setFunctional(true);
+        // Not functional: a functional soft key fires its event even while disabled
+        key.setFunctional(false);
         key.add(newSoftKeyLabel());
         return key;
     }
@@ -62,6 +66,8 @@ public class MenuDiagSystemFactory extends SystemScreenFactory {
         label.setAlignment(3, 5);
         label.setColors(getColorArray(SOFT_KEY_LABEL_COLORS));
         label.setText("MIB2-Patcher");
+        label.setChainedAction(CHAIN_TYPE, CHAIN_ACTION);
+        label.setMirrored(false);
         return label;
     }
 }
