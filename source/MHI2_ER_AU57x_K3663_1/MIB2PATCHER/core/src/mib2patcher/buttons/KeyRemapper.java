@@ -22,7 +22,8 @@ import mib2patcher.Patcher;
  *
  * With the wheels swapped, a volume wheel turn or press is sent as the left
  * wheel's and the other way round, unless the press has a function of its own.
- * A reversed wheel's turns are sent the other way round (directions 0 and 1).
+ * A reversed wheel's turns are sent the other way round (directions 0 and 1),
+ * and so are the MMI knob's while it is reversed on the MMI's screens.
  *
  * The voice button keeps its long press: a remapped press is held back until
  * the release. If the key panel reports a long press first, the held press
@@ -146,16 +147,19 @@ public final class KeyRemapper {
         return code == Function.KEY_LEFT_WHEEL ? Function.KEY_MUTE : 0;
     }
 
-    // Sends a steering wheel turn as the other wheel's while swapped, and the other way while reversed
+    // Sends a steering wheel turn as the other wheel's while swapped, and a turn the other way while reversed
     private static boolean wheel(WheelButtonEvent event) {
         int code = event.getKeyCode();
-        if (event.getKeySource() != Buttons.SOURCE_STEERING_WHEEL
-                || (code != Function.WHEEL_VOLUME && code != Function.WHEEL_LEFT)) {
+        int source = event.getKeySource();
+        boolean knob = code == Function.WHEEL_KNOB && source == Buttons.SOURCE_CONSOLE;
+        boolean steering = source == Buttons.SOURCE_STEERING_WHEEL
+                && (code == Function.WHEEL_VOLUME || code == Function.WHEEL_LEFT);
+        if (!knob && !steering) {
             return false;
         }
         Buttons buttons = Buttons.get();
-        boolean swap = buttons.swapWheels();
-        boolean reverse = buttons.reversesWheel(code);
+        boolean swap = steering && buttons.swapWheels();
+        boolean reverse = knob ? buttons.reversesKnob(false) : buttons.reversesWheel(code);
         if (!swap && !reverse) {
             return false;
         }
