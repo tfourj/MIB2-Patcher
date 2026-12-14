@@ -54,6 +54,26 @@ Found with the v2 core's timing log in the car.
 - `ScreenCacheImpl` keeps screens by cache behaviour: 1 (the default) keeps the last 8 per application and trims to 3 when another application shows, 0 keeps a screen until the whole cache is cleared, 2 never keeps it. Menu screens use 0.
 - Reading the SD card on the HMI thread froze the screen. The menu reads versions in a background thread.
 
+## Button remapper
+
+Found with the core's key log (Status, Key log) and `audi.dis`.
+
+| Key | HMI key | Source | Terminal |
+|---|---|---|---|
+| View left / right | 31 / 32 | 4 (steering wheel) | 1 |
+| Left wheel, press / turn | key 20 / wheel 20 | 4 | 1 |
+| Volume wheel, press / turn | key 21 / wheel 16 | 4 | 1 |
+| Joker | 50 | 4 | 1 |
+| RADIO, MEDIA, TEL, NAV | 1, 2, 4, 5 | 1 (console) | 0 |
+| BACK, MENU | 15, 59 | 1 | 0 |
+| CAR, skip back, skip forward | 7, 13, 14 (key names only, not seen yet) | 1 | 0 |
+
+- `KbdListener.updateKey` puts steering wheel keys on terminal 1 when the cluster uses Kombi protocol 1 (`KeyMap.kbdID2termID`), and console keys on terminal 0.
+- RADIO, MEDIA, MENU, BACK and the other console keys act through the hard key buttons of `ApplicationManagerGUI`, which only the main screen's window (terminal 0) has. A remapped console key must be sent on terminal 0. Mute works on either.
+- The remapper runs in the HMI event filter. It drops the original press and release and posts a `KeyEvent` or `WheelButtonEvent` the way `KbdListener` does. No firmware class is replaced.
+- The cluster reads the view buttons itself: it still changes screens while the MMI is off. Only the MMI's copy of a key can be remapped.
+- CarPlay gets knob turns from the encoder (`TerminalModeDSIKeyEventsController.updateRotary` → `DSICarplaySafeProxy.postRotaryEvent`), not from HMI wheel events. Reversing the knob in CarPlay needs the proxy, which TOUCHCURSOR replaces.
+
 ## Running commands from the menu
 
 MENUSCREEN already runs shell commands from the HMI (`Runtime.exec`, Restart CarPlay), and the GEM scripts run `on -f rcc patcher.sh ...`.
@@ -105,6 +125,7 @@ Remove it with `sh /mnt/persist/menudiag/menudiag.sh uninstall`, reboot the MMI,
 | Shell test | `on -f rcc` runs. Plain `/bin/echo` and `date` do not exist |
 | SD card at boot | Not mounted when `lsd.sh` starts the HMI, mounted within 5 s |
 | Option list | A `ComboBoxWidget` with its own choice model opens its list, scrolls with the knob and shows the picked option |
+| Long option list | A `ComboBoxWidget` list with 11 values turned the screen black. Stock lists have at most 6, so options open a list screen instead |
 | Early boot | The Settings bundle starts about 50 s after the HMI. Until then the screen cannot be built, so the soft key is disabled and looks greyed out like the stock ones |
 
 The kill switch therefore cannot only check in `lsd.sh`: it has to wait a few seconds for the card, or the core checks again once the card is mounted.
