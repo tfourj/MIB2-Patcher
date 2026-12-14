@@ -37,6 +37,7 @@ Install it as described in the [main README](../../README.md#install). After the
 | `mute` | Same as pressing the volume thumbwheel |
 | `radio`, `media`, `phone`, `nav`, `menu` | Same as the RADIO, MEDIA, TEL, NAV and MENU keys. With TEL2ACP, `phone` opens CarPlay |
 | `navinfo` | Nav announcement (joker and voice button) |
+| `back` | Same as the BACK key |
 
 - **GEM**: MIB2_Patcher → JOKERBTN → **Joker_button**, **INFO_button** or **Voice_button**, then tap a function.
 - **Over SSH**: `on -f rcc /net/mmx/mnt/app/eso/mib2-patcher/patcher.sh JOKERBTN set info next` (button `joker`, `info` or `voice`).
