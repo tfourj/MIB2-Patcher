@@ -1,0 +1,86 @@
+# MIB2-Patcher v2 menu: findings
+
+Unit: `MU1425` / `MHI2_ER_AU57x_K3663_1` (Audi MHI2, 2nd gen MMI)
+Source analysed: `lsd.jxe` from the unit, with the tools in [`tools/jxe/`](../../tools/jxe) ([TOOLS.md](../TOOLS.md)).
+
+## TL;DR
+
+**Both entry points look possible without touching the state machines. Not tested in the car yet.**
+
+- SETUP MMI (screen 110024) is a list of `SubmenuWidget` rows. A subclassed `SettingsScreenFactory` can add a MIB2-Patcher row whose knob press opens our own screen.
+- On MENU (screen 1) the bottom right soft key has a widget (`skSE`, HMI key 12) but no label, no event and no transition, so it is free.
+- Our screen comes from a new HMI bundle, like MENUSCREEN's. Its texts come from the same bundle, because `HMIRegistry.getText` picks the bundle by text ID / 10000.
+
+The approach follows mib2q-carplay-rgi on MHI2Q, which adds "CarPlay settings" by replacing the Connectivity `Activator` with one that returns a subclassed screen factory.
+
+## SETUP MMI
+
+| What | Where | Value |
+|---|---|---|
+| Settings HMI bundle | `de.audi.tghu.settings.hmi.Activator` | ID 11, factory `mibhigh3d.SettingsScreenFactory` |
+| SETUP MMI screen | `SettingsScreenFactory.createScreen` | 110024 → `SettingsScreenBag2.mainSKSetupMain` (public static) |
+| List | widget `menu` | `MenuWidgetD4` (79, 73, 607, 300), 6 visible rows, `scrollBar` and `cursorBar` children |
+| Rows | 13 × `SubmenuWidget` | `setLabelId` (text ID), `setBitmaps` {8047, 8260, 8109, 8110}, `setEvent` (SM event) |
+
+`SubmenuWidget.keyPressed` acts on the knob press (key 17): it presses the row's model, or fires its event.
+A subclass that handles key 17 itself needs no event and no state machine change.
+`SubmenuWidget.getText()` returns `HMIService.getText(labelId)`, and `HMIRegistry.getText` asks the bundle `labelId / 10000`.
+
+## MENU soft keys
+
+`SystemScreenBag1.mainGroupsWizard` (screen 1) and the MENU state 26 of `SystemSMM`:
+
+| Corner | Widget | HMI key | Event | MENU state |
+|---|---|---|---|---|
+| Top left | `sKNW` (ref widget 0) | | `SK_NW` 131 | → state 35 |
+| Top right (Setup MMI) | `sKNE` (ref widget 3) | | `SK_NE` 132 | → state 34 |
+| Bottom left | `sKSW`, label `skSWLabelInfo` (text 804) | 10 | 1803 `MAIN_APPLICATION_WIZARD_INFO_ASIA` | guarded transition to 168 |
+| Bottom right | `skSE`, no label | 12 | none | **no transition for `SK_SE` 134** |
+
+`SK_SW` and `SK_SE` are only handled in state 17, which is not a parent of the MENU state.
+The bottom left key belongs to the Asia info screen, so MIB2-Patcher takes the bottom right one.
+
+## Running commands from the menu
+
+MENUSCREEN already runs shell commands from the HMI (`Runtime.exec`, Restart CarPlay), and the GEM scripts run `on -f rcc patcher.sh ...`.
+So Update and Uninstall in the menu can call the existing `patcher.sh` on the RCC.
+
+## Diagnostic
+
+MENUDIAG in [`source/MHI2_ER_AU57x_K3663_1/MIB2PATCHER/diag/`](../../source/MHI2_ER_AU57x_K3663_1/MIB2PATCHER/diag) tests all of this.
+It replaces the Settings and System `Activator`s, and is not one of the patches.
+
+- SETUP MMI gets a **MIB2-Patcher** row at the end of the list.
+- MENU gets a **MIB2-Patcher** label on the bottom right soft key, and the key opens the screen.
+- The screen is the stock SETUP MMI screen with its rows swapped for a press counter, a toggle, a shell test and Close.
+- `lsd.sh` logs the SD and USB mount points over the first minute after the HMI starts, and skips the jar when an SD card or USB stick has `mib2-patcher.disable` (the v2 kill switch).
+
+Build (JDK 8, also runs `checkrefs.py` when `build/fw/lsd.jxe` exists):
+
+```bash
+JAVA_HOME=/path/to/jdk8 source/MHI2_ER_AU57x_K3663_1/MIB2PATCHER/diag/build.sh
+```
+
+Install over SSH: copy `build/MENUDIAG.jar`, `build/MENUDIAG.jar.sha1` and `menudiag.sh` to `/mnt/persist/menudiag/` on the unit, then:
+
+```sh
+sh /mnt/persist/menudiag/menudiag.sh install
+```
+
+Reboot the MMI. The `lsd.sh` block has the same boot guard as TOUCHDIAG.
+
+Test:
+1. Open SETUP MMI, scroll to the end, select **MIB2-Patcher**. Press the counter and the toggle rows, then BACK.
+2. Open MENU, check the bottom right label, press the bottom right key. BACK and MENU should close the screen.
+3. Select **Shell test** and read `/mnt/persist/menudiag_exec.txt`.
+4. Put an empty `mib2-patcher.disable` on the SD card in SD1 and reboot. `/mnt/persist/menudiag_killswitch.txt` should appear and the row should be gone. Remove the file and reboot.
+5. Copy `/mnt/persist/menudiag.log` and `/mnt/persist/menudiag_boot.txt`.
+
+Remove it with `sh /mnt/persist/menudiag/menudiag.sh uninstall`, reboot the MMI, then delete `/mnt/persist/menudiag`.
+
+## Not verified
+
+- Whether a row added after `mainSKSetupMain` shows and scrolls like the stock ones.
+- Whether the row text refreshes on screen after a press, or only when the screen opens again.
+- Whether `skSE` fires `SK_SE` once it has an event, and where the label sits.
+- Whether the SD card is mounted when `lsd.sh` runs. If not, the kill switch has to wait for it.
