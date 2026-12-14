@@ -36,6 +36,8 @@ final class Function {
     // WheelButtonEvent key codes of the steering wheel's volume wheel and left wheel
     static final int WHEEL_VOLUME = 16;
     static final int WHEEL_LEFT = 20;
+    // The MMI knob's turns, from the console (key source 1)
+    static final int WHEEL_KNOB = 17;
 
     static final int STOCK = 0;
     static final int NOTHING = 1;

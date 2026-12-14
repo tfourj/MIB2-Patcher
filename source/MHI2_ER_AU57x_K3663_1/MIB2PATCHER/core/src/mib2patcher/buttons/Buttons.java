@@ -62,6 +62,7 @@ public final class Buttons extends Module {
     private final Option swapWheels;
     private final Option reverseLeft;
     private final Option reverseVolume;
+    private final Option knob;
     private final Option separateCarPlay;
     private final Option[] options;
 
@@ -75,7 +76,9 @@ public final class Buttons extends Module {
                 new String[] {"Off", "On"}, 0).inSection(STEERING_WHEEL);
         this.reverseVolume = new Option("reverse_volume", "Reverse volume wheel", new String[] {"off", "on"},
                 new String[] {"Off", "On"}, 0).inSection(STEERING_WHEEL);
-        this.options = new Option[KEY_IDS.length * 2 + 4];
+        this.knob = new Option("knob", "MMI knob, turn", new String[] {"stock", "reversed", "reversed_carplay"},
+                new String[] {"Stock", "Reversed", "Reversed in CarPlay only"}, 0).inSection(CENTER_CONTROL);
+        this.options = new Option[KEY_IDS.length * 2 + 5];
         int n = 0;
         for (int i = 0; i < KEY_IDS.length; i++) {
             if (i == FIRST_CONSOLE_KEY) {
@@ -87,6 +90,7 @@ public final class Buttons extends Module {
                     .inSection(i < FIRST_CONSOLE_KEY ? STEERING_WHEEL : CENTER_CONTROL);
             this.options[n++] = this.keys[i];
         }
+        this.options[n++] = this.knob;
         this.options[n++] = this.separateCarPlay;
         for (int i = 0; i < KEY_IDS.length; i++) {
             this.carPlayKeys[i] = new Option(KEY_IDS[i] + "_carplay", KEY_LABELS[i], Function.CARPLAY_VALUES,
@@ -150,6 +154,15 @@ public final class Buttons extends Module {
         Option option = wheel == Function.WHEEL_VOLUME ? this.reverseVolume
                 : wheel == Function.WHEEL_LEFT ? this.reverseLeft : null;
         return isOn() && option != null && option.getIndex(this) == 1;
+    }
+
+    /**
+     * True if the MMI knob's turns are reversed: on the MMI's own screens
+     * (HMI wheel events) or in CarPlay (the CarPlay proxy's rotary events).
+     */
+    public boolean reversesKnob(boolean inCarPlay) {
+        int index = this.knob.getIndex(this);
+        return isOn() && (index == 1 || (inCarPlay && index == 2));
     }
 
     /**
