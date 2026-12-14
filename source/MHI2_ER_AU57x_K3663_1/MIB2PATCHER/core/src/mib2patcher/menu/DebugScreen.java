@@ -2,10 +2,11 @@ package mib2patcher.menu;
 
 import mib2patcher.KillSwitch;
 import mib2patcher.LogSaver;
+import mib2patcher.Patcher;
 import mib2patcher.Settings;
 import mib2patcher.Tools;
 
-/** Tools for finding problems. New class, not part of lsd.jxe. */
+/** Tools for finding problems, and the version with the commit it was built from. New class, not part of lsd.jxe. */
 final class DebugScreen extends MenuScreen {
 
     // Only one copy at a time; set on the HMI thread, cleared by the copy's thread
@@ -56,6 +57,7 @@ final class DebugScreen extends MenuScreen {
                 Overlay.message(Tools.restartCarPlay(), null);
             }
         }));
+        add(new Row("Version: " + Patcher.build(), null));
     }
 
     private void saveLogs() {

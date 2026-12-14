@@ -64,7 +64,7 @@ public final class Menu {
     /** The Settings screen factory was created. */
     public static void setSettingsFactory(Mib2PatcherSettingsFactory factory) {
         settingsFactory = factory;
-        Log.log("MIB2-Patcher " + Patcher.VERSION + ": settings ready");
+        Log.log("MIB2-Patcher " + Patcher.build() + ": settings ready");
         updateSoftKey();
     }
 
