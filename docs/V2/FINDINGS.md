@@ -5,11 +5,12 @@ Source analysed: `lsd.jxe` from the unit, with the tools in [`tools/jxe/`](../..
 
 ## TL;DR
 
-**Both entry points look possible without touching the state machines. Not tested in the car yet.**
+**Both entry points work in the car (MENUDIAG), without touching the state machines.**
 
-- SETUP MMI (screen 110024) is a list of `SubmenuWidget` rows. A subclassed `SettingsScreenFactory` can add a MIB2-Patcher row whose knob press opens our own screen.
-- On MENU (screen 1) the bottom right soft key has a widget (`skSE`, HMI key 12) but no label, no event and no transition, so it is free.
-- Our screen comes from a new HMI bundle, like MENUSCREEN's. Its texts come from the same bundle, because `HMIRegistry.getText` picks the bundle by text ID / 10000.
+- SETUP MMI (screen 110024) is a list of `SubmenuWidget` rows. A subclassed `SettingsScreenFactory` adds a MIB2-Patcher row whose knob press opens our own screen.
+- On MENU (screen 1) the bottom right soft key is free. Its stock widget `skSE` is hidden on this unit, so we add our own soft key at the same place.
+- Our screen comes from a new HMI bundle, like MENUSCREEN's, and reuses the stock SETUP MMI screen with its rows swapped.
+- Row texts come from the screen factory (`AbstractScreenFactory.getText`), not from `HMIRegistry`, so the factory subclass answers our text IDs.
 
 The approach follows mib2q-carplay-rgi on MHI2Q, which adds "CarPlay settings" by replacing the Connectivity `Activator` with one that returns a subclassed screen factory.
 
@@ -35,15 +36,18 @@ A subclass that handles key 17 itself needs no event and no state machine change
 | Top left | `sKNW` (ref widget 0) | | `SK_NW` 131 | → state 35 |
 | Top right (Setup MMI) | `sKNE` (ref widget 3) | | `SK_NE` 132 | → state 34 |
 | Bottom left | `sKSW`, label `skSWLabelInfo` (text 804) | 10 | 1803 `MAIN_APPLICATION_WIZARD_INFO_ASIA` | guarded transition to 168 |
-| Bottom right | `skSE`, no label | 12 | none | **no transition for `SK_SE` 134** |
+| Bottom right | `skSE`, no label, hidden by `evaluateMainGroupsWizardScreenSkSEVisibleCondition` | 12 | none | **no transition for `SK_SE` 134** |
 
 `SK_SW` and `SK_SE` are only handled in state 17, which is not a parent of the MENU state.
 The bottom left key belongs to the Asia info screen, so MIB2-Patcher takes the bottom right one.
+A hidden soft key ignores its key, so labelling `skSE` does nothing. A second `SoftKeyWidgetD4` (587, 373, 208, 44) with listen key 12, event `SK_SE` and a label, added next to `skSE`, shows and fires `SK_SE`.
+The screen's conditions only touch the widgets they were built with.
 
 ## Running commands from the menu
 
 MENUSCREEN already runs shell commands from the HMI (`Runtime.exec`, Restart CarPlay), and the GEM scripts run `on -f rcc patcher.sh ...`.
 So Update and Uninstall in the menu can call the existing `patcher.sh` on the RCC.
+The MENUDIAG shell test confirms `on -f rcc` works from the HMI. The SD card is mounted on the MMX only (`/fs/sda0`), so RCC commands reach it as `/net/mmx/fs/sda0`.
 
 ## Diagnostic
 
@@ -80,9 +84,19 @@ Test:
 
 Remove it with `sh /mnt/persist/menudiag/menudiag.sh uninstall`, reboot the MMI, then delete `/mnt/persist/menudiag`.
 
+## Car results
+
+| Test | Result |
+|---|---|
+| SETUP MMI row | Shows at the end of the list and opens the screen |
+| MENU soft key | Works with our own soft key, also before SETUP MMI was opened (the Settings activator creates its factory on demand) |
+| Screen rows | Show text once the factory answers our text IDs. The knob press reaches the rows, BACK and MENU close the screen |
+| Shell test | `on -f rcc` runs. Plain `/bin/echo` and `date` do not exist |
+| SD card at boot | Not mounted when `lsd.sh` starts the HMI, mounted within 5 s |
+
+The kill switch therefore cannot only check in `lsd.sh`: it has to wait a few seconds for the card, or the core checks again once the card is mounted.
+
 ## Not verified
 
-- Whether a row added after `mainSKSetupMain` shows and scrolls like the stock ones.
-- Whether the row text refreshes on screen after a press, or only when the screen opens again.
-- Whether `skSE` fires `SK_SE` once it has an event, and where the label sits.
-- Whether the SD card is mounted when `lsd.sh` runs. If not, the kill switch has to wait for it.
+- Whether the row text refreshes on screen right after a press.
+- Whether a `ComboBoxWidget` with its own choice model (no model bank) opens its option list and shows the new value.
