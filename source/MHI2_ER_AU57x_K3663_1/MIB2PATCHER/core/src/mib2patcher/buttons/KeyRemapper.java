@@ -262,11 +262,14 @@ public final class KeyRemapper {
         }
     }
 
-    // The iPhone's play/pause while CarPlay is connected, else a press of mute
+    // Pause or play on the iPhone while CarPlay is connected, else a press of mute
     private static boolean playPause(KeyEvent event) {
-        if (CarPlay.pressButton(CarPlay.BUTTON_PLAY_PAUSE)) {
+        int button = CarPlayPlayback.isPlaying() ? CarPlay.BUTTON_PAUSE : CarPlay.BUTTON_PLAY;
+        if (CarPlay.pressButton(button)) {
+            Log.log("buttons: CarPlay button " + button + " sent");
             return true;
         }
+        Log.log("buttons: no CarPlay, play/pause sends mute");
         int source = Function.source(Function.MUTE);
         return post(Function.KEY_MUTE, source, KEY_PRESSED, event)
                 && post(Function.KEY_MUTE, source, KEY_RELEASED, event);

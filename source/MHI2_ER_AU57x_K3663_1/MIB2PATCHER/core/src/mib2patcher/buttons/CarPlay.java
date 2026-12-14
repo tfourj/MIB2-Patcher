@@ -19,8 +19,11 @@ final class CarPlay {
     static final int UI_NAVIGATION = 3;
     static final int UI_MEDIA = 4;
     static final int UI_MEDIA_NOWPLAYING = 5;
-    // DSICarplay.BUTTON_PLAY_PAUSE, and the states postButtonEvent takes
-    static final int BUTTON_PLAY_PAUSE = 15;
+    // DSICarplay.BUTTON_PAUSE and BUTTON_PLAY, which the firmware's own media keys send
+    // (CarplayDSIController.mapButtonId). The iPhone ignores BUTTON_PLAY_PAUSE (15).
+    static final int BUTTON_PAUSE = 18;
+    static final int BUTTON_PLAY = 19;
+    // The states postButtonEvent takes
     private static final int BUTTON_PRESSED = 0;
     private static final int BUTTON_RELEASED = 1;
 
