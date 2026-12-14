@@ -1,5 +1,6 @@
 package de.audi.atip.base;
 
+import de.audi.atip.error.IErrorManager;
 import de.audi.atip.hmi.HMIService;
 import de.audi.atip.hmi.IHMIServiceApp;
 import de.audi.atip.hmi.IHMITerminalRegistry;
@@ -28,6 +29,12 @@ public interface IFrameworkAccess {
     IHMIServiceApp getHmiServiceApp();
 
     ISysApp getSysApp();
+
+    boolean isAsia();
+
+    IErrorManager getErrorMgr();
+
+    boolean isWelcomeSoundEnabled();
 
     LogChannel getLogChannel(String name);
 
