@@ -22,6 +22,7 @@ import mib2patcher.Patcher;
  *
  * With the wheels swapped, a volume wheel turn or press is sent as the left
  * wheel's and the other way round, unless the press has a function of its own.
+ * A reversed wheel's turns are sent the other way round (directions 0 and 1).
  *
  * The voice button keeps its long press: a remapped press is held back until
  * the release. If the key panel reports a long press first, the held press
@@ -145,14 +146,24 @@ public final class KeyRemapper {
         return code == Function.KEY_LEFT_WHEEL ? Function.KEY_MUTE : 0;
     }
 
-    // Sends a steering wheel turn as the other wheel's while the wheels are swapped
+    // Sends a steering wheel turn as the other wheel's while swapped, and the other way while reversed
     private static boolean wheel(WheelButtonEvent event) {
         int code = event.getKeyCode();
-        if (event.getKeySource() != Buttons.SOURCE_STEERING_WHEEL || !Buttons.get().swapWheels()
+        if (event.getKeySource() != Buttons.SOURCE_STEERING_WHEEL
                 || (code != Function.WHEEL_VOLUME && code != Function.WHEEL_LEFT)) {
             return false;
         }
-        int other = code == Function.WHEEL_VOLUME ? Function.WHEEL_LEFT : Function.WHEEL_VOLUME;
+        Buttons buttons = Buttons.get();
+        boolean swap = buttons.swapWheels();
+        boolean reverse = buttons.reversesWheel(code);
+        if (!swap && !reverse) {
+            return false;
+        }
+        int other = !swap ? code : code == Function.WHEEL_VOLUME ? Function.WHEEL_LEFT : Function.WHEEL_VOLUME;
+        int direction = event.getDirection();
+        if (reverse && (direction == 0 || direction == 1)) {
+            direction = 1 - direction;
+        }
         try {
             IFrameworkAccess framework = Patcher.framework();
             if (framework == null) {
@@ -161,7 +172,7 @@ public final class KeyRemapper {
             HMIService hmi = framework.getHMIService();
             int terminalId = event.getTerminalID();
             WheelButtonEvent swapped = new WheelButtonEvent(hmi.getRootWindow(terminalId), event.getID(), 0L, other,
-                    event.getDirection(), event.getClickCount(), terminalId, event.getKeySource());
+                    direction, event.getClickCount(), terminalId, event.getKeySource());
             remember(swapped);
             hmi.getEventDispatcher().postEvent(swapped);
             return true;
