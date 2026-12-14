@@ -50,7 +50,7 @@ final class Function {
     static final String[] VALUES = {"stock", "nothing", "prev", "next", "mute", "radio", "media", "phone", "nav",
         "menu", "back", "navinfo", "carplay", "carplay_home", "carplay_phone", "carplay_maps", "carplay_music",
         "carplay_nowplaying"};
-    static final String[] LABELS = {"Stock", "Nothing", "Previous", "Next", "Mute", "Radio", "Media", "Phone",
+    static final String[] LABELS = {"Stock", "Nothing", "Previous song", "Next song", "Mute", "Radio", "Media", "Phone",
         "Nav", "MENU", "BACK", "Nav announcement", "CarPlay", "CarPlay Home", "CarPlay Phone", "CarPlay Maps",
         "CarPlay Music", "CarPlay Now Playing"};
 
