@@ -17,12 +17,22 @@ import java.util.Vector;
  * once and written on every change: to a temporary file first, then renamed,
  * so a reset in the middle never leaves half a file. Lines starting with #
  * are comments.
+ *
+ * A change works in memory at once. The file is written by a background
+ * thread, because a write to /mnt/persist sometimes takes seconds and the
+ * menu would wait for it. Changes made while one is written are saved
+ * together right after it.
  */
 public final class Settings {
 
     private static final String FILE = Patcher.DATA_DIR + "/settings.conf";
 
     private static Hashtable values = null;
+
+    // The file's next contents, null when nothing waits; guarded by SAVE_LOCK
+    private static final Object SAVE_LOCK = new Object();
+    private static String unsaved = null;
+    private static boolean writerStarted = false;
 
     private Settings() {
     }
@@ -46,8 +56,8 @@ public final class Settings {
             return;
         }
         values.put(key, value);
-        save();
         Log.log("setting " + key + "=" + value);
+        save(text());
     }
 
     public static void setOn(String key, boolean on) {
@@ -83,19 +93,71 @@ public final class Settings {
         }
     }
 
-    private static void save() {
+    // The file's contents for the current values
+    private static String text() {
+        StringBuffer text = new StringBuffer();
+        text.append("# MIB2-Patcher ").append(Patcher.VERSION).append(" settings, changed from the MMI menu\n");
+        Enumeration keys = sortedKeys();
+        while (keys.hasMoreElements()) {
+            String key = (String) keys.nextElement();
+            text.append(key).append('=').append(values.get(key)).append('\n');
+        }
+        return text.toString();
+    }
+
+    // Hands the contents to the writer thread, starting it on first use
+    private static void save(String text) {
+        synchronized (SAVE_LOCK) {
+            unsaved = text;
+            SAVE_LOCK.notify();
+            if (writerStarted) {
+                return;
+            }
+            writerStarted = true;
+        }
+        try {
+            Thread writer = new Thread(new Runnable() {
+                public void run() {
+                    writeLoop();
+                }
+            }, "MIB2PatcherSettings");
+            writer.setDaemon(true);
+            writer.start();
+        } catch (Throwable t) {
+            Log.log("settings writer not started, saving here", t);
+            synchronized (SAVE_LOCK) {
+                writerStarted = false;
+                unsaved = null;
+            }
+            write(text);
+        }
+    }
+
+    private static void writeLoop() {
+        while (true) {
+            String text;
+            try {
+                synchronized (SAVE_LOCK) {
+                    while (unsaved == null) {
+                        SAVE_LOCK.wait();
+                    }
+                    text = unsaved;
+                    unsaved = null;
+                }
+            } catch (InterruptedException e) {
+                return;
+            }
+            write(text);
+        }
+    }
+
+    private static void write(String text) {
         try {
             new File(Patcher.DATA_DIR).mkdirs();
             File tmp = new File(FILE + ".tmp");
             FileOutputStream out = new FileOutputStream(tmp);
             try {
-                out.write(("# MIB2-Patcher " + Patcher.VERSION + " settings, changed from the MMI menu\n")
-                        .getBytes("ISO-8859-1"));
-                Enumeration keys = sortedKeys();
-                while (keys.hasMoreElements()) {
-                    String key = (String) keys.nextElement();
-                    out.write((key + "=" + values.get(key) + "\n").getBytes("ISO-8859-1"));
-                }
+                out.write(text.getBytes("ISO-8859-1"));
             } finally {
                 out.close();
             }
