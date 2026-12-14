@@ -1,5 +1,6 @@
 package mib2patcher.carplay;
 
+import mib2patcher.navignore.NavIgnore;
 import org.dsi.ifc.carplay.AppState;
 import org.dsi.ifc.carplay.CallState;
 import org.dsi.ifc.carplay.DSICarplayListener;
@@ -16,7 +17,8 @@ import org.dsi.ifc.global.ResourceLocator;
  *
  * DSICarplaySafeProxy registers this in place of the firmware's listener
  * (CarplayDSILifecycleController$DSICarplayListenerImpl). It passes every
- * update on, and keeps the playback state for Play / Pause on the way.
+ * update on, keeps the playback state for Play / Pause on the way, and
+ * hides the iPhone's app states while Keep MMI Navigation is on.
  */
 public final class CarPlayListener implements DSICarplayListener {
 
@@ -53,11 +55,11 @@ public final class CarPlayListener implements DSICarplayListener {
     }
 
     public void updateMode(Resource[] resources, AppState[] appStates, int validFlag) {
-        this.listener.updateMode(resources, appStates, validFlag);
+        this.listener.updateMode(resources, NavIgnore.filter(appStates), validFlag);
     }
 
     public void responseModeChange(Resource[] resources, AppState[] appStates, int validFlag) {
-        this.listener.responseModeChange(resources, appStates, validFlag);
+        this.listener.responseModeChange(resources, NavIgnore.filter(appStates), validFlag);
     }
 
     public void requestBTDeactivation(String address, int validFlag) {
