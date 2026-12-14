@@ -1,5 +1,7 @@
 package de.audi.app.terminalmode.dsi.carplay;
 
+import java.io.File;
+
 import de.audi.app.terminalmode.dsi.NotificationProxy;
 import de.audi.atip.hmi.event.TouchCursor;
 import de.audi.atip.log.LogChannel;
@@ -26,6 +28,8 @@ import org.dsi.ifc.carplay.TouchEvent;
  * - It tells TouchCursor when a CarPlay session runs: from startService until
  *   the DSI service goes away (dio_manager only runs during a session).
  * - It gives TouchCursor a sink that sends touchscreen touches.
+ * - While /mnt/persist/touchcursor_knob_reverse exists, postRotaryEvent sends
+ *   the knob ticks the other way round.
  */
 public class DSICarplaySafeProxy extends NotificationProxy implements DSICarplaySafe {
 
@@ -33,6 +37,13 @@ public class DSICarplaySafeProxy extends NotificationProxy implements DSICarplay
     private static final int TOUCHSOURCE_TOUCHSCREEN = 1;
     private static final int INPUTFEATURE_HIGHFIDELITYTOUCH = 4;
     private static final int SCREENRESOLUTION_CUSTOM = 3;
+
+    // Written by touchcursor.sh, checked at most every 2 seconds
+    private static final String KNOB_REVERSE_FILE = "/mnt/persist/touchcursor_knob_reverse";
+    private static final long KNOB_CHECK_INTERVAL_MS = 2000;
+
+    private boolean knobReverse = false;
+    private long knobCheckedAt = 0;
 
     private final DSICarplay nullService;
     private volatile DSICarplay dsi;
@@ -96,7 +107,21 @@ public class DSICarplaySafeProxy extends NotificationProxy implements DSICarplay
     }
 
     public void postRotaryEvent(int ticks) {
-        this.dsi.postRotaryEvent(ticks);
+        this.dsi.postRotaryEvent(this.isKnobReversed() ? -ticks : ticks);
+    }
+
+    /** True while the knob reverse file exists. Never throws. */
+    private synchronized boolean isKnobReversed() {
+        try {
+            long now = System.currentTimeMillis();
+            if (now - this.knobCheckedAt >= KNOB_CHECK_INTERVAL_MS || now < this.knobCheckedAt) {
+                this.knobCheckedAt = now;
+                this.knobReverse = new File(KNOB_REVERSE_FILE).exists();
+            }
+        } catch (Throwable t) {
+            this.knobReverse = false;
+        }
+        return this.knobReverse;
     }
 
     public void postCharacterEvent(int alternatives, String[] characters) {
