@@ -21,7 +21,7 @@ MIB2-Patcher
 │   ├── Force update from SD
 │   └── Uninstall
 └── Debug                Kill switch (greyed out), Key log, Save logs to SD card, Open GEM, Open REM,
-                         Restart CarPlay
+                         Restart CarPlay, version and commit
 ```
 
 **Overlay:** any module can show a message over the menu screens (`Overlay.busy` with the turning busy icon, `Overlay.message` for 3 seconds), in a grey box with a border, centred on the screen. Save logs uses it: "Copying logs...", then the number of files and the folder, e.g. `SD1: mib2-patcher/logs/20261214-003`.

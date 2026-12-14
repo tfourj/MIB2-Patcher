@@ -73,7 +73,8 @@ MIB2-Patcher
 │   ├── Cluster Song Title
 │   └── Readiness Sound
 ├── Update / Uninstall   Check for updates, Force update from SD card, Uninstall
-└── Debug                Kill switch, Key log, Save logs to SD card, Open GEM, Open REM, Restart CarPlay
+└── Debug                Kill switch, Key log, Save logs to SD card, Open GEM, Open REM, Restart CarPlay,
+                         version and the commit it was built from
 ```
 
 The knob turns through the rows, a knob press changes or opens one, BACK goes up.

@@ -79,13 +79,16 @@ It checks that every train folder has its jar, `.sha1` and `lsd.jxe.id`, the jar
 
 GitHub Actions runs it on every push and from **Run workflow**, and uploads the card layout as an artifact named `MIB2-Patcher-v<version>-<commit>`.
 
-Releases are published by hand. Set the version in `VERSION` in `patcher.sh` and in `Patcher.VERSION` of the core, rebuild, commit and push,
-then package and publish the zip under a matching tag:
+Releases are published by hand. Set the version in `VERSION` in `patcher.sh` and commit it, then rebuild the core, commit the jar and push.
+Package and publish the zip under a matching tag:
 
 ```bash
 ./package.sh MIB2-Patcher-v2.0.0
 gh release create v2.0.0 build/MIB2-Patcher-v2.0.0.zip --target <branch> --title "MIB2-Patcher v2.0.0" --generate-notes
 ```
+
+The core's `build.sh` takes the version from `patcher.sh` and the short commit id from git, and the menu's Debug screen shows both,
+e.g. `Version: 2.0.0-beta3 (554b6ee)`. The commit ends in `-dirty` when the build had uncommitted changes, so build after committing the source.
 
 For a beta, use a version like `2.0.0-beta1` and add `--prerelease`. The menu and the installer count it older than `2.0.0` and newer than `2.0.0-alpha<n>`; `rc<n>` comes after the betas.
 
