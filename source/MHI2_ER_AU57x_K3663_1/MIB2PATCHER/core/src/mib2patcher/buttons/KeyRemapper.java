@@ -20,6 +20,9 @@ import mib2patcher.Patcher;
  * release instead, so holding a key holds the new one too, and an action runs
  * on the press. Events this class sends pass through unchanged.
  *
+ * With the wheels swapped, a volume wheel turn or press is sent as the left
+ * wheel's and the other way round, unless the press has a function of its own.
+ *
  * The voice button keeps its long press: a remapped press is held back until
  * the release. If the key panel reports a long press first, the held press
  * goes on to voice control after all, followed by the long press. A double
@@ -60,6 +63,8 @@ public final class KeyRemapper {
     private static final Vector POSTED = new Vector();
     // Function of each remapped key that is down, by code * 100 + source
     private static final Hashtable DOWN = new Hashtable();
+    // Key sent for each swapped wheel press that is down, by code * 100 + source
+    private static final Hashtable SWAPPED = new Hashtable();
 
     private static int voiceState = IDLE;
     private static Job heldJob = null;
@@ -79,7 +84,7 @@ public final class KeyRemapper {
                 return false;
             }
             if (event instanceof WheelButtonEvent) {
-                return false;
+                return wheel((WheelButtonEvent) event);
             }
             int code = event.getKeyCode();
             int source = event.getKeySource();
@@ -88,24 +93,32 @@ public final class KeyRemapper {
                 return voiceExtra(event, code, queue);
             }
             int index = Buttons.keyIndex(code, source);
-            if (index < 0) {
-                return false;
-            }
             if (index == Buttons.VOICE) {
                 return voice(job, event, priority);
             }
             Integer down = new Integer(code * 100 + source);
             int id = event.getID();
             if (id == KEY_PRESSED) {
-                int function = Buttons.get().function(index, CarPlay.isShowing());
-                if (function == Function.STOCK || !start(function, index, event)) {
-                    DOWN.remove(down);
-                    return false;
+                DOWN.remove(down);
+                SWAPPED.remove(down);
+                int function = index < 0 ? Function.STOCK : Buttons.get().function(index, CarPlay.isShowing());
+                if (function != Function.STOCK && start(function, index, event)) {
+                    DOWN.put(down, new Integer(function));
+                    return true;
                 }
-                DOWN.put(down, new Integer(function));
-                return true;
+                int swapped = swappedPress(code, source);
+                if (swapped != 0 && post(swapped, source, KEY_PRESSED, event)) {
+                    SWAPPED.put(down, new Integer(swapped));
+                    return true;
+                }
+                return false;
             }
             if (id == KEY_RELEASED) {
+                Integer swapped = (Integer) SWAPPED.remove(down);
+                if (swapped != null) {
+                    post(swapped.intValue(), source, KEY_RELEASED, event);
+                    return true;
+                }
                 Integer function = (Integer) DOWN.remove(down);
                 if (function == null) {
                     return false;
@@ -114,9 +127,46 @@ public final class KeyRemapper {
                 return true;
             }
             // Repeats and other events of a remapped key that is down
-            return DOWN.containsKey(down);
+            return DOWN.containsKey(down) || SWAPPED.containsKey(down);
         } catch (Throwable t) {
             Log.log("buttons: key " + event.getKeyCode() + " left stock", t);
+            return false;
+        }
+    }
+
+    // The press the other wheel sends while the wheels are swapped, or 0
+    private static int swappedPress(int code, int source) {
+        if (source != Buttons.SOURCE_STEERING_WHEEL || !Buttons.get().swapWheels()) {
+            return 0;
+        }
+        if (code == Function.KEY_MUTE) {
+            return Function.KEY_LEFT_WHEEL;
+        }
+        return code == Function.KEY_LEFT_WHEEL ? Function.KEY_MUTE : 0;
+    }
+
+    // Sends a steering wheel turn as the other wheel's while the wheels are swapped
+    private static boolean wheel(WheelButtonEvent event) {
+        int code = event.getKeyCode();
+        if (event.getKeySource() != Buttons.SOURCE_STEERING_WHEEL || !Buttons.get().swapWheels()
+                || (code != Function.WHEEL_VOLUME && code != Function.WHEEL_LEFT)) {
+            return false;
+        }
+        int other = code == Function.WHEEL_VOLUME ? Function.WHEEL_LEFT : Function.WHEEL_VOLUME;
+        try {
+            IFrameworkAccess framework = Patcher.framework();
+            if (framework == null) {
+                return false;
+            }
+            HMIService hmi = framework.getHMIService();
+            int terminalId = event.getTerminalID();
+            WheelButtonEvent swapped = new WheelButtonEvent(hmi.getRootWindow(terminalId), event.getID(), 0L, other,
+                    event.getDirection(), event.getClickCount(), terminalId, event.getKeySource());
+            remember(swapped);
+            hmi.getEventDispatcher().postEvent(swapped);
+            return true;
+        } catch (Throwable t) {
+            Log.log("buttons: wheel " + code + " not swapped", t);
             return false;
         }
     }
@@ -203,6 +253,14 @@ public final class KeyRemapper {
         }
     }
 
+    // Marks an event sent here, so it passes through when it comes back
+    private static void remember(KeyEvent event) {
+        if (POSTED.size() >= MAX_POSTED) {
+            POSTED.removeElementAt(0);
+        }
+        POSTED.addElement(event);
+    }
+
     // The terminal the firmware gives keys from source: the original's if it came from there
     private static int terminal(IFrameworkAccess framework, int source, KeyEvent original) {
         if (source == original.getKeySource()) {
@@ -225,10 +283,7 @@ public final class KeyRemapper {
             int terminalId = terminal(framework, source, original);
             KeyEvent event = new KeyEvent(hmi.getRootWindow(terminalId), id, framework.getMonotonicTime(), key,
                     terminalId, source);
-            if (POSTED.size() >= MAX_POSTED) {
-                POSTED.removeElementAt(0);
-            }
-            POSTED.addElement(event);
+            remember(event);
             hmi.getEventDispatcher().postEvent(event);
             return true;
         } catch (Throwable t) {
