@@ -97,8 +97,9 @@ How it works (details in [FINDINGS.md](FINDINGS.md#button-remapper)):
 
 ## Migration from v1
 
-The v2 installer finds v1 by the `#JOKERBTN`, `#TEL2ACP` and other markers in `lsd.sh` and by `/mnt/app/eso/mib2-patcher/patches/`.
-It removes the v1 blocks, jars, GEM links and flags, imports `jokerbtn.conf`, the TEL2ACP modes and the knob file, turns on the modules of the v1 patches it found, then installs v2. MENUSCREEN goes without a replacement.
+The v2 installer finds v1 by the `#JOKERBTN`, `#TEL2ACP` and other markers in `lsd.sh`. `update` replaces the v1 copy in `/mnt/app/eso/mib2-patcher`.
+It turns on the modules of the v1 patches it found and imports `jokerbtn.conf`, the TEL2ACP modes and keys and the knob file, never over a setting the menu has set.
+Then it removes the v1 blocks, jars, GEM links, flags and settings files, and installs v2. MENUSCREEN goes without a replacement.
 M.I.B.'s Run custom script stays the install method without SSH.
 
 ## Steps
@@ -108,6 +109,6 @@ M.I.B.'s Run custom script stays the install method without SSH.
 2. Core: registry, settings file, log, kill switch.
 3. Modules: Button Remapper (JOKERBTN, TEL2ACP, knob), Touchpad Cursor (TOUCHCURSOR), Keep MMI Navigation (NAVIGNORE), Readiness Sound (READYSOUND). MENUSCREEN is dropped for the Debug screen.
 4. Menu screens, with prompts for Update / Uninstall.
-5. Installer: one `lsd.sh` block with the kill switch, v1 migration, an installer config file on the card (`menu.back_row`, off by default).
+5. Installer: one `lsd.sh` block with the kill switch, v1 migration, tests against a fake unit. The card config (`menu.back_row`) waits until the core reads it.
 6. Remove the GEM screens, per-patch installers, the v1 `config.txt` and per-patch jars. Update `build.sh`, `package.sh` and CI.
 7. Docs: README around install, the menu, the kill switch and migration. A "write a module" section in DEVELOPMENT.md.
