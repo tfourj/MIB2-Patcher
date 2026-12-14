@@ -17,6 +17,10 @@ public class ScreenWidget extends AbstractWidget implements Screen {
     public void setID(int id) {
     }
 
+    public int getID() {
+        return 0;
+    }
+
     public int getTerminalID() {
         return 0;
     }
