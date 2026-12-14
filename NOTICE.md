@@ -11,6 +11,7 @@ version ([LICENSE](LICENSE)). It is distributed WITHOUT ANY WARRANTY; see the li
 | Path | Source |
 | --- | --- |
 | `source/<train>/MIB2PATCHER/core/src/mib2patcher/touchpad/` | Gestures and ring cursor ported from [mib2q-carplay-rgi](https://github.com/luka-dev/mib2q-carplay-rgi), Copyright (c) 2026 LuKa (@LuKa_dev), GPLv3. The files keep its copyright lines |
+| `source/<train>/MIB2PATCHER/core/src/mib2patcher/clustermedia/` | Media screen changes ported from [mib-cluster-map](https://github.com/MacsInSpace/mib-cluster-map), Copyright (c) 2026 MacsInSpace and contributors, GPLv3. The files keep its copyright lines |
 
 ## Third-party material
 

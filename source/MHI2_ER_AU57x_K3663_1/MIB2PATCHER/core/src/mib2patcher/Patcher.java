@@ -10,7 +10,7 @@ import de.audi.atip.base.IFrameworkAccess;
  */
 public final class Patcher {
 
-    public static final String VERSION = "2.0.0-beta1";
+    public static final String VERSION = "2.0.0-beta2";
 
     /** Settings, logs and backups. /mnt/app is read-only, /mnt/persist is not. */
     public static final String DATA_DIR = "/mnt/persist/mib2-patcher";
