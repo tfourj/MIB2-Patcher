@@ -89,6 +89,12 @@ The v1 TOUCHCURSOR findings ([docs/TOUCHCURSOR/FINDINGS.md](../TOUCHCURSOR/FINDI
 - `Path.appendEllipse(cx, cy, width, height)` takes the centre (`WizardWidgetD4.initializePaths`).
 - Tested in the car: the ring cursor works, and so does the MMI knob reverse.
 
+## Keep MMI Navigation and Readiness Sound
+
+- The iPhone's app states only reach the HMI through `DSICarplayListener.updateMode` and `responseModeChange`, which the core's proxy already wraps. Keep MMI Navigation hands the firmware copies with app state and owner 0 there, so no firmware class is replaced and the switch works without a reboot. The app states the HMI sends back (`responseUpdateMode`) are left alone, as v1's getters only changed what the HMI reads.
+- While the v1 NAVIGNORE jar is installed, its `AppState` hides the app states anyway, so the module's switch only shows its effect after v1 is removed.
+- Readiness Sound keeps v1's replaced `WelcomeSound$AudioPowerEventListener` and `WelcomeSound$AppAudioListener`. Settings load lazily from `settings.conf`, so the module check works at MMI start, before the menu.
+
 ## Menu overlay
 
 - The stock popup background (`DecoratorWidget` 0,0,800,480, bitmap 8227, decorator type 1, as `BluetoothScreenBag3` popups have it) draws nothing on the menu screens: the overlay was transparent in the car.
