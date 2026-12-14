@@ -2,6 +2,7 @@ package de.audi.atip.sysapp;
 
 import de.audi.atip.hmi.model.HMIModel;
 import de.audi.atip.hmi.modelaccess.ChoiceModelApp;
+import de.audi.atip.hmi.modelaccess.MetricsModelApp;
 
 /** Compile-only stub. The real interface lives in lsd.jxe. */
 public interface ISysApp {
@@ -14,4 +15,6 @@ public interface ISysApp {
     boolean isEngineeringDownloadActive();
 
     boolean isCustomerDownloadActive();
+
+    MetricsModelApp getClock();
 }
