@@ -52,7 +52,7 @@ The first install backs up `lsd.sh` to `/mnt/persist/mib2-patcher/backup/lsd.sh`
 | `tools/test-patcher.sh` | Tests `patcher.sh` against a fake unit |
 | `build.sh` | Builds the core jar and copies it to `mib2-patcher/trains/<train>` |
 | `package.sh` | Packages the SD card zip |
-| `.github/workflows/build.yml` | Builds the SD card zip on every push and publishes it on `v*` tags |
+| `.github/workflows/build.yml` | Builds the SD card zip on every push |
 
 ## Build from source
 
@@ -77,14 +77,15 @@ This packages the committed `mib2-patcher` folder and `mod/command.sh` as `build
 It checks that every train folder has its jar, `.sha1` and `lsd.jxe.id`, the jar against its `.sha1`, and that no script has CRLF line endings.
 
 GitHub Actions runs it on every push and from **Run workflow**, and uploads the card layout as an artifact named `MIB2-Patcher-v<version>-<commit>`.
-To publish a release, bump `VERSION` in `patcher.sh` and push a matching tag:
+
+Releases are published by hand. Bump `VERSION` in `patcher.sh`, commit and push, then package and publish the zip under a matching tag:
 
 ```bash
-git tag v1.2.1
-git push origin v1.2.1
+./package.sh MIB2-Patcher-v2.0.0
+gh release create v2.0.0 build/MIB2-Patcher-v2.0.0.zip --target <branch> --title "MIB2-Patcher v2.0.0" --generate-notes
 ```
 
-The workflow stops if the tag doesn't match `VERSION`.
+Add `--prerelease` for a beta, like `v2.0.0-beta1`. `VERSION` only takes numbers, so a beta keeps the version it leads up to.
 
 ## Adding a train
 
