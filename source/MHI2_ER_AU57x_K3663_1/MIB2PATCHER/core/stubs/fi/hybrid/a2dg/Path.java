@@ -10,6 +10,10 @@ public final class Path extends Resource {
     public void clear() {
     }
 
+    public void appendRoundedRectangle(float x, float y, float width, float height, float arcWidth,
+            float arcHeight) {
+    }
+
     public void appendEllipse(float centerX, float centerY, float width, float height) {
     }
 }

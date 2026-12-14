@@ -17,4 +17,8 @@ public class DecoratorWidget extends AbstractWidget {
 
     public void setDepth(int depth) {
     }
+
+    protected fi.hybrid.hwg.Bitmap getCurrentBitmap() {
+        return null;
+    }
 }
