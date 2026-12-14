@@ -95,9 +95,9 @@ The v1 TOUCHCURSOR findings ([docs/TOUCHCURSOR/FINDINGS.md](../TOUCHCURSOR/FINDI
 - `DecoratorWidget.render` draws whatever `getCurrentBitmap()` returns into its own composite, in its place among the screen's widgets. `OverlayPanel` overrides it with a texture drawn by `Graphics2D`, like the cursor ring.
 - A `DecoratorWidget` without a modulate colour came out see-through. `setModulateColor(-1)` draws the texture as it is, as PromptScreen does for its busy icon.
 - `setY` and `setBounds` only change the fields, not where the widget's composite was already drawn. The overlay uses labels in fixed places instead of moving one.
-- The box and its centring work in the car, but the menu rows still show faintly through the box. Not fixed, as the text stays readable.
+- The box and its centring work in the car.
 - Colours for `SolidPaint` are ARGB (`WizardWidgetD4.renderHighlighBorderDebug` uses 0xFFFF0000).
-- Widgets added after the list draw on top of it. Hiding the list while the overlay shows works.
+- Order on screen comes from the widget depth, not the order widgets are added: higher draws in front. List rows (`LabelCellWidget`) use 50, stock popup backgrounds 500. New widgets have 0, so the first overlay box drew behind the rows. The overlay now uses 500 for the box and 510 for its text and icon, and leaves the list alone.
 
 ## Running commands from the menu
 
