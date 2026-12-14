@@ -173,6 +173,18 @@ The kill switch therefore cannot only check in `lsd.sh`: it has to wait a few se
 - The MMI reboot combo (MENU 59, knob 17 and the top right button 11 held) reaches the focused row as a knob press with no release. It switched "Turn on the sound" off on two reboots in a row. `CheckRow` and `Row` now act on the knob release.
 - Most settings writes to `/mnt/persist` took about 0.1 s, but one took 2.7 s while the menu waited. Settings now save on a background thread.
 
+## Clock and screenshots
+
+From `audi.dis`, not tried in the car yet.
+
+- The unit's own clock (`System.currentTimeMillis`) is not set, so log folders named from it got a wrong date.
+  The date the MMI shows is `framework.getSysApp().getClock().getMetric()`, a `DateMetric` whose `getDate()` gives it.
+  The firmware's screenshot names take it the same way (`ComboKeyDetector.getScreenshotName`). Save logs uses it.
+- `ComboKeyDetector` in `KbdListener` watches two-key combos. Holding the top left soft key (`KEY_SK_NW`, 9) and then
+  the bottom right one (`KEY_SK_SE`, 12) for 2.5 s saves a screenshot (`ScreenShotManager.doScreenShot`) as
+  `Screen_<number>...png`, with the MMI's date and time and the unit's time, in the first of `/fs/sda0`, `/fs/sdb0`, `/fs/usb0`, `/fs/usb1` and `/tmp` that
+  exists (`screenshot.dirs`). It works on production builds too.
+
 ## Not verified
 
 - Whether rows repaint right after a press with `consume(true)`.
