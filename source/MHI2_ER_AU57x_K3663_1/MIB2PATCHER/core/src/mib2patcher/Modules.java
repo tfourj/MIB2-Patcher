@@ -1,6 +1,7 @@
 package mib2patcher;
 
 import mib2patcher.buttons.Buttons;
+import mib2patcher.navignore.NavIgnore;
 import mib2patcher.touchpad.Touchpad;
 
 /**
@@ -11,7 +12,7 @@ import mib2patcher.touchpad.Touchpad;
  */
 public final class Modules {
 
-    private static final Module[] ALL = {Buttons.get(), Touchpad.get()};
+    private static final Module[] ALL = {Buttons.get(), Touchpad.get(), NavIgnore.get()};
 
     private Modules() {
     }
