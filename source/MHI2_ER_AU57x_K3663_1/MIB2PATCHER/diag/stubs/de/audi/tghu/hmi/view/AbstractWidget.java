@@ -75,4 +75,13 @@ public abstract class AbstractWidget implements IWidgetLogChannel, HMIView {
     public final AbstractWidget getParent() {
         return null;
     }
+
+    public void setModel(de.audi.atip.hmi.modelaccess.HMIModelGUI model) {
+    }
+
+    public void setModelID(int modelId) {
+    }
+
+    public void processModelUpdateEvent(de.audi.atip.hmi.event.ModelUpdateEvent e) {
+    }
 }
