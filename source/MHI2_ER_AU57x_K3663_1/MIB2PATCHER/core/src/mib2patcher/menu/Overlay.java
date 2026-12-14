@@ -25,9 +25,9 @@ import mib2patcher.Patcher;
  *
  * Every menu screen gets the overlay's widgets when it is built: a grey box
  * with a border (OverlayPanel), centred labels like the stock popup title,
- * and the busy icon of PromptScreen. Lower depths draw in front: list rows
- * use 50, so the box (1) and its text and icon (0, the default) cover them
- * and the list stays as it is underneath. The stock
+ * and the busy icon of PromptScreen. Lower depths draw in front. Labels start
+ * at 50 and decorators at 100, so the list rows are at 50: the box (1) covers
+ * them, and its text and icon (0) go in front of the box. The stock
  * popup background (bitmap 8227, type D4 background) was tried first and
  * draws nothing here.
  */
@@ -61,9 +61,10 @@ public final class Overlay {
     private static final int BUSY_GAP = 12;
     private static final int BUSY_Y = MIDDLE_Y - BUSY_GAP - BUSY_SIZE;
     private static final long MESSAGE_MS = 3000;
-    // Lower depths draw in front (the touchpad ring uses Integer.MIN_VALUE): list rows use 50,
-    // the box goes just behind its text and icon, which keep the default 0
+    // Lower depths draw in front (the touchpad ring uses Integer.MIN_VALUE). Defaults: LabelWidget 50,
+    // DecoratorWidget 100. Stock popups put their background at 500 behind text at 50.
     private static final int PANEL_DEPTH = 1;
+    private static final int CONTENT_DEPTH = 0;
     private static final int TERMINAL = 0;
 
     /** The overlay widgets of one built screen. */
@@ -125,6 +126,7 @@ public final class Overlay {
         parts.busyIcon = new DecoratorWidgetAnimated((SCREEN_WIDTH - BUSY_SIZE) / 2, BUSY_Y, BUSY_SIZE, BUSY_SIZE);
         parts.busyIcon.setWidgetName("mib2patcherOverlayBusy");
         parts.busyIcon.setModulateColor(-1);
+        parts.busyIcon.setDepth(CONTENT_DEPTH);
         parts.busyIcon.setAnimationStyle(DecoratorWidgetAnimated.ANIMATION_STYLE_ROTATE);
         parts.busyIcon.setTime(BUSY_TIME);
         parts.busyIcon.setSteps(BUSY_STEPS);
@@ -144,6 +146,7 @@ public final class Overlay {
         LabelWidget label = new LabelWidget(LINE_X, y, LINE_WIDTH, LINE_HEIGHT);
         label.setWidgetName(name);
         label.setAlignment(ALIGN_CENTER, ALIGN_MIDDLE);
+        label.setDepth(CONTENT_DEPTH);
         label.setColors(factory.colors(TITLE_COLORS));
         label.setFonts(factory.fonts(TITLE_FONTS, terminal));
         return label;
