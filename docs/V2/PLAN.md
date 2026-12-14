@@ -14,7 +14,7 @@ MIB2-Patcher
 ├── Modules              one on/off toggle per module, each with its options
 │   ├── Touchpad Cursor       on/off, cursor speed, tap to click
 │   ├── Keep MMI Navigation   on/off, off by default
-│   └── Readiness Sound       on/off, turn on the sound, off by default
+│   └── Readiness Sound       on/off, adaptation, turn on the sound, off by default
 ├── Update / Uninstall
 │   ├── Check for updates      SD1, SD2 or USB
 │   ├── Force update from SD
@@ -76,7 +76,7 @@ How it works (details in [FINDINGS.md](FINDINGS.md#button-remapper)):
 
 - **Keep MMI Navigation** (`navignore`) replaces NAVIGNORE: the MMI's route guidance keeps running when a CarPlay route starts. The core's CarPlay listener hides the iPhone's app states from the firmware, instead of a replaced `AppState` class.
 - **Readiness Sound** (`readysound`) replaces READYSOUND: the heartbeat also plays when the MMI starts with the ignition on. Same replaced `WelcomeSound` listeners and retry as v1, logging to the core's log.
-  **Turn on the sound** loads the sound without the Vehicle Readiness Sound adaptation, through a replaced `AudioEnv`. While the adaptation is on, the option shows ticked and greyed out. Changes work after an MMI reboot.
+  **Adaptation** shows the Vehicle Readiness Sound adaptation, greyed out. **Turn on the sound** loads the sound without it, through a replaced `AudioEnv`. While the adaptation is on, the option shows ticked and greyed out. Changes work after an MMI reboot.
 - MENUSCREEN is not ported. Its Open GEM, Open REM and Restart CarPlay are on the Debug screen, and the menu opens from the MENU soft key.
 
 ## Modules
