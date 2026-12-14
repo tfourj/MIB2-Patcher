@@ -254,10 +254,22 @@ public final class KeyRemapper {
                 return true;
             case Function.CARPLAY:
                 return CarPlay.open(MAIN_TERMINAL, lightTel);
+            case Function.PLAY_PAUSE:
+                return playPause(event);
             default:
                 int ui = Function.carPlayScreen(function);
                 return ui != 0 && CarPlay.openScreen(MAIN_TERMINAL, ui, lightTel);
         }
+    }
+
+    // The iPhone's play/pause while CarPlay is connected, else a press of mute
+    private static boolean playPause(KeyEvent event) {
+        if (CarPlay.pressButton(CarPlay.BUTTON_PLAY_PAUSE)) {
+            return true;
+        }
+        int source = Function.source(Function.MUTE);
+        return post(Function.KEY_MUTE, source, KEY_PRESSED, event)
+                && post(Function.KEY_MUTE, source, KEY_RELEASED, event);
     }
 
     /** Ends a function on the release: sends its key's release. Actions have nothing to end. */

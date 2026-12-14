@@ -41,28 +41,31 @@ final class Function {
 
     static final int STOCK = 0;
     static final int NOTHING = 1;
+    static final int MUTE = 4;
     static final int CARPLAY = 12;
     static final int CARPLAY_HOME = 13;
     static final int CARPLAY_PHONE = 14;
     static final int CARPLAY_MAPS = 15;
     static final int CARPLAY_MUSIC = 16;
     static final int CARPLAY_NOW_PLAYING = 17;
+    // The iPhone's play/pause while CarPlay is connected, else the mute key
+    static final int PLAY_PAUSE = 18;
 
     /** Stored values and menu texts, by function number. */
     static final String[] VALUES = {"stock", "nothing", "prev", "next", "mute", "radio", "media", "phone", "nav",
         "menu", "back", "navinfo", "carplay", "carplay_home", "carplay_phone", "carplay_maps", "carplay_music",
-        "carplay_nowplaying"};
+        "carplay_nowplaying", "playpause"};
     static final String[] LABELS = {"Stock", "Nothing", "Previous song", "Next song", "Mute", "Radio", "Media", "Phone",
         "Nav", "MENU", "BACK", "Nav announcement", "CarPlay", "CarPlay Home", "CarPlay Phone", "CarPlay Maps",
-        "CarPlay Music", "CarPlay Now Playing"};
+        "CarPlay Music", "CarPlay Now Playing", "Play / Pause"};
 
     // The key each key function sends, and its source; 0 for actions
     private static final int[] KEYS = {0, 0, KEY_PREV, KEY_NEXT, KEY_MUTE, KEY_TUN, KEY_MED, KEY_TEL, KEY_NAV,
-        KEY_RSE_MENU, KEY_BACK, KEY_INFO, 0, 0, 0, 0, 0, 0};
+        KEY_RSE_MENU, KEY_BACK, KEY_INFO, 0, 0, 0, 0, 0, 0, 0};
     private static final int[] SOURCES = {0, 0, Buttons.SOURCE_STEERING_WHEEL, Buttons.SOURCE_STEERING_WHEEL,
         Buttons.SOURCE_STEERING_WHEEL, Buttons.SOURCE_CONSOLE, Buttons.SOURCE_CONSOLE, Buttons.SOURCE_CONSOLE,
         Buttons.SOURCE_CONSOLE, Buttons.SOURCE_CONSOLE, Buttons.SOURCE_CONSOLE, Buttons.SOURCE_STEERING_WHEEL,
-        0, 0, 0, 0, 0, 0};
+        0, 0, 0, 0, 0, 0, 0};
 
     /** The In CarPlay list: "Same as outside", then every function. Its index - 1 is the function. */
     static final int CARPLAY_SAME = 0;
