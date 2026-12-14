@@ -79,6 +79,25 @@ make_unit() {
     sha1sum "$CARD/trains/$TRAIN/MIB2PATCHER.jar" | cut -d ' ' -f 1 > "$CARD/trains/$TRAIN/MIB2PATCHER.jar.sha1"
 }
 
+echo "== version compare ($SH)"
+sed -n '/^pre_rank()/,/^}/p; /^version_gt()/,/^}/p' mib2-patcher/patcher.sh > "$T/version.sh"
+gt() {
+    if "$SH" -c ". '$T/version.sh'; version_gt '$1' '$2'"; then got=newer; else got=not; fi
+    check "$1 vs $2: $3" "[ $got = $3 ]"
+}
+gt 2.0.0 2.0.0-beta1 newer
+gt 2.0.0-beta1 2.0.0 not
+gt 2.0.0-beta2 2.0.0-beta1 newer
+gt 2.0.0-beta10 2.0.0-beta9 newer
+gt 2.0.0-rc1 2.0.0-beta3 newer
+gt 2.0.0-beta1 2.0.0-alpha5 newer
+gt 2.0.0-beta1 1.4.0 newer
+gt 1.4.0 2.0.0-beta1 not
+gt 2.0.0-beta1 2.0.0-beta1 not
+gt 2.0.1-beta1 2.0.0 newer
+gt 1.10.0 1.9.2 newer
+gt 2.0.0 2.0.0 not
+
 echo "== update a v1 unit from the card ($SH)"
 make_unit
 run "$CARD/patcher.sh" update
