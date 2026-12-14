@@ -21,7 +21,8 @@ import mib2patcher.readysound.ReadinessSound;
  * goes off or 2 minutes pass. WelcomeSound's own 59 second replay lock keeps
  * the extra calls from playing it twice. The tries wait for the native wave
  * player as well: before it connects, the tone request is dropped although the
- * heartbeat connection fades in.
+ * heartbeat connection fades in. While it isn't connected the retry checks every
+ * half second and plays as soon as it is, without using up a try.
  *
  * Ported from the v1 READYSOUND patch. It only arms while the Readiness Sound
  * module is on, and logs to the core's log.
@@ -37,6 +38,9 @@ final class ReadySound implements TimerListener {
 
     private static final long RETRY_MS = 3000;
     private static final int MAX_TRIES = 40;
+    // While waiting for the native wave player: checks every half second, for up to 2 minutes
+    private static final long WAIT_MS = 500;
+    private static final int MAX_WAITS = 240;
 
     private static final ReadySound INSTANCE = new ReadySound();
     // A plain object: ReadySound.class would compile to a Class.forName helper on target 1.2
@@ -48,6 +52,7 @@ final class ReadySound implements TimerListener {
     private static boolean clamp15;
     private static boolean pending;
     private static int tries;
+    private static int waits;
     private static int volume = -1;
     private static int minVolume = -1;
     private static int lastConnStatus = -1;
@@ -157,11 +162,13 @@ final class ReadySound implements TimerListener {
             sound = welcomeSound;
             pending = true;
             tries = 0;
+            waits = 0;
             if (retryTimer == null) {
                 retryTimer = new Timer("ReadySound retry", RETRY_MS, true, INSTANCE);
             }
             timer = retryTimer;
         }
+        timer.setDelay(RETRY_MS);
         timer.restart();
     }
 
@@ -183,7 +190,6 @@ final class ReadySound implements TimerListener {
     public void fireTimer(Timer timer) {
         try {
             WelcomeSound welcomeSound;
-            int n;
             synchronized (LOCK) {
                 if (!pending || !clamp15) {
                     return;
@@ -192,34 +198,51 @@ final class ReadySound implements TimerListener {
                     pending = false;
                     return;
                 }
+                welcomeSound = sound;
+            }
+            int connected = WelcomeSoundPlayer.connected();
+            if (connected != waveplayer) {
+                if (waveplayer != -2 || connected != 1) {
+                    log("wave player " + waveplayerText(connected) + " (" + (waits * WAIT_MS) + " ms waited)");
+                }
+                waveplayer = connected;
+            }
+            // A tone sent before the native wave player connects is dropped, so wait without using a try
+            if (connected == 0) {
+                boolean waiting;
+                synchronized (LOCK) {
+                    waits++;
+                    waiting = waits <= MAX_WAITS;
+                    if (!waiting) {
+                        pending = false;
+                    }
+                }
+                if (!waiting) {
+                    giveUp();
+                    return;
+                }
+                timer.setDelay(WAIT_MS);
+                timer.restart();
+                return;
+            }
+            int n;
+            synchronized (LOCK) {
                 tries++;
                 n = tries;
                 if (n > MAX_TRIES) {
                     pending = false;
                 }
-                welcomeSound = sound;
             }
             if (n > MAX_TRIES) {
                 giveUp();
                 return;
             }
-            int connected = WelcomeSoundPlayer.connected();
             if (n == 1 || n % 10 == 0) {
                 log("try " + n + ": volume " + volume + ", minimum " + minVolume
                         + ", audio management " + (amAvailable ? "available" : "not available")
                         + ", wave player " + waveplayerText(connected));
             }
-            if (connected != waveplayer) {
-                if (waveplayer != -2 || connected != 1) {
-                    log("wave player " + waveplayerText(connected) + " (try " + n + ")");
-                }
-                waveplayer = connected;
-            }
-            // A tone sent before the native wave player connects is dropped
-            if (connected == 0) {
-                timer.restart();
-                return;
-            }
+            timer.setDelay(RETRY_MS);
             // Outside the lock: the audio service can call back into connStatus
             welcomeSound.playWelcomeSound();
             timer.restart();
@@ -236,7 +259,7 @@ final class ReadySound implements TimerListener {
     }
 
     private static void giveUp() {
-        log("gave up after " + MAX_TRIES + " tries");
+        log("gave up after " + tries + " tries");
         if (waveplayer == 0) {
             log("the native wave player never connected");
         }
