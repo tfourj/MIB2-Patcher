@@ -27,11 +27,19 @@ public final class ReadinessSound extends Module {
     // What the adaptation said at MMI start
     private static volatile int adaptation = UNKNOWN;
 
+    private final Option adaptationRow;
     private final Option sound;
     private final Option[] options;
 
     private ReadinessSound() {
         super("readysound", "Readiness Sound", false, APPLY_REBOOT);
+        // Shows the Vehicle Readiness Sound adaptation, ticked while it is on. Always greyed out
+        this.adaptationRow = new Option("adaptation", "Adaptation", new String[] {"off", "on"},
+                new String[] {"Off", "On"}, OFF).lockedBy(new Option.Lock() {
+                    public int lockedIndex() {
+                        return adaptation == ON ? ON : OFF;
+                    }
+                });
         this.sound = new Option("sound", "Turn on the sound", new String[] {"off", "on"},
                 new String[] {"Off", "On"}, OFF).lockedBy(new Option.Lock() {
                     // Ticked and greyed out while the adaptation has the sound on already
@@ -39,7 +47,7 @@ public final class ReadinessSound extends Module {
                         return adaptation == ON ? ON : UNKNOWN;
                     }
                 });
-        this.options = new Option[] {this.sound};
+        this.options = new Option[] {this.adaptationRow, this.sound};
     }
 
     public static ReadinessSound get() {
