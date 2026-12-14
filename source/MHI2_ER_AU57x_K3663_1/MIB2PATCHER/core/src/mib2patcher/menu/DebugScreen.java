@@ -1,5 +1,6 @@
 package mib2patcher.menu;
 
+import mib2patcher.KillSwitch;
 import mib2patcher.LogSaver;
 import mib2patcher.Settings;
 import mib2patcher.Tools;
@@ -15,6 +16,17 @@ final class DebugScreen extends MenuScreen {
     }
 
     protected void createRows(int terminal) {
+        // Ticked while a card or stick has mib2-patcher.disable. Only the file switches it, so always greyed out
+        CheckRow killSwitch = new CheckRow("Kill switch", new CheckRow.Ticked() {
+            public boolean ticked() {
+                return KillSwitch.foundOn() != null;
+            }
+        }, new RowAction() {
+            public void pressed(int terminal) {
+            }
+        });
+        killSwitch.setEnabled(false);
+        add(killSwitch);
         add(CheckRow.onOff("Key log", new ChoiceListener() {
             public int current() {
                 return Settings.isOn(MenuFilter.KEY_LOG, false) ? 1 : 0;

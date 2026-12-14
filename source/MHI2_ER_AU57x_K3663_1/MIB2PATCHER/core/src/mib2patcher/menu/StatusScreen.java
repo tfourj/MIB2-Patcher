@@ -1,16 +1,14 @@
 package mib2patcher.menu;
 
-import mib2patcher.KillSwitch;
 import mib2patcher.Module;
 import mib2patcher.Modules;
 import mib2patcher.Patcher;
 import mib2patcher.Versions;
 
-/** Versions, kill switch and module states. New class, not part of lsd.jxe. */
+/** Versions and module states. New class, not part of lsd.jxe. */
 final class StatusScreen extends MenuScreen {
 
     private Row installed;
-    private Row killSwitch;
     private Row[] modules;
 
     StatusScreen(MenuScreen parent) {
@@ -21,8 +19,6 @@ final class StatusScreen extends MenuScreen {
         add(new Row("Menu version: " + Patcher.VERSION, null));
         this.installed = new Row("", null);
         add(this.installed);
-        this.killSwitch = new Row("", null);
-        add(this.killSwitch);
         Module[] all = Modules.all();
         this.modules = new Row[all.length];
         for (int i = 0; i < all.length; i++) {
@@ -38,8 +34,6 @@ final class StatusScreen extends MenuScreen {
         }
         String version = Versions.installed();
         this.installed.setText("Installed: " + (version != null ? version : "not found"));
-        String card = KillSwitch.foundOn();
-        this.killSwitch.setText("Kill switch: " + (card != null ? "on (" + Versions.cardName(card) + ")" : "off"));
         Module[] all = Modules.all();
         for (int i = 0; i < all.length && i < this.modules.length; i++) {
             this.modules[i].setText(all[i].getName() + ": " + (all[i].isOn() ? "On" : "Off"));
