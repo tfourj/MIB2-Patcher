@@ -6,28 +6,20 @@ import mib2patcher.Option;
 /**
  * A module's switch and options. New class, not part of lsd.jxe.
  *
- * The last row says when a change works, if not at once. An option with more
- * values than a ChoiceRow list holds gets a row that opens a PickScreen.
+ * Options are grouped under greyed out section headings. An option that
+ * requires another one is greyed out while that one is off. The last row says
+ * when a change works, if not at once.
  */
 final class ModuleScreen extends MenuScreen {
 
     private static final String[] OFF_ON = {"Off", "On"};
 
     private final Module module;
-    // PickScreen of each option, or null where a ChoiceRow is enough. Built once: screens are registered for good
-    private final PickScreen[] pickScreens;
-    private Row[] pickRows;
+    private ChoiceRow[] rows;
 
     ModuleScreen(Module module, MenuScreen parent) {
         super(module.getName(), parent);
         this.module = module;
-        Option[] options = module.getOptions();
-        this.pickScreens = new PickScreen[options.length];
-        for (int i = 0; i < options.length; i++) {
-            if (options[i].getLabels().length > ChoiceRow.MAX_ENTRIES) {
-                this.pickScreens[i] = new PickScreen(module, options[i], this);
-            }
-        }
     }
 
     Module getModule() {
@@ -35,7 +27,7 @@ final class ModuleScreen extends MenuScreen {
     }
 
     protected void createRows(int terminal) {
-        add(new ChoiceRow(this.module.getName(), OFF_ON, new ChoiceListener() {
+        add(new ChoiceRow(this, this.module.getName(), OFF_ON, new ChoiceListener() {
             public int current() {
                 return module.isSwitchedOn() ? 1 : 0;
             }
@@ -45,7 +37,7 @@ final class ModuleScreen extends MenuScreen {
             }
         }, terminal));
         Option[] options = this.module.getOptions();
-        this.pickRows = new Row[options.length];
+        this.rows = new ChoiceRow[options.length];
         String section = null;
         for (int i = 0; i < options.length; i++) {
             final Option option = options[i];
@@ -54,12 +46,7 @@ final class ModuleScreen extends MenuScreen {
                 section = option.getSection();
                 add(Row.heading(section));
             }
-            if (this.pickScreens[i] != null) {
-                this.pickRows[i] = MainScreen.opener(this.pickScreens[i].summary(), this.pickScreens[i]);
-                add(this.pickRows[i]);
-                continue;
-            }
-            add(new ChoiceRow(option.getLabel(), option.getLabels(), new ChoiceListener() {
+            this.rows[i] = new ChoiceRow(this, option.getLabel(), option.getLabels(), new ChoiceListener() {
                 public int current() {
                     return option.getIndex(module);
                 }
@@ -68,7 +55,8 @@ final class ModuleScreen extends MenuScreen {
                     option.setIndex(module, index);
                     module.optionChanged();
                 }
-            }, terminal));
+            }, terminal);
+            add(this.rows[i]);
         }
         update();
         if (this.module.getApply() == Module.APPLY_CARPLAY) {
@@ -78,12 +66,11 @@ final class ModuleScreen extends MenuScreen {
         }
     }
 
-    // The picked values, after coming back from a PickScreen
+    // Greys out options whose required switch is off
     protected void update() {
-        for (int i = 0; this.pickRows != null && i < this.pickRows.length; i++) {
-            if (this.pickRows[i] != null) {
-                this.pickRows[i].setText(this.pickScreens[i].summary());
-            }
+        Option[] options = this.module.getOptions();
+        for (int i = 0; this.rows != null && i < this.rows.length && i < options.length; i++) {
+            this.rows[i].setEnabled(options[i].isAvailable(this.module));
         }
     }
 }

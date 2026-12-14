@@ -14,6 +14,7 @@ public final class Option {
     private final String[] labels;
     private final int defaultIndex;
     private String section = null;
+    private Option requires = null;
 
     /**
      * @param key setting name within the module, e.g. "joker"
@@ -34,6 +35,17 @@ public final class Option {
     public Option inSection(String section) {
         this.section = section;
         return this;
+    }
+
+    /** Greys the option out while the on/off option requires is off. Returns this option. */
+    public Option requires(Option requires) {
+        this.requires = requires;
+        return this;
+    }
+
+    /** True unless the option it requires is off. */
+    public boolean isAvailable(Module module) {
+        return this.requires == null || this.requires.getIndex(module) == 1;
     }
 
     /** The section heading, or null. */

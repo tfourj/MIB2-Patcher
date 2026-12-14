@@ -1,39 +1,37 @@
 package mib2patcher.menu;
 
-import mib2patcher.Module;
-import mib2patcher.Option;
-
 /**
- * The values of a long option, one row each. New class, not part of lsd.jxe.
+ * The values of an option, one row each. New class, not part of lsd.jxe.
  *
- * The ComboBox list of a ChoiceRow holds at most ChoiceRow.MAX_ENTRIES
- * values: stock lists never have more, and one with 11 turned the screen
- * black. Longer options open this screen instead. The current value is
- * marked; pressing a row picks it and goes back.
+ * A ChoiceRow opens it. The current value is marked; pressing a row picks it
+ * and goes back.
  */
 final class PickScreen extends MenuScreen {
 
     private static final String MARK = "> ";
 
-    private final Module module;
-    private final Option option;
+    private final String[] labels;
+    private ChoiceListener listener;
     private Row[] rows;
 
-    PickScreen(Module module, Option option, MenuScreen parent) {
-        super(option.getLabel(), parent);
-        this.module = module;
-        this.option = option;
+    PickScreen(String title, String[] labels, ChoiceListener listener, MenuScreen parent) {
+        super(title, parent);
+        this.labels = labels;
+        this.listener = listener;
+    }
+
+    /** The listener of the row that opens the screen now: a rebuilt row brings a new one. */
+    void setListener(ChoiceListener listener) {
+        this.listener = listener;
     }
 
     protected void createRows(int terminal) {
-        String[] labels = this.option.getLabels();
-        this.rows = new Row[labels.length];
-        for (int i = 0; i < labels.length; i++) {
+        this.rows = new Row[this.labels.length];
+        for (int i = 0; i < this.labels.length; i++) {
             final int index = i;
-            this.rows[i] = new Row(labels[i], new RowAction() {
+            this.rows[i] = new Row(this.labels[i], new RowAction() {
                 public void pressed(int terminal) {
-                    option.setIndex(module, index);
-                    module.optionChanged();
+                    listener.selected(index);
                     Menu.back(terminal);
                 }
             });
@@ -46,15 +44,9 @@ final class PickScreen extends MenuScreen {
         if (this.rows == null) {
             return;
         }
-        String[] labels = this.option.getLabels();
-        int current = this.option.getIndex(this.module);
+        int current = this.listener.current();
         for (int i = 0; i < this.rows.length; i++) {
-            this.rows[i].setText(i == current ? MARK + labels[i] : labels[i]);
+            this.rows[i].setText(i == current ? MARK + this.labels[i] : this.labels[i]);
         }
-    }
-
-    /** Row text of the option on the module screen: label and current value. */
-    String summary() {
-        return this.option.getLabel() + ": " + this.option.getLabels()[this.option.getIndex(this.module)];
     }
 }

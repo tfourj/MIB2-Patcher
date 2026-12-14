@@ -24,7 +24,7 @@ final class StatusScreen extends MenuScreen {
         add(this.installed);
         this.killSwitch = new Row("", null);
         add(this.killSwitch);
-        add(new ChoiceRow("Key log", new String[] {"Off", "On"}, new ChoiceListener() {
+        add(new ChoiceRow(this, "Key log", new String[] {"Off", "On"}, new ChoiceListener() {
             public int current() {
                 return Settings.isOn(MenuFilter.KEY_LOG, false) ? 1 : 0;
             }

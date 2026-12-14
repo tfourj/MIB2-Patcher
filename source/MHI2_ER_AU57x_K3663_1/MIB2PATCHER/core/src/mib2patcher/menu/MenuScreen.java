@@ -1,5 +1,6 @@
 package mib2patcher.menu;
 
+import java.util.Hashtable;
 import java.util.Vector;
 
 import de.audi.tghu.hmi.view.AbstractLabelWidget;
@@ -22,6 +23,8 @@ public abstract class MenuScreen {
     private final int index;
     private final Vector rows = new Vector();
     private int builds = 0;
+    // PickScreens of this screen's ChoiceRows by label. Screens are registered for good, so each is made once
+    private final Hashtable pickers = new Hashtable();
 
     /** A screen with this title. BACK goes to parent, or closes the menu if it is null. */
     protected MenuScreen(String title, MenuScreen parent) {
@@ -72,6 +75,17 @@ public abstract class MenuScreen {
         this.rows.removeAllElements();
         createRows(terminal);
         return this.rows;
+    }
+
+    /** The PickScreen for a ChoiceRow of this screen, made on first use. */
+    final PickScreen picker(String label, String[] labels, ChoiceListener listener) {
+        PickScreen screen = (PickScreen) this.pickers.get(label);
+        if (screen == null) {
+            screen = new PickScreen(label, labels, listener, this);
+            this.pickers.put(label, screen);
+        }
+        screen.setListener(listener);
+        return screen;
     }
 
     /** Counts a build of the screen; returns how many there were. */
