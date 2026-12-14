@@ -1,6 +1,8 @@
 package mib2patcher.menu;
 
 import mib2patcher.Command;
+import mib2patcher.LogSaver;
+import mib2patcher.Tools;
 import mib2patcher.Versions;
 
 /**
@@ -10,6 +12,10 @@ import mib2patcher.Versions;
  * Every action asks first, showing the installed version and the one on the
  * card, then runs patcher.sh in the background and reports how it ended. The
  * update runs the patcher on the card, uninstall the copy on the unit.
+ *
+ * After every run the logs are saved to the SD card, as Debug's Save logs
+ * does, and the screen says where. A run that finished offers Reboot now and
+ * Exit without reboot.
  *
  * The versions are read in the background too: reading the SD card on the HMI
  * thread froze the screen.
@@ -126,7 +132,7 @@ final class UpdateScreen extends MenuScreen {
     }
 
     private static void inBackground(Runnable work) {
-        Thread thread = new Thread(work, "MIB2PatcherVersions");
+        Thread thread = new Thread(work, "MIB2PatcherUpdate");
         thread.setDaemon(true);
         thread.start();
     }
@@ -136,7 +142,7 @@ final class UpdateScreen extends MenuScreen {
         Menu.open(this.prompt, terminal);
     }
 
-    // Runs on the HMI thread; the command reports back through Menu.post
+    // Runs on the HMI thread; the command and the log copy report back through Menu.post
     private void run(String script, final String action, int terminal) {
         if (this.running) {
             return;
@@ -149,12 +155,62 @@ final class UpdateScreen extends MenuScreen {
             public void finished(final int exitCode) {
                 Menu.post(new Runnable() {
                     public void run() {
-                        running = false;
-                        String[] lines = exitCode == 0
-                            ? new String[] {"Finished", "Reboot the MMI to finish", "Log: " + Command.LOG}
-                            : new String[] {"Failed (exit code " + exitCode + ")", "Nothing to reboot for",
-                                "Log: " + Command.LOG};
-                        prompt.ask(title, lines, null, null, "Back", false);
+                        prompt.ask(title, new String[] {result(exitCode), "Saving the logs to the SD card..."},
+                                null, null, "Back", true);
+                    }
+                });
+                LogSaver.start(new LogSaver.Done() {
+                    public void finished(final int copied, final String where) {
+                        Menu.post(new Runnable() {
+                            public void run() {
+                                running = false;
+                                showResult(title, exitCode, copied > 0, where);
+                            }
+                        });
+                    }
+                });
+            }
+        });
+    }
+
+    private static String result(int exitCode) {
+        return exitCode == 0 ? "Finished" : "Failed (exit code " + exitCode + ")";
+    }
+
+    // Runs on the HMI thread
+    private void showResult(final String title, int exitCode, boolean saved, String where) {
+        if (exitCode != 0) {
+            String[] lines = saved
+                ? new String[] {result(exitCode), "The logs are on the SD card:", where}
+                : new String[] {result(exitCode), "Logs not saved: " + where, "Log: " + Command.LOG};
+            this.prompt.ask(title, lines, null, null, "Back", false);
+            return;
+        }
+        String logs = saved ? "Logs: " + where : "Logs not saved: " + where;
+        this.prompt.ask(title, new String[] {result(exitCode), "Reboot the MMI to finish", logs}, "Reboot now",
+                new RowAction() {
+                    public void pressed(int terminal) {
+                        reboot(title);
+                    }
+                }, "Exit without reboot", new RowAction() {
+                    public void pressed(int terminal) {
+                        Menu.close(terminal);
+                    }
+                }, false);
+    }
+
+    // Runs on the HMI thread; the reboot command runs in the background
+    private void reboot(final String title) {
+        this.prompt.ask(title, new String[] {"Rebooting the MMI..."}, null, null, "Back", true);
+        inBackground(new Runnable() {
+            public void run() {
+                final String failed = Tools.reboot();
+                if (failed == null) {
+                    return;
+                }
+                Menu.post(new Runnable() {
+                    public void run() {
+                        prompt.ask(title, new String[] {failed, "Reboot the MMI by hand"}, null, null, "Back", false);
                     }
                 });
             }
