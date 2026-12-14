@@ -54,6 +54,9 @@ public final class Menu {
     private static MenuFilter filter = null;
     private static AbstractWidget softKey = null;
     private static String systemSkin = null;
+    // Terminal the menu shows on. BACK and MENU arrive once per state machine terminal, so the menu acts on this
+    // one only: a second back on terminal 1 built and showed the main screen there (about a second)
+    private static int menuTerminal = 0;
 
     private Menu() {
     }
@@ -155,6 +158,7 @@ public final class Menu {
                 Log.log("menu not ready");
                 return;
             }
+            menuTerminal = terminal;
             long start = System.currentTimeMillis();
             screen.shown();
             long shown = System.currentTimeMillis();
@@ -201,8 +205,8 @@ public final class Menu {
         }
     }
 
-    // The HMI thread must not wait: anything slower than this goes to the log
-    private static final long SLOW_MS = 100;
+    // The HMI thread must not wait: anything slower than this goes to the log. A first open takes 250-400 ms
+    private static final long SLOW_MS = 500;
     // ScreenCacheImpl: 0 keeps a screen until the whole cache is cleared, 1 (the default) keeps the last 8 per
     // application and trims to 3 when another application shows, 2 never keeps it
     private static final int CACHE_KEEP = 0;
@@ -227,8 +231,14 @@ public final class Menu {
         }
     }
 
-    static boolean isShowing(int terminal) {
+    /** True while a menu screen shows. */
+    static boolean isShowing() {
         return current() != null;
+    }
+
+    /** True while a menu screen shows and terminal is the one it shows on. */
+    static boolean isShowing(int terminal) {
+        return terminal == menuTerminal && isShowing();
     }
 
     static int currentScreenId() {

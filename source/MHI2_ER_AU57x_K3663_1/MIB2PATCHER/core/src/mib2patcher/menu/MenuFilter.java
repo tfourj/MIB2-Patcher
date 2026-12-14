@@ -23,7 +23,7 @@ final class MenuFilter extends BaseJobFilter {
     private static final int HK_RETURN = 121;
     private static final int HK_MENU = 1400;
     // A key that takes longer than this goes to the log
-    private static final long SLOW_MS = 150;
+    private static final long SLOW_MS = 500;
     // Priority of the last event, used for posted work
     private int lastPriority = 0;
 
@@ -43,16 +43,19 @@ final class MenuFilter extends BaseJobFilter {
                             Menu.openMain(terminal);
                         }
                     };
-                } else if (id == HK_RETURN && Menu.isShowing(terminal)) {
-                    final long seen = System.currentTimeMillis();
-                    after = new Runnable() {
-                        public void run() {
-                            long start = System.currentTimeMillis();
-                            Menu.back(terminal);
-                            logIfSlow("back", seen, start);
-                        }
-                    };
+                } else if (id == HK_RETURN && Menu.isShowing()) {
+                    // BACK comes once per terminal: every copy is dropped, the menu's terminal goes back
                     drop = true;
+                    if (Menu.isShowing(terminal)) {
+                        final long seen = System.currentTimeMillis();
+                        after = new Runnable() {
+                            public void run() {
+                                long start = System.currentTimeMillis();
+                                Menu.back(terminal);
+                                logIfSlow("back", seen, start);
+                            }
+                        };
+                    }
                 } else if (id == HK_MENU && Menu.isShowing(terminal)) {
                     after = new Runnable() {
                         public void run() {
