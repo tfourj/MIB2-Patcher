@@ -9,7 +9,7 @@ Opened from **SETUP MMI → MIB2-Patcher** and from the **bottom right soft key 
 
 ```text
 MIB2-Patcher
-├── Status               version, firmware, module states, kill switch, last errors
+├── Status               version, firmware, module states, last errors
 ├── Buttons              see Button remapper below
 ├── Modules              one on/off toggle per module, each with its options
 │   ├── Touchpad Cursor       on/off, cursor speed, tap to click
@@ -19,7 +19,8 @@ MIB2-Patcher
 │   ├── Check for updates      SD1, SD2 or USB
 │   ├── Force update from SD
 │   └── Uninstall
-└── Debug                Key log, Save logs to SD card, Open GEM, Open REM, Restart CarPlay
+└── Debug                Kill switch (greyed out), Key log, Save logs to SD card, Open GEM, Open REM,
+                         Restart CarPlay
 ```
 
 **Overlay:** any module can show a message over the menu screens (`Overlay.busy` with the turning busy icon, `Overlay.message` for 3 seconds), in a grey box with a border, centred on the screen. Save logs uses it: "Copying logs...", then the number of files and the folder, e.g. `SD1: mib2-patcher-logs/20261214-153000`.
