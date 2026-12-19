@@ -117,6 +117,14 @@ MENUSCREEN already runs shell commands from the HMI (`Runtime.exec`, Restart Car
 So Update and Uninstall in the menu can call the existing `patcher.sh` on the RCC.
 The MENUDIAG shell test confirms `on -f rcc` works from the HMI. The SD card is mounted on the MMX only (`/fs/sda0`), so RCC commands reach it as `/net/mmx/fs/sda0`.
 
+- `cp` of a new jar over `MIB2PATCHER.jar` while the HMI runs broke the menu: the update finished (exit code 0), but the
+  screen stayed on "Running update..." because the classes it needed next were read from the changed file. With the
+  same jar installed again it worked. A copy renamed over the jar leaves the HMI reading the old file.
+- Started from the HMI, `printf` and `tr` failed with "cannot execute". M.I.B.'s GEM scripts `unset LD_PRELOAD`.
+- `on -f rcc /usr/apps/mib2_ioc_flash reboot` (M.I.B.'s MHI2 reboot) switched the MMI off and it did not come back on its
+  own. The firmware restarts itself with `IPowerManager.rebootSystem` (`PowerDSIHandler` →
+  `DSIPowerManagement.rebootSystem`), as the red engineering menu's import does (`ImportPopup$RebootTimerListener`).
+
 ## Diagnostic
 
 MENUDIAG in [`source/MHI2_ER_AU57x_K3663_1/MIB2PATCHER/diag/`](../../source/MHI2_ER_AU57x_K3663_1/MIB2PATCHER/diag) tests all of this.
