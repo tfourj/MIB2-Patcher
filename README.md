@@ -6,6 +6,7 @@ Each module can be turned on and off there, without reinstalling. M.I.B. is only
 | Firmware (train) | MU | Cars | Status |
 |---|---|---|---|
 | `MHI2_ER_AU57x_K3663_1` | MU1425 | A6/A7 C7 | ✅ Tested |
+| `MHI2_ER_AU57x_K3663` | MU1425 | A6/A7 C7 | ⚠️ Same `lsd.jxe` as K3663_1, not tested in a car |
 
 The installer refuses any other firmware. To get yours added, [open an issue](https://github.com/tfourj/MIB2-Patcher/issues) with:
 
