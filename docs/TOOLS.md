@@ -115,7 +115,7 @@ The `flags` value is printed raw. Transitions with a guard condition show non-ze
 Run it on a patch before it goes on a unit. It exits with status 1 if anything is wrong.
 
 ```bash
-python tools/jxe/checkrefs.py "$JXE" mib2-patcher/patches/MHI2_ER_AU57x_K3663_1/TEL2ACP/TEL2ACP.jar
+python tools/jxe/checkrefs.py "$JXE" mib2-patcher/trains/MHI2_ER_AU57x_K3663_1/MIB2PATCHER.jar
 ```
 
 For each class in the jar it checks that:

@@ -5,7 +5,7 @@ Sources analysed: `/ifs/lsd.jxe` from the unit, `displaymanager`, `dio_manager` 
 
 ## Status
 
-**Experimental, not part of the patches.** The native hook in [`source/MHI2_ER_AU57x_K3663_1/CARPLAY2KOMBI/native/`](../../source/MHI2_ER_AU57x_K3663_1/CARPLAY2KOMBI/native) shows live CarPlay in the cluster.
+**Experimental, not part of the patches.** The native hook in [`source/MHI2_ER_AU57x_K3663_1/CARPLAY2KOMBI/native/`](https://github.com/tfourj/MIB2-Patcher/tree/v1/source/MHI2_ER_AU57x_K3663_1/CARPLAY2KOMBI/native) on the `v1` branch shows live CarPlay in the cluster.
 It still lags behind the main screen when CarPlay changes little (a menu move is only a few frames), and navigation switches the cluster back to its own view when a route starts.
 It isn't installed by MIB2-Patcher, and is not on the test unit any more.
 
@@ -91,7 +91,7 @@ The encoder reads buffers the MMX renders itself, like the nav map, but not fram
 
 ## Passthrough: progress
 
-Work on the first route. The hook is in [`source/MHI2_ER_AU57x_K3663_1/CARPLAY2KOMBI/native/`](../../source/MHI2_ER_AU57x_K3663_1/CARPLAY2KOMBI/native), built with `build.sh` (Homebrew `llvm` + `lld` and the unit's `/proc/boot/libc.so.3`, no QNX SDK).
+Work on the first route. The hook is in [`source/MHI2_ER_AU57x_K3663_1/CARPLAY2KOMBI/native/`](https://github.com/tfourj/MIB2-Patcher/tree/v1/source/MHI2_ER_AU57x_K3663_1/CARPLAY2KOMBI/native) on the `v1` branch, built with `build.sh` (Homebrew `llvm` + `lld` and the unit's `/proc/boot/libc.so.3`, no QNX SDK).
 
 **Hook point.** `libairplay.so` imports `NvSSVideoDecode(handle, buffer, arg)` from `libnvss_video.so`, so a preloaded library can see every buffer.
 `buffer` is `{data, len, pts (u64), flag (u8)}`, from the `memcpy(dst, [r1], [r1 + 4])` in `NvSSVideoDecode`.
@@ -126,7 +126,7 @@ So the cluster normally decodes **Baseline**, and CarPlay sends **High** profile
 ## Passthrough: injection tests
 
 Test streams were written to `/dev/mlb/isoTX2` while the cluster was on context 77, which stops the map encoder (it fails on the CarPlay displayable).
-The writer is [`cpkinject.c`](../../source/MHI2_ER_AU57x_K3663_1/CARPLAY2KOMBI/native/cpkinject.c). It runs as a library constructor inside any host program, because there are no QNX startup files to link a program.
+The writer is [`cpkinject.c`](https://github.com/tfourj/MIB2-Patcher/blob/v1/source/MHI2_ER_AU57x_K3663_1/CARPLAY2KOMBI/native/cpkinject.c). It runs as a library constructor inside any host program, because there are no QNX startup files to link a program.
 
 - **The driver only takes whole blocks.** `displaymanager` asks for `MLB_DEVCTL_GET_IF_PACKET_SIZE` and `..._BLOCK_CNT` and writes 64 × 188 = 12032 bytes at a time.
   Writes of other sizes (`cat`) succeed but are dropped. `/dev/mlb/debug/isoTX2` shows the driver's block counter, and a test with an empty file shows that `displaymanager`'s retry loop adds about 15 blocks on its own.
@@ -164,7 +164,7 @@ So `displaymanager` can't encode CarPlay for the cluster; it needs an encoder of
 
 ## Hardware transcoding in the hook
 
-[`cpkenc.c`](../../source/MHI2_ER_AU57x_K3663_1/CARPLAY2KOMBI/native/cpkenc.c) does the scaling and encoding on the Tegra, inside `dio_manager`.
+[`cpkenc.c`](https://github.com/tfourj/MIB2-Patcher/blob/v1/source/MHI2_ER_AU57x_K3663_1/CARPLAY2KOMBI/native/cpkenc.c) does the scaling and encoding on the Tegra, inside `dio_manager`.
 
 - **Getting the frames.** `libnvss_video` shows each decoded frame with `NvMediaVideoMixerRender(mixer, 1, NULL, &primary, NULL, NULL, NULL, releaseList, timestamp)` (9 arguments).
   `primary` is 0x1c bytes, with the decoded `NvMediaVideoSurface` at `+8`. The surfaces are YUV 4:2:0 (type 0), 784×480 for CarPlay's 780×468.
@@ -182,7 +182,7 @@ A 15-second recording of it, packed as TS and sent with `cpkinject`, **plays cle
 
 ## Live streaming
 
-[`cpkstream.c`](../../source/MHI2_ER_AU57x_K3663_1/CARPLAY2KOMBI/native/cpkstream.c) streams the encoder output to the cluster live, and **live CarPlay shows in the cluster**.
+[`cpkstream.c`](https://github.com/tfourj/MIB2-Patcher/blob/v1/source/MHI2_ER_AU57x_K3663_1/CARPLAY2KOMBI/native/cpkstream.c) streams the encoder output to the cluster live, and **live CarPlay shows in the cluster**.
 
 - A writer thread sends one continuous stream at a constant rate (`rate`, default 4000 kbit/s), in whole 12032-byte blocks.
   Each block starts with PAT, PMT and a PCR; the other 61 packets are video from a packet queue, or null packets when the queue is empty.
@@ -196,7 +196,7 @@ A 15-second recording of it, packed as TS and sent with `cpkinject`, **plays cle
 - The encoder is drained right after each frame (up to 30 ms). Without that, a frame only came out with the next CarPlay frame, which made the cluster lag on a still screen.
 - The hook must be built with `-mno-unaligned-access`: the MMX traps unaligned word stores, and clang merged byte writes of the PES header into one.
 
-[`cpk-cluster.sh`](../../source/MHI2_ER_AU57x_K3663_1/CARPLAY2KOMBI/native/cpk-cluster.sh) (installed in `/mnt/app/cpk/`) switches it:
+[`cpk-cluster.sh`](https://github.com/tfourj/MIB2-Patcher/blob/v1/source/MHI2_ER_AU57x_K3663_1/CARPLAY2KOMBI/native/cpk-cluster.sh) (installed in `/mnt/app/cpk/`) switches it:
 `on` puts the cluster on context 77 and creates `/ramdisk/cpk/stream`; `off` removes it and puts the map back with context 73.
 Streaming writes nothing to flash: the video goes from memory to the MOST device, and the trigger and the log (capped at 200 lines) are in `/ramdisk`.
 
@@ -234,7 +234,7 @@ So the cluster finds the end of a frame, but shows a decoded frame only when the
 
 Put each change behind its own file in `/ramdisk/cpk/`, like `delay`, `rate` and `repeat`, so the current behaviour stays the default while testing.
 
-**Status.** Ideas 1 to 3 are in [`cpkstream.c`](../../source/MHI2_ER_AU57x_K3663_1/CARPLAY2KOMBI/native/cpkstream.c) (see [Live streaming](#live-streaming)), in a form that makes idea 3 unnecessary: every frame has a PTS, so it doesn't need a following frame to be shown.
+**Status.** Ideas 1 to 3 are in [`cpkstream.c`](https://github.com/tfourj/MIB2-Patcher/blob/v1/source/MHI2_ER_AU57x_K3663_1/CARPLAY2KOMBI/native/cpkstream.c) (see [Live streaming](#live-streaming)), in a form that makes idea 3 unnecessary: every frame has a PTS, so it doesn't need a following frame to be shown.
 The writer follows the approach of [harman-f/mhi2_altscreen_carplay](https://github.com/harman-f/mhi2_altscreen_carplay) (a constant-rate stream with the PCR counted from packets), written from its description, not its GPL code.
 On their MU1440 the channel takes about 12.2 Mbit/s; this unit's rate is still unknown, so `stream.log` reports it.
 It was checked on a PC, with the system calls replaced by a harness and synthetic frames at 30 fps: every frame arrived byte for byte, with correct continuity counters and PCR steps, and a PTS exactly 50 ms ahead of its first packet's PCR. That held on a channel slower than `rate` too.
