@@ -1,5 +1,6 @@
 package de.audi.app.terminalmode;
 
+import de.audi.app.terminalmode.actionproxy.IActionProxyDispatcher;
 import de.audi.app.terminalmode.osgi.IServiceManager;
 import de.audi.atip.base.IFrameworkAccess;
 
@@ -10,4 +11,7 @@ public interface IContext {
     IServiceManager getServiceManager();
 
     IFrameworkAccess getFramework();
+
+    /** Only in some trains, e.g. K3341. */
+    IActionProxyDispatcher getActionProxyDispatcher();
 }
