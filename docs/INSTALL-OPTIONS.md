@@ -1,0 +1,47 @@
+# Install options
+
+`mib2-patcher/install.conf` on the SD card picks the modules and can hide the menu, for example to install only the Readiness Sound.
+For the install itself, see the [main README](../README.md#install).
+
+## Setting it up
+
+Open `mib2-patcher/install.conf` on the card in a text editor and remove the `#` in front of the lines you want:
+
+```text
+modules=readysound
+menu=off
+```
+
+| Line | Does |
+|---|---|
+| `modules=<ids>` | Turns on the modules listed, separated by spaces, and turns every other module off. `none` turns them all off |
+| `menu=off` | Hides the MIB2-Patcher soft key on MENU and its row in SETUP MMI. The modules keep running |
+| `menu=on` | Shows the menu again |
+
+| Module | Id |
+|---|---|
+| Button Remapper | `buttons` |
+| Touchpad Cursor | `touchcursor` |
+| Keep MMI Navigation | `navignore` |
+| Cluster Song Title | `clustermedia` |
+| Readiness Sound | `readysound` |
+
+Then install as usual. The log shows the options it applied, like `modules: readysound on, the others off`.
+If a line can't be read, the install stops before it changes anything.
+
+## When it applies
+
+The options apply at every install or update from a card that has them, after the jar is installed, and take effect after the MMI reboots.
+They overwrite what the menu set for those modules, so leave the lines commented out to keep the menu's choices.
+Module settings, such as the button functions, are not changed.
+
+## Without the menu
+
+The jar on the unit still has every module, but a module that is off leaves its part of the MMI stock.
+With `menu=off` the Update / Uninstall screen is gone too, so:
+
+- **Update:** install the new version the same way as the first time, with M.I.B.
+- **Change modules:** edit `install.conf` and install again. To get the menu back, set `menu=on`.
+- **Uninstall:** set `PATCHER_RUN="uninstall"` in `mod/command.sh` and run it with M.I.B., then reboot.
+
+The [kill switch](../README.md#kill-switch) works as before.

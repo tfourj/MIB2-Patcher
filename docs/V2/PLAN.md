@@ -5,7 +5,7 @@ The menu entry points are being tested with MENUDIAG ([FINDINGS.md](FINDINGS.md)
 
 ## Menu
 
-Opened from **SETUP MMI → MIB2-Patcher** and from the **bottom right soft key on MENU** (Debug → Show on MENU screen, on by default, hides it).
+Opened from **SETUP MMI → MIB2-Patcher** and from the **bottom right soft key on MENU** (Debug → Show on MENU screen, on by default, hides it). `menu=off` in `install.conf` hides both (`core.menu`), and `modules=` picks the modules at install, see [Install options](../INSTALL-OPTIONS.md).
 
 ```text
 MIB2-Patcher

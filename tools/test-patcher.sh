@@ -152,6 +152,33 @@ echo def5678 > "$CARD/trains/$TRAIN/MIB2PATCHER.jar.commit"
 run "$CARD/patcher.sh" update
 check "newer build updates" "grep -q 'another build (abc1234 -> def5678)' '$T/out'"
 
+echo "== install options"
+printf '# comment\nmodules=readysound, navignore\r\nmenu=off\n' > "$CARD/install.conf"
+run "$CARD/patcher.sh" update-force
+check "options update finishes" "grep -q 'done, reboot the MMI' '$T/out'"
+check "named modules on" "[ \"\$(setting readysound.enabled)\" = on ] && [ \"\$(setting navignore.enabled)\" = on ]"
+check "other modules off" "[ \"\$(setting buttons.enabled)\" = off ] && [ \"\$(setting touchcursor.enabled)\" = off ] && [ \"\$(setting clustermedia.enabled)\" = off ]"
+check "menu hidden" "[ \"\$(setting core.menu)\" = off ]"
+check "one line per setting" "[ \"\$(grep -c '^buttons.enabled=' '$P/mib2-patcher/settings.conf')\" = 1 ]"
+check "other settings kept" "[ \"\$(setting buttons.knob)\" = reversed_carplay ]"
+check "options not copied to the unit" "[ ! -f '$APP/eso/mib2-patcher/install.conf' ]"
+printf 'modules=none\nmenu=on\n' > "$CARD/install.conf"
+run "$CARD/patcher.sh" update-force
+check "no module on" "[ \"\$(setting readysound.enabled)\" = off ] && [ \"\$(setting navignore.enabled)\" = off ]"
+check "menu shown again" "[ \"\$(setting core.menu)\" = on ]"
+cp "$P/mib2-patcher/settings.conf" "$T/settings.before"
+cp "$APP/eso/mib2-patcher/patcher.sh" "$T/unit.before"
+echo 'modules=readysound radio' > "$CARD/install.conf"
+run "$CARD/patcher.sh" update-force
+check "unknown module refused" "grep -q 'unknown module radio' '$T/out' && cmp -s '$T/settings.before' '$P/mib2-patcher/settings.conf'"
+echo 'menu=maybe' > "$CARD/install.conf"
+run "$CARD/patcher.sh" update-force
+check "unknown line refused" "grep -q \"can't read\" '$T/out' && cmp -s '$T/unit.before' '$APP/eso/mib2-patcher/patcher.sh'"
+cp mib2-patcher/install.conf "$CARD/install.conf"
+run "$CARD/patcher.sh" update-force
+check "commented options change nothing" "grep -q 'done, reboot the MMI' '$T/out' && cmp -s '$T/settings.before' '$P/mib2-patcher/settings.conf'"
+rm -f "$CARD/install.conf"
+
 echo "== cancel"
 touch "$P/mib2-patcher/cancel"
 cp "$APP/eso/mib2-patcher/patcher.sh" "$T/unit-patcher.before"

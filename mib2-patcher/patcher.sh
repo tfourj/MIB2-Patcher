@@ -29,6 +29,9 @@
 #
 # The kill switch: an mib2-patcher.disable file on an SD card or USB stick keeps
 # lsd.sh from loading the jar at the next MMI start.
+#
+# install.conf next to this script picks the modules and hides the menu, at every
+# update from the card (see docs/INSTALL-OPTIONS.md).
 
 VERSION="2.0.0-beta3"
 
@@ -578,6 +581,78 @@ import_v1() {
 	return 0
 }
 
+# --- install options ---
+
+# The module ids, as the core names their settings (<id>.enabled)
+MODULE_IDS="buttons touchcursor navignore clustermedia readysound"
+OPT_MODULES=""
+OPT_MENU=""
+
+# Reads install.conf in folder $1: modules= (ids, "none" for no module) and menu= (on, off).
+# A line it doesn't know stops the update before anything changes
+read_options() {
+	opt_file="$1/install.conf"
+	[ -f "$opt_file" ] || return 0
+	while IFS= read -r l || [ -n "$l" ]; do
+		l="${l%$CR}"
+		case "$l" in
+			''|'#'*) ;;
+			modules=*)
+				OPT_MODULES=""
+				old_ifs=$IFS
+				IFS=', '
+				for m in ${l#modules=}; do
+					case " $MODULE_IDS none " in
+						*" $m "*) OPT_MODULES="$OPT_MODULES $m" ;;
+						*) IFS=$old_ifs; die "install.conf: unknown module $m, the modules are $MODULE_IDS" ;;
+					esac
+				done
+				IFS=$old_ifs
+				;;
+			menu=on|menu=off) OPT_MENU="${l#menu=}" ;;
+			*) die "install.conf: can't read \"$l\", nothing changed" ;;
+		esac
+	done < "$opt_file"
+	[ -z "$OPT_MODULES$OPT_MENU" ] && return 0
+	log "install.conf:${OPT_MODULES:+ modules$OPT_MODULES}${OPT_MENU:+ menu $OPT_MENU}"
+}
+
+# Sets key $1 to $2 in settings.conf, over the value it has
+put_setting() {
+	{
+		if [ -f "$SETTINGS" ]; then
+			while IFS= read -r l || [ -n "$l" ]; do
+				case "${l%$CR}" in
+					"$1="*) ;;
+					*) echo "$l" ;;
+				esac
+			done < "$SETTINGS"
+		else
+			echo "# MIB2-Patcher $VERSION settings, changed from the MMI menu"
+		fi
+		echo "$1=$2"
+	} > "$SETTINGS.tmp" 2> /dev/null && mv -f "$SETTINGS.tmp" "$SETTINGS" 2> /dev/null ||
+		die "could not write $SETTINGS"
+}
+
+# Turns the modules install.conf names on and every other one off, and shows or hides the menu
+apply_options() {
+	if [ -n "$OPT_MODULES" ]; then
+		for id in $MODULE_IDS; do
+			case " $OPT_MODULES " in
+				*" $id "*) put_setting "$id.enabled" on ;;
+				*) put_setting "$id.enabled" off ;;
+			esac
+		done
+		log "modules:    ${OPT_MODULES# } on, the others off"
+	fi
+	if [ -n "$OPT_MENU" ]; then
+		put_setting core.menu "$OPT_MENU"
+		log "menu:       $OPT_MENU"
+	fi
+	return 0
+}
+
 # --- update ---
 
 # Runs one step of an update and logs its error output when it fails
@@ -687,6 +762,7 @@ do_update() {
 	[ -f "$src/$TRAINS_DIR/$TRAIN/$JAR_NAME" ] || die "the card has no $JAR_NAME for $TRAIN"
 	jar_matches "$src/$TRAINS_DIR/$TRAIN/$JAR_NAME" "$src/$TRAINS_DIR/$TRAIN/$JAR_NAME.sha1" ||
 		die "$JAR_NAME on the card is damaged (checksum mismatch), copy the mib2-patcher folder again"
+	read_options "$src"
 
 	stage="$UNIT_DIR.new"
 	mount_rw
@@ -721,11 +797,14 @@ do_update() {
 	mount_ro
 	log "copied MIB2-Patcher $new to ${UNIT_DIR#$UNIT}"
 
+	installed=0
 	if [ $FORCE = 1 ]; then
-		/bin/sh "$UNIT_DIR/patcher.sh" -force install < /dev/null
+		/bin/sh "$UNIT_DIR/patcher.sh" -force install < /dev/null || installed=$?
 	else
-		/bin/sh "$UNIT_DIR/patcher.sh" install < /dev/null
+		/bin/sh "$UNIT_DIR/patcher.sh" install < /dev/null || installed=$?
 	fi
+	[ $installed = 0 ] && apply_options
+	return $installed
 }
 
 # --- install, uninstall ---
