@@ -122,9 +122,8 @@ final class PromptScreen extends MenuScreen {
             this.lines[i].setEnabled(!status);
             this.lines[i].setText(status ? this.pendingStatus : line);
         }
-        // The action first: it can change the arrow, and setText redraws the row
-        this.confirm.setAction(this.pendingConfirm != null ? this.pendingAction : null);
         this.confirm.setText(this.pendingConfirm != null ? this.pendingConfirm : "");
+        this.confirm.setAction(this.pendingConfirm != null ? this.pendingAction : null);
         this.cancel.setText(this.pendingCancel);
     }
 }

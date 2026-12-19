@@ -2,7 +2,6 @@ package mib2patcher.menu;
 
 import de.audi.atip.hmi.event.KeyEvent;
 import de.audi.atip.hmi.view.Screen;
-import de.audi.tghu.hmi.view.LineDescription;
 import de.audi.tghu.hmi.view.ScreenWidget;
 import de.audi.tghu.hmi.view.SubmenuWidget;
 import mib2patcher.Log;
@@ -15,10 +14,6 @@ import mib2patcher.Log;
  * MMI reboot combo presses the knob and never releases it. Without one it is a line of
  * text, e.g. a status value. A heading is a text line greyed out like a
  * disabled stock row, so it doesn't read as something to pick.
- *
- * The HMI copies the arrow into the row's cells only when it builds the
- * screen, so setAction applies the row's line description again when the
- * arrow comes or goes, e.g. on the confirm row of a prompt.
  */
 public final class Row extends SubmenuWidget {
 
@@ -30,8 +25,6 @@ public final class Row extends SubmenuWidget {
 
     private final int textKey;
     private RowAction action;
-    // What the HMI built the row's cells from, null before the screen is built
-    private LineDescription line = null;
     // A knob press on this row that its release completes
     private boolean pressed = false;
 
@@ -41,13 +34,11 @@ public final class Row extends SubmenuWidget {
         this.textKey = Texts.add(text);
         this.action = action;
         setWidgetName("mib2patcherRow" + this.textKey);
-        setArrow(action != null);
+        if (action != null) {
+            setBitmaps(ARROW);
+            setBitmapsRtl(ARROW_RTL);
+        }
         setLabelId(Texts.id(this.textKey));
-    }
-
-    private void setArrow(boolean shown) {
-        setBitmaps(shown ? ARROW : null);
-        setBitmapsRtl(shown ? ARROW_RTL : null);
     }
 
     /** A greyed out section heading, e.g. "Steering wheel". */
@@ -67,27 +58,9 @@ public final class Row extends SubmenuWidget {
         return text != null ? text : super.getText();
     }
 
-    /** Changes what the knob press does; null makes it a text line. The arrow follows. */
+    /** Changes what the knob press does; null makes it a text line. */
     public void setAction(RowAction action) {
-        boolean hadArrow = this.action != null;
         this.action = action;
-        if (hadArrow == (action != null)) {
-            return;
-        }
-        setArrow(action != null);
-        LineDescription current = this.line;
-        if (current != null) {
-            try {
-                super.setCurrentLineDescription(current);
-            } catch (Throwable t) {
-                Log.log("row " + getText() + " arrow not updated", t);
-            }
-        }
-    }
-
-    protected void setCurrentLineDescription(LineDescription line) {
-        this.line = line;
-        super.setCurrentLineDescription(line);
     }
 
     public void keyPressed(KeyEvent e) {
