@@ -84,7 +84,8 @@ A module screen says when a change works: at once, after CarPlay reconnects, or 
 
 1. Copy the new `mib2-patcher` folder to the root of an SD card or USB stick. It doesn't need M.I.B. on it.
 2. Put it in SD1, SD2 or the USB port and open **SETUP MMI → MIB2-Patcher → Update / Uninstall → Check for updates**.
-   It shows the installed version and the one on the card, and updates when the card's is newer.
+   It shows the installed version and the one on the card, and updates when the card's is newer,
+   or when it's the same version from another build (the commit in brackets).
    **Force update from SD card** installs the card's version anyway, for example to repair the copy on the unit.
    While it runs, a greyed line shows what it's doing, and only the knob and the volume work.
    **Cancel** stops it while it still copies, and nothing on the unit changes.

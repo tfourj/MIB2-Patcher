@@ -28,7 +28,7 @@ MIB2-Patcher
 
 Every Update / Uninstall action asks first:
 
-- **Update:** "Installed 2.0.0, on the card 2.0.1", the modules that change, then Update or Cancel.
+- **Update:** "Installed 2.0.0, on the card 2.0.1", the modules that change, then Update or Cancel. Each version shows the commit its jar was built from (`MIB2PATCHER.jar.commit`); the same version from another build also offers Update.
 - **Force update:** the same, with a note when the card has the same or an older version.
 - **Uninstall:** "Removes MIB2-Patcher 2.0.0 and all settings", then Uninstall or Cancel.
 
