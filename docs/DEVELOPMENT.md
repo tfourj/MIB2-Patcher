@@ -36,12 +36,13 @@ The first install backs up `lsd.sh` to `/mnt/persist/mib2-patcher/backup/lsd.sh`
 
 | Path | Contents |
 |---|---|
-| `mib2-patcher/` | The folder that goes on the SD card: `patcher.sh` and the `command.sh` hook. `update` copies it to the unit |
+| `mib2-patcher/` | The folder that goes on the SD card: `patcher.sh`, the `command.sh` hook and `install.conf` ([install options](INSTALL-OPTIONS.md)). `update` copies it to the unit, without `install.conf` |
 | `mib2-patcher/trains/<train>/` | `lsd.jxe.id` of the train, and the core jar `MIB2PATCHER.jar` with its `.sha1` and the `.commit` it was built from |
 | `source/<train>/<patch>/` | Java source of the v1 patches (`src/`) and compile-only firmware stubs (`stubs/`), kept for reference |
 | `docs/<patch>/` | README and firmware findings of each v1 patch |
 | `docs/DEVELOPMENT.md` | This guide |
 | `docs/MIGRATION.md` | Moving from 1.4.0 to 2.0.0 |
+| `docs/INSTALL-OPTIONS.md` | Picking modules and hiding the menu with `install.conf` |
 | `docs/images/` | Screenshots of the MMI menu for the README |
 | `docs/CARPLAY2KOMBI/` | Findings on showing CarPlay in the cluster (experimental, not one of the patches) |
 | `source/<train>/CARPLAY2KOMBI/native/` | Experimental C hook that streams CarPlay to the cluster, installed by hand (see its findings) |
