@@ -122,14 +122,17 @@ Keep the logs ([Save logs to SD card](#logs)), they show what happened. **Settin
 
 ### Run MIB2-Patcher only when SD card inserted
 
-With **Settings → Run MIB2-Patcher only when SD card inserted** on, the modules run only while an SD card is in SD1 or SD2. Take the card out and every module goes back to stock behaviour; put it back and they return. The menu still opens without a card.
+With **Settings → Run MIB2-Patcher only when SD card inserted** on, MIB2-Patcher only loads when an SD card is in SD1 or SD2 at an MMI start. A USB stick doesn't count.
+
+- Without a card, the MMI starts as stock, with no menu. To turn the setting off, put a card in and restart the MMI.
+- If the card comes out later, every module goes back to stock behaviour until it is back.
 
 **What the installer changes on the unit:**
 
 | Where | What |
 |---|---|
 | `/mnt/app/eso/hmi/lsd/jars/MIB2PATCHER.jar` | The jar |
-| `/mnt/app/eso/hmi/lsd/lsd.sh` | A block marked `#MIB2PATCHER` before the J9 start line that checks the kill switch and adds the jar to `-Xbootclasspath/p:`, so its classes load ahead of the firmware's own |
+| `/mnt/app/eso/hmi/lsd/lsd.sh` | A block marked `#MIB2PATCHER` before the J9 start line that checks the kill switch and the SD card setting and adds the jar to `-Xbootclasspath/p:`, so its classes load ahead of the firmware's own |
 | `/mnt/persist/mib2-patcher/backup/lsd.sh` | `lsd.sh` as it was before the first install |
 | `/mnt/persist/mib2-patcher/settings.conf` | The settings |
 | `/mnt/app/eso/mib2-patcher` | The copy that the menu's update and uninstall run |

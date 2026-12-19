@@ -32,6 +32,8 @@ Every Update / Uninstall action asks first:
 - **Force update:** the same, with a note when the card has the same or an older version.
 - **Uninstall:** "Removes MIB2-Patcher 2.0.0 and all settings", then Uninstall or Cancel.
 
+**Restart CarPlay** and turning on **Run MIB2-Patcher only when SD card inserted** ask first too. The confirm row of a prompt shows the stock arrow while it has an action.
+
 While `patcher.sh` runs, a greyed line shows its newest output and only the knob and the volume work. **Cancel** writes `cancel` in the data folder: the update checks it while it copies to the staging folder and before it swaps anything in, then stops with exit code 130 and nothing changed. Later it finishes first. The jar is copied next to the running one and renamed over it, so the HMI keeps reading the old file.
 
 Afterwards the logs are saved to the card as with Save logs, and the screen shows the result. A run that finished offers **Reboot now** (the firmware's power manager restarts the unit, `IPowerManager.rebootSystem`) and **Exit without reboot**; a failed one shows where the logs are.
@@ -97,7 +99,8 @@ How it works (details in [FINDINGS.md](FINDINGS.md#button-remapper)):
 
 - **Kill switch:** an `mib2-patcher.disable` file on an SD card or USB stick keeps `lsd.sh` from loading the jar.
   Cards mount a few seconds after `lsd.sh` runs, so it waits up to 5 s for one. The core checks again while the HMI runs and then keeps every module stock.
-- **Run MIB2-Patcher only when SD card inserted:** with `core.sdcard=on` the core keeps every module stock while neither SD slot has a card. A USB stick doesn't count, and the menu still opens.
+- **Run MIB2-Patcher only when SD card inserted:** with `core.sdcard=on` in `settings.conf`, `lsd.sh` waits up to 5 s for an SD card and doesn't load the jar without one. A USB stick doesn't count.
+  If the card comes out while the HMI runs, the core keeps every module stock until it is back.
 - Install still checks the firmware id and the jar checksum.
 - The per-patch two-strike boot guards go away.
 
