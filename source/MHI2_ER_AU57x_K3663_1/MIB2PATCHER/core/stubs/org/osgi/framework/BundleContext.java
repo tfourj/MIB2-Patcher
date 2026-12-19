@@ -13,4 +13,8 @@ public interface BundleContext {
     boolean ungetService(ServiceReference reference);
 
     ServiceReference getServiceReference(String clazz);
+
+    void addServiceListener(ServiceListener listener, String filter) throws InvalidSyntaxException;
+
+    void removeServiceListener(ServiceListener listener);
 }
