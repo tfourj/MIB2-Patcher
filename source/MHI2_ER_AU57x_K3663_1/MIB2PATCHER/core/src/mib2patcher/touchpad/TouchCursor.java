@@ -29,8 +29,9 @@ import mib2patcher.Patcher;
 /**
  * The touchpad cursor on the CarPlay screen. New class, not part of lsd.jxe.
  *
- * The CarPlay proxy (DSICarplaySafeProxy) tells it when a session runs and
- * gives it the touchscreen to send touches to. The menu's event filter hands
+ * The CarPlay DSI wrapper (DSICarplayLoggingDecorator) tells it when a
+ * session starts and gives it the touchscreen to send touches to, and
+ * CarPlaySession tells it when the session ends. The menu's event filter hands
  * it every HMI event first. While the module is on, a session runs with the
  * touchscreen and the CarPlay screen shows:
  *
@@ -53,7 +54,7 @@ import mib2patcher.Patcher;
  */
 public final class TouchCursor {
 
-    /** Receives touches for CarPlay, set by DSICarplaySafeProxy. */
+    /** Receives touches for CarPlay, set by DSICarplayLoggingDecorator. */
     public interface Sink {
         void touch(int fingers, int x, int y);
     }
@@ -122,7 +123,7 @@ public final class TouchCursor {
     private TouchCursor() {
     }
 
-    // ---- From DSICarplaySafeProxy
+    // ---- From DSICarplayLoggingDecorator and CarPlaySession
 
     public static void setSink(Sink newSink) {
         sink = newSink;

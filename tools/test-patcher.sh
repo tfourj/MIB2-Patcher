@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Tests mib2-patcher/patcher.sh against a fake unit: a v1 install with every patch,
 # update from the card, the settings import, update again, a damaged jar, a different
-# firmware and uninstall. Needs sha1sum and dd on PATH.
+# firmware, a card with two trains and uninstall. Needs sha1sum and dd on PATH.
 #
 # Usage: tools/test-patcher.sh [shell], e.g. tools/test-patcher.sh /bin/ksh
 # The shell runs the card's patcher.sh; the script starts its other copies with /bin/sh.
@@ -222,6 +222,18 @@ cp "$LSD" "$T/lsd.before"
 run "$CARD/patcher.sh" update
 check "refused" "grep -q 'no build for this firmware' '$T/out'"
 check "lsd.sh unchanged" "cmp -s '$T/lsd.before' '$LSD'"
+
+echo "== two trains on the card"
+make_unit
+OTHER="$CARD/trains/MHI2_AA_AU57x_K0000_1"
+mkdir -p "$OTHER"
+echo 0000 > "$OTHER/lsd.jxe.id"
+head -c 5000 /dev/urandom > "$OTHER/MIB2PATCHER.jar"
+sha1sum "$OTHER/MIB2PATCHER.jar" | cut -d ' ' -f 1 > "$OTHER/MIB2PATCHER.jar.sha1"
+run "$CARD/patcher.sh" update
+check "update finishes" "grep -q 'done, reboot the MMI' '$T/out'"
+check "train of the firmware picked" "[ \"\$(cat '$APP/eso/mib2-patcher/train')\" = '$TRAIN' ]"
+check "its jar installed" "cmp -s '$JARS/MIB2PATCHER.jar' '$CARD/trains/$TRAIN/MIB2PATCHER.jar'"
 
 echo "== M.I.B. busy"
 make_unit

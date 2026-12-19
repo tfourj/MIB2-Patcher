@@ -3,7 +3,8 @@
 
 For each class in the given .class or .jar files:
 - If it replaces a class from the jxe, every original field and method must
-  still exist with the same descriptor and visibility/static flags.
+  still exist with the same descriptor and visibility/static flags. Private
+  ones may be left out: only the class itself can use them.
 - Every method and field it references outside the patch must exist in the
   jxe (searching superclasses and interfaces), and interface methods must be
   called on interfaces and class methods on classes.
@@ -24,6 +25,7 @@ import j9rom  # noqa: E402
 # Java class versions: 46 = Java 1.2 (what the known-good M.I.B. jars use), 49 = Java 5
 MAX_SAFE_CLASS_VERSION = 48
 ACCESS_MASK = 0x000F  # public, private, protected, static
+ACC_PRIVATE = 0x0002
 
 CP_UTF8, CP_CLASS = 1, 7
 CP_FIELDREF, CP_METHODREF, CP_IFACE_METHODREF, CP_NAME_AND_TYPE = 9, 10, 11, 12
@@ -143,6 +145,8 @@ def check(img, classes):
                 mine_by_key = {(n, d): a for n, d, a in mine}
                 for member in original:
                     access = mine_by_key.get((member.name, member.sig))
+                    if access is None and member.modifiers & ACC_PRIVATE:
+                        continue
                     if access is None:
                         print("  BAD  missing %s %s %s" % (kind, member.name, member.sig))
                         problems += 1

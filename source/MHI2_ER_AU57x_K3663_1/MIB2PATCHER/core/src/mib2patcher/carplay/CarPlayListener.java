@@ -15,7 +15,7 @@ import org.dsi.ifc.global.ResourceLocator;
  * Sits between the iPhone and the firmware's CarPlay listener. New class, not
  * part of lsd.jxe.
  *
- * DSICarplaySafeProxy registers this in place of the firmware's listener
+ * DSICarplayLoggingDecorator registers this in place of the firmware's listener
  * (CarplayDSILifecycleController$DSICarplayListenerImpl). It passes every
  * update on, keeps the playback state for Play / Pause on the way, and
  * hides the iPhone's app states while Keep MMI Navigation is on.

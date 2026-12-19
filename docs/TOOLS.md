@@ -9,6 +9,7 @@ They need Python 3.8 or newer and nothing else (standard library only).
 
 - From an M.I.B. backup on the SD card: `backup/<MU>-<train>/<MU>-lsd.jxe`.
 - On the unit it's `/ifs/lsd.jxe` on the MMX.
+- From a firmware update package, with [`mifs.py`](#mifspy).
 
 All tools take the `.jxe` directly. An extracted `rom.classes` works too.
 Firmware files are in `.gitignore`. Don't commit them.
@@ -21,6 +22,7 @@ Firmware files are in `.gitignore`. Don't commit them.
 | `smtables.py` | Answer "which event goes where" for the generated HMI state machines |
 | `checkrefs.py` | Check a compiled patch jar against the firmware before installing it |
 | `compat.py` | Check whether the TEL2ACP jar fits another firmware |
+| `mifs.py` | Get `lsd.jxe` and other files out of a firmware update package |
 | `j9rom.py`, `j9interp.py` | Shared code: J9 ROM image reader, disassembler, small table interpreter |
 
 In the examples, `JXE` is the path to your `lsd.jxe`:
@@ -119,11 +121,11 @@ python tools/jxe/checkrefs.py "$JXE" mib2-patcher/patches/MHI2_ER_AU57x_K3663_1/
 For each class in the jar it checks that:
 
 - the class version is old enough for the MMI's J9 VM (48 or older; the known-good jars use 46)
-- a class that replaces one in the jxe keeps the same superclass and every original field and method, with the same descriptor and public/private/protected/static flags
+- a class that replaces one in the jxe keeps the same superclass and every original field and method, with the same descriptor and public/private/protected/static flags. Private ones may be left out, since only the class itself uses them
 - every method and field it uses outside the jar exists in the jxe (superclasses and interfaces included)
 - interface methods are called on interfaces and class methods on classes
 
-`JXE=... ./build.sh <train> <patch>` runs it after every build.
+`./build.sh` runs it on each train's core jar when the train's `lsd.jxe` is in `build/fw/<train>/` (see [DEVELOPMENT.md](DEVELOPMENT.md#build-from-source)).
 
 ## compat.py
 
@@ -149,6 +151,18 @@ It compares the firmware against the K3663 reference in `compat_ref.json` and ch
 | `NOT SUPPORTED` | 2 | Something the patch needs is missing |
 
 `--save-ref <train>` replaces `compat_ref.json` with the given jxe. Only use it on the firmware the jar was built from.
+
+## mifs.py
+
+In an update package, `lsd.jxe` is in the MMX boot image `MMX2/mifs-stage2/<variant>/default/mifs-stage2.img`.
+That image is LZO1Z-compressed blocks around a QNX image filesystem. The variants (50, 70) are for different hardware and had the same `lsd.jxe` so far.
+
+```bash
+python tools/jxe/mifs.py extract path/to/mifs-stage2.img ifs/lsd.jxe lsd.jxe
+python tools/jxe/mifs.py list path/to/mifs-stage2.img
+```
+
+`unpack` writes the whole filesystem to a file, which `list` and `extract` read without unpacking again.
 
 ## Making another patch
 

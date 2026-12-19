@@ -1,6 +1,7 @@
 package mib2patcher;
 
 import de.audi.atip.base.IFrameworkAccess;
+import mib2patcher.carplay.CarPlaySession;
 
 /**
  * Version and paths of the MIB2-Patcher core. New class, not part of lsd.jxe.
@@ -33,6 +34,7 @@ public final class Patcher {
     /** The HMI framework, set when the first patched screen is built. */
     public static void setFramework(IFrameworkAccess fw) {
         framework = fw;
+        CarPlaySession.watch();
     }
 
     /** The version and its commit, e.g. 2.0.0-beta3 (554b6ee). */
