@@ -36,7 +36,7 @@ if ! "$JAVAC" -version 2>&1 | grep -q '1\.8\.'; then
     exit 1
 fi
 
-REPO="$(cd ../../../.. && pwd)"
+REPO="$(cd ../../.. && pwd)"
 PYTHON="$(command -v python3 || command -v python)"
 VERSION="$(sed -n 's/^VERSION="\(.*\)"$/\1/p' "$REPO/mib2-patcher/patcher.sh" | head -n 1)"
 [ -n "$VERSION" ] || { echo "error: no VERSION in mib2-patcher/patcher.sh" >&2; exit 1; }

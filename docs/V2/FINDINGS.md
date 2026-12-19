@@ -142,7 +142,7 @@ The MENUDIAG shell test confirms `on -f rcc` works from the HMI. The SD card is 
 
 ## Diagnostic
 
-MENUDIAG in [`source/MHI2_ER_AU57x_K3663_1/MIB2PATCHER/diag/`](../../source/MHI2_ER_AU57x_K3663_1/MIB2PATCHER/diag) tests all of this.
+MENUDIAG in [`source/MIB2PATCHER/diag/`](../../source/MIB2PATCHER/diag) tests all of this.
 It replaces the Settings and System `Activator`s, and is not one of the patches.
 
 - SETUP MMI gets a **MIB2-Patcher** row at the end of the list.
@@ -154,7 +154,7 @@ It replaces the Settings and System `Activator`s, and is not one of the patches.
 Build (JDK 8, also runs `checkrefs.py` when `build/fw/lsd.jxe` exists):
 
 ```bash
-JAVA_HOME=/path/to/jdk8 source/MHI2_ER_AU57x_K3663_1/MIB2PATCHER/diag/build.sh
+JAVA_HOME=/path/to/jdk8 source/MIB2PATCHER/diag/build.sh
 ```
 
 Install over SSH: copy `build/MENUDIAG.jar`, `build/MENUDIAG.jar.sha1` and `menudiag.sh` to `/mnt/persist/menudiag/` on the unit, then:

@@ -32,8 +32,8 @@ mkdir -p build/stubs build/classes
 sha1sum build/MENUDIAG.jar | cut -d ' ' -f 1 > build/MENUDIAG.jar.sha1
 echo "built build/MENUDIAG.jar ($(cat build/MENUDIAG.jar.sha1))"
 
-JXE="${JXE:-../../../../build/fw/lsd.jxe}"
+JXE="${JXE:-../../../build/fw/lsd.jxe}"
 if [ -f "$JXE" ]; then
     PYTHON="$(command -v python3 || command -v python)"
-    "$PYTHON" ../../../../tools/jxe/checkrefs.py "$JXE" build/MENUDIAG.jar
+    "$PYTHON" ../../../tools/jxe/checkrefs.py "$JXE" build/MENUDIAG.jar
 fi

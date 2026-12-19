@@ -75,9 +75,9 @@ The first install backs up `lsd.sh` to `/mnt/persist/mib2-patcher/backup/lsd.sh`
 | `docs/INSTALL-OPTIONS.md` | Picking modules and hiding the menu with `install.conf` |
 | `docs/images/` | Screenshots of the MMI menu for the README |
 | `docs/CARPLAY2KOMBI/` | Findings on showing CarPlay in the cluster (experimental, not one of the patches) |
-| `source/MHI2_ER_AU57x_K3663_1/MIB2PATCHER/core/` | MIB2-Patcher v2 core jar (MIB2PATCHER), shared by every train: menu, settings, module registry, kill switch, the Button Remapper, Touchpad Cursor, Keep MMI Navigation and Cluster Song Title modules, the CarPlay hook, and a development installer |
-| `source/MHI2_ER_AU57x_K3663_1/MIB2PATCHER/core/trains/<train>/src/` | The firmware classes of the core that differ between trains |
-| `source/<train>/MIB2PATCHER/diag/` | Experimental v2 menu diagnostic jar (MENUDIAG) and its installer, installed by hand (see the v2 findings) |
+| `source/MIB2PATCHER/core/` | MIB2-Patcher v2 core jar (MIB2PATCHER), shared by every train: menu, settings, module registry, kill switch, the Button Remapper, Touchpad Cursor, Keep MMI Navigation and Cluster Song Title modules, the CarPlay hook, and a development installer |
+| `source/MIB2PATCHER/core/trains/<train>/src/` | The firmware classes of the core that differ between trains |
+| `source/MIB2PATCHER/diag/` | Experimental v2 menu diagnostic jar (MENUDIAG) and its installer, installed by hand (see the v2 findings) |
 | `docs/V2/` | Plan and findings for MIB2-Patcher v2 (settings menu, modules) |
 | `tools/jxe/` | Python tools for reading the firmware, see [TOOLS.md](TOOLS.md) |
 | `tools/test-patcher.sh` | Tests `patcher.sh` against a fake unit |
@@ -97,7 +97,7 @@ JAVA_HOME="/path/to/jdk8" ./build.sh
 
 This builds the core jar of every train and copies the jar, its `.sha1` and its `.commit` to `mib2-patcher/trains/<train>/`.
 `./build.sh <train>` builds one train.
-Each jar has the shared core in `source/MHI2_ER_AU57x_K3663_1/MIB2PATCHER/core/src/` and the train's own classes in `core/trains/<train>/src/`.
+Each jar has the shared core in `source/MIB2PATCHER/core/src/` and the train's own classes in `core/trains/<train>/src/`.
 The classes in `stubs/` only stand in for firmware types at compile time and are not included in the jar.
 Put a train's `lsd.jxe` in `build/fw/<train>/lsd.jxe` to also check its jar against the firmware (see [TOOLS.md](TOOLS.md#checkrefspy)).
 The build only uses an `lsd.jxe` with the train's firmware id.
