@@ -101,6 +101,11 @@ public abstract class MenuScreen {
     protected void addWidgets(ScreenWidget screen) {
     }
 
+    /** The screen Menu.open shows for this one; a prompt picks one of its two. */
+    MenuScreen target() {
+        return this;
+    }
+
     /** Called before the screen opens: update the row texts here. */
     protected void update() {
     }

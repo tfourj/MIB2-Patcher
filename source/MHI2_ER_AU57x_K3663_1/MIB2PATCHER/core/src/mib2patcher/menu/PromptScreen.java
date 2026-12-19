@@ -12,6 +12,12 @@ import de.audi.tghu.hmi.view.ScreenWidget;
  * it opens, and the rows can change while it shows, e.g. to report progress.
  * While the prompt waits for something, a busy icon turns at the end of the
  * first line, and a greyed status line can stand in for the last line.
+ *
+ * The HMI sizes a row's arrow when it builds the screen and never again, so
+ * a row can't gain its arrow later. The prompt is two screens: this one, whose
+ * confirm row always has the arrow, and a plain one without a confirm row.
+ * Menu.open shows the one that fits, and ask() switches while the prompt
+ * shows when the confirm row comes or goes.
  */
 final class PromptScreen extends MenuScreen {
 
@@ -25,6 +31,10 @@ final class PromptScreen extends MenuScreen {
     private static final int BUSY_X = 79 + 607 - BUSY_SIZE - 12;
     private static final int BUSY_Y = 73 + (60 - BUSY_SIZE) / 2;
 
+    // Whether this screen has the confirm row; the plain screen doesn't
+    private final boolean withConfirm;
+    // The plain screen, null on the plain screen itself
+    private final PromptScreen plain;
     private final Row[] lines = new Row[LINES];
     private Row confirm;
     private Row cancel;
@@ -40,7 +50,18 @@ final class PromptScreen extends MenuScreen {
     private String pendingStatus = null;
 
     PromptScreen(MenuScreen parent) {
+        this(parent, true);
+    }
+
+    private PromptScreen(MenuScreen parent, boolean withConfirm) {
         super("", parent);
+        this.withConfirm = withConfirm;
+        this.plain = withConfirm ? new PromptScreen(parent, false) : null;
+    }
+
+    /** The screen that fits the prompt: the plain one while it has no confirm row. */
+    MenuScreen target() {
+        return this.plain != null && this.pendingConfirm == null ? this.plain : this;
     }
 
     protected void createRows(int terminal) {
@@ -48,8 +69,18 @@ final class PromptScreen extends MenuScreen {
             this.lines[i] = new Row("", null);
             add(this.lines[i]);
         }
-        this.confirm = new Row("", null);
-        add(this.confirm);
+        if (this.withConfirm) {
+            // Always with an action, so the HMI builds the row with its arrow
+            this.confirm = new Row("", new RowAction() {
+                public void pressed(int terminal) {
+                    RowAction action = pendingAction;
+                    if (action != null) {
+                        action.pressed(terminal);
+                    }
+                }
+            });
+            add(this.confirm);
+        }
         this.cancel = new Row("", new RowAction() {
             public void pressed(int terminal) {
                 RowAction action = pendingCancelAction;
@@ -101,6 +132,16 @@ final class PromptScreen extends MenuScreen {
         this.pendingAction = action;
         this.pendingCancel = cancelText;
         apply();
+        if (this.plain == null) {
+            return;
+        }
+        this.plain.ask(title, lines, null, null, cancelText, cancelAction, busy);
+        // A prompt that shows switches to the screen that fits it now
+        MenuScreen showing = Menu.current();
+        MenuScreen target = target();
+        if ((showing == this || showing == this.plain) && showing != target) {
+            Menu.open(target, Menu.terminal());
+        }
     }
 
     /**
@@ -110,10 +151,13 @@ final class PromptScreen extends MenuScreen {
     void setStatus(String status) {
         this.pendingStatus = status;
         apply();
+        if (this.plain != null) {
+            this.plain.setStatus(status);
+        }
     }
 
     private void apply() {
-        if (this.confirm == null) {
+        if (this.cancel == null) {
             return;
         }
         for (int i = 0; i < LINES; i++) {
@@ -122,8 +166,9 @@ final class PromptScreen extends MenuScreen {
             this.lines[i].setEnabled(!status);
             this.lines[i].setText(status ? this.pendingStatus : line);
         }
-        this.confirm.setText(this.pendingConfirm != null ? this.pendingConfirm : "");
-        this.confirm.setAction(this.pendingConfirm != null ? this.pendingAction : null);
+        if (this.confirm != null) {
+            this.confirm.setText(this.pendingConfirm != null ? this.pendingConfirm : "");
+        }
         this.cancel.setText(this.pendingCancel);
     }
 }

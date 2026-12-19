@@ -24,7 +24,7 @@ public final class Row extends SubmenuWidget {
     private static final int[] ARROW_RTL = {8047, 9030, 9031, 9032};
 
     private final int textKey;
-    private RowAction action;
+    private final RowAction action;
     // A knob press on this row that its release completes
     private boolean pressed = false;
 
@@ -56,11 +56,6 @@ public final class Row extends SubmenuWidget {
     public String getText() {
         String text = Texts.get(this.textKey);
         return text != null ? text : super.getText();
-    }
-
-    /** Changes what the knob press does; null makes it a text line. */
-    public void setAction(RowAction action) {
-        this.action = action;
     }
 
     public void keyPressed(KeyEvent e) {

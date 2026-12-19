@@ -236,6 +236,7 @@ public final class Menu {
                 Log.log("menu not ready");
                 return;
             }
+            screen = screen.target();
             menuTerminal = terminal;
             long start = System.currentTimeMillis();
             screen.shown();
@@ -307,6 +308,11 @@ public final class Menu {
         synchronized (screens) {
             return index >= 0 && index < screens.size() ? (MenuScreen) screens.elementAt(index) : null;
         }
+    }
+
+    /** The terminal the menu shows on. */
+    static int terminal() {
+        return menuTerminal;
     }
 
     /** True while a menu screen shows. */
