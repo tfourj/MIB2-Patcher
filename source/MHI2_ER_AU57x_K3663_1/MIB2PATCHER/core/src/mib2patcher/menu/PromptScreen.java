@@ -11,7 +11,7 @@ import de.audi.tghu.hmi.view.ScreenWidget;
  * One screen serves every prompt: ask() sets its title, lines and rows before
  * it opens, and the rows can change while it shows, e.g. to report progress.
  * While the prompt waits for something, a busy icon turns at the end of the
- * first line.
+ * first line, and a greyed status line can stand in for the last line.
  */
 final class PromptScreen extends MenuScreen {
 
@@ -37,6 +37,7 @@ final class PromptScreen extends MenuScreen {
     private String pendingCancel = "Cancel";
     private RowAction pendingCancelAction = null;
     private boolean pendingBusy = false;
+    private String pendingStatus = null;
 
     PromptScreen(MenuScreen parent) {
         super("", parent);
@@ -89,6 +90,7 @@ final class PromptScreen extends MenuScreen {
     void ask(String title, String[] lines, String confirmText, RowAction action, String cancelText,
             RowAction cancelAction, boolean busy) {
         setTitle(title);
+        this.pendingStatus = null;
         this.pendingCancelAction = cancelAction;
         this.pendingBusy = busy;
         if (this.busyIcon != null) {
@@ -101,12 +103,24 @@ final class PromptScreen extends MenuScreen {
         apply();
     }
 
+    /**
+     * Shows a greyed line in place of the last line, e.g. the newest output of
+     * a command, until the next ask(). Runs on the HMI thread.
+     */
+    void setStatus(String status) {
+        this.pendingStatus = status;
+        apply();
+    }
+
     private void apply() {
         if (this.confirm == null) {
             return;
         }
         for (int i = 0; i < LINES; i++) {
-            this.lines[i].setText(i < this.pendingLines.length ? this.pendingLines[i] : "");
+            boolean status = i == LINES - 1 && this.pendingStatus != null;
+            String line = i < this.pendingLines.length ? this.pendingLines[i] : "";
+            this.lines[i].setEnabled(!status);
+            this.lines[i].setText(status ? this.pendingStatus : line);
         }
         this.confirm.setText(this.pendingConfirm != null ? this.pendingConfirm : "");
         this.confirm.setAction(this.pendingConfirm != null ? this.pendingAction : null);
