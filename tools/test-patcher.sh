@@ -141,6 +141,17 @@ check "jar renamed into place, not rewritten" "[ \"\$(ls -i '$JARS/MIB2PATCHER.j
 check "still one block" "[ \"\$(grep -c 'MIB2PATCHER_JAR=' '$LSD')\" = 1 ]"
 check "settings unchanged" "cmp -s '$T/settings.before' '$P/mib2-patcher/settings.conf'"
 
+echo "== same version, another build"
+echo abc1234 > "$CARD/trains/$TRAIN/MIB2PATCHER.jar.commit"
+run "$CARD/patcher.sh" update
+check "another build updates" "grep -q 'another build (unknown -> abc1234)' '$T/out' && grep -q 'done, reboot the MMI' '$T/out'"
+check "build on the unit" "[ \"\$(cat '$APP/eso/mib2-patcher/trains/$TRAIN/MIB2PATCHER.jar.commit')\" = abc1234 ]"
+run "$CARD/patcher.sh" update
+check "same build is no update" "grep -q 'the card has the same version' '$T/out' && grep -q 'on the unit: .* (abc1234)' '$T/out'"
+echo def5678 > "$CARD/trains/$TRAIN/MIB2PATCHER.jar.commit"
+run "$CARD/patcher.sh" update
+check "newer build updates" "grep -q 'another build (abc1234 -> def5678)' '$T/out'"
+
 echo "== cancel"
 touch "$P/mib2-patcher/cancel"
 cp "$APP/eso/mib2-patcher/patcher.sh" "$T/unit-patcher.before"
