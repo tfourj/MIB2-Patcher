@@ -6,7 +6,7 @@ Sources analysed: `/ifs/lsd.jxe` from the unit (sha1 `2be4758b`), `dio_manager`,
 ## Status
 
 **Now the TOUCHCURSOR patch** (see [README.md](README.md)), built from the cursor mode of the diagnostic below.
-The diagnostic jar (TOUCHDIAG) in [`source/MHI2_ER_AU57x_K3663_1/TOUCHCURSOR/diag/`](../../source/MHI2_ER_AU57x_K3663_1/TOUCHCURSOR/diag) stays experimental: it logs what the touchpad sends and has the test modes.
+The diagnostic jar (TOUCHDIAG) in [`source/MHI2_ER_AU57x_K3663_1/TOUCHCURSOR/diag/`](https://github.com/tfourj/MIB2-Patcher/tree/v1/source/MHI2_ER_AU57x_K3663_1/TOUCHCURSOR/diag) on the `v1` branch stays experimental: it logs what the touchpad sends and has the test modes.
 It isn't installed by MIB2-Patcher, and installing TOUCHCURSOR removes it. See [Diagnostic](#diagnostic) for how to run it.
 
 What the patch does differently from TOUCHDIAG 0.4.0's cursor mode:
@@ -163,7 +163,7 @@ Its position is mapped onto the 780 x 468 CarPlay window and sent as a touch: pr
 Keys from the touchpad are swallowed too. Handwriting still goes to the HMI.
 The touchscreen bit is only added when CarPlay starts, so restart CarPlay after creating the flag.
 
-Build (JDK 8, also runs `checkrefs.py` when `build/fw/lsd.jxe` exists):
+Build on the `v1` branch (JDK 8, also runs `checkrefs.py` when `build/fw/lsd.jxe` exists):
 
 ```bash
 JAVA_HOME=/path/to/jdk8 source/MHI2_ER_AU57x_K3663_1/TOUCHCURSOR/diag/build.sh

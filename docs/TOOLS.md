@@ -115,7 +115,7 @@ The `flags` value is printed raw. Transitions with a guard condition show non-ze
 Run it on a patch before it goes on a unit. It exits with status 1 if anything is wrong.
 
 ```bash
-python tools/jxe/checkrefs.py "$JXE" mib2-patcher/patches/MHI2_ER_AU57x_K3663_1/TEL2ACP/TEL2ACP.jar
+python tools/jxe/checkrefs.py "$JXE" mib2-patcher/trains/MHI2_ER_AU57x_K3663_1/MIB2PATCHER.jar
 ```
 
 For each class in the jar it checks that:
@@ -168,8 +168,8 @@ python tools/jxe/mifs.py list path/to/mifs-stage2.img
 
 1. Find the code: `find-int` for a known id, or `grep` in a `dump`.
 2. Read the class with `class`, and its constants with `fields`.
-3. Rewrite the whole class in `source/<train>/<patch>/src/`, changing only what you need. Add stubs for any firmware types it uses to `stubs/` next to it.
-4. Build with `./build.sh <train> <patch>` and run `checkrefs.py` until it reports no problems.
+3. Rewrite the whole class in `source/MIB2PATCHER/core/src/`, or in `core/trains/<train>/src/` if it differs between trains, changing only what you need. Add stubs for any firmware types it uses to `core/stubs/`.
+4. Build with `./build.sh <train>`, which runs `checkrefs.py`, until it reports no problems.
 
 ## J9 ROM format notes
 

@@ -69,24 +69,23 @@ The first install backs up `lsd.sh` to `/mnt/persist/mib2-patcher/backup/lsd.sh`
 |---|---|
 | `mib2-patcher/` | The folder that goes on the SD card: `patcher.sh`, the `command.sh` hook and `install.conf` ([install options](INSTALL-OPTIONS.md)). `update` copies it to the unit, without `install.conf` |
 | `mib2-patcher/trains/<train>/` | `lsd.jxe.id` of the train, and the core jar `MIB2PATCHER.jar` with its `.sha1` and the `.commit` it was built from |
-| `source/<train>/<patch>/` | Java source of the v1 patches (`src/`) and compile-only firmware stubs (`stubs/`), kept for reference |
 | `docs/<patch>/` | README and firmware findings of each v1 patch |
 | `docs/DEVELOPMENT.md` | This guide |
 | `docs/MIGRATION.md` | Moving from 1.4.0 to 2.0.0 |
 | `docs/INSTALL-OPTIONS.md` | Picking modules and hiding the menu with `install.conf` |
 | `docs/images/` | Screenshots of the MMI menu for the README |
 | `docs/CARPLAY2KOMBI/` | Findings on showing CarPlay in the cluster (experimental, not one of the patches) |
-| `source/<train>/CARPLAY2KOMBI/native/` | Experimental C hook that streams CarPlay to the cluster, installed by hand (see its findings) |
-| `source/<train>/TOUCHCURSOR/diag/` | Experimental touchpad diagnostic jar (TOUCHDIAG) and its installer, installed by hand (see the TOUCHCURSOR findings) |
-| `source/MHI2_ER_AU57x_K3663_1/MIB2PATCHER/core/` | MIB2-Patcher v2 core jar (MIB2PATCHER), shared by every train: menu, settings, module registry, kill switch, the Button Remapper, Touchpad Cursor, Keep MMI Navigation and Cluster Song Title modules, the CarPlay hook, and a development installer |
-| `source/MHI2_ER_AU57x_K3663_1/MIB2PATCHER/core/trains/<train>/src/` | The firmware classes of the core that differ between trains |
-| `source/<train>/MIB2PATCHER/diag/` | Experimental v2 menu diagnostic jar (MENUDIAG) and its installer, installed by hand (see the v2 findings) |
+| `source/MIB2PATCHER/core/` | MIB2-Patcher v2 core jar (MIB2PATCHER), shared by every train: menu, settings, module registry, kill switch, the Button Remapper, Touchpad Cursor, Keep MMI Navigation and Cluster Song Title modules, the CarPlay hook, and a development installer |
+| `source/MIB2PATCHER/core/trains/<train>/src/` | The firmware classes of the core that differ between trains |
+| `source/MIB2PATCHER/diag/` | Experimental v2 menu diagnostic jar (MENUDIAG) and its installer, installed by hand (see the v2 findings) |
 | `docs/V2/` | Plan and findings for MIB2-Patcher v2 (settings menu, modules) |
 | `tools/jxe/` | Python tools for reading the firmware, see [TOOLS.md](TOOLS.md) |
 | `tools/test-patcher.sh` | Tests `patcher.sh` against a fake unit |
 | `build.sh` | Builds the core jar of each train and copies it to `mib2-patcher/trains/<train>` |
 | `package.sh` | Packages the SD card zip |
 | `.github/workflows/build.yml` | Builds the SD card zip on every push |
+
+The v1 patches, the CARPLAY2KOMBI hook and TOUCHDIAG are on the [`v1` branch](https://github.com/tfourj/MIB2-Patcher/tree/v1), as released in 1.4.0.
 
 ## Build from source
 
@@ -98,7 +97,7 @@ JAVA_HOME="/path/to/jdk8" ./build.sh
 
 This builds the core jar of every train and copies the jar, its `.sha1` and its `.commit` to `mib2-patcher/trains/<train>/`.
 `./build.sh <train>` builds one train.
-Each jar has the shared core in `source/MHI2_ER_AU57x_K3663_1/MIB2PATCHER/core/src/` and the train's own classes in `core/trains/<train>/src/`.
+Each jar has the shared core in `source/MIB2PATCHER/core/src/` and the train's own classes in `core/trains/<train>/src/`.
 The classes in `stubs/` only stand in for firmware types at compile time and are not included in the jar.
 Put a train's `lsd.jxe` in `build/fw/<train>/lsd.jxe` to also check its jar against the firmware (see [TOOLS.md](TOOLS.md#checkrefspy)).
 The build only uses an `lsd.jxe` with the train's firmware id.

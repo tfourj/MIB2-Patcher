@@ -145,7 +145,7 @@ Nothing on the way into state `246` changes the light again, so TEL stays lit un
 CarPlay opened from the MENU tile or by the phone does not go through `HardKeyManager`, so the light doesn't change there.
 `FocusManager.setActiveApplication(.., 24)` sees every entry, but would mean rebuilding that class too.
 
-This is implemented in [`src/de/audi/tghu/fwhmi/appmgr/HardKeyManager.java`](../../source/MHI2_ER_AU57x_K3663_1/TEL2ACP/src/de/audi/tghu/fwhmi/appmgr/HardKeyManager.java).
+This is implemented in [`src/de/audi/tghu/fwhmi/appmgr/HardKeyManager.java`](https://github.com/tfourj/MIB2-Patcher/blob/v1/source/MHI2_ER_AU57x_K3663_1/TEL2ACP/src/de/audi/tghu/fwhmi/appmgr/HardKeyManager.java).
 
 ### TEL modes and CarPlay Custom
 
