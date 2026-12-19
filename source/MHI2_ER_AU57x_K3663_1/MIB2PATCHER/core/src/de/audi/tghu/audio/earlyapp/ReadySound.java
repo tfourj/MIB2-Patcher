@@ -24,6 +24,10 @@ import mib2patcher.readysound.ReadinessSound;
  * heartbeat connection fades in. While it isn't connected the retry checks every
  * half second and plays as soon as it is, without using up a try.
  *
+ * The firmware's own try at ignition on can come before the native player too;
+ * WelcomeSoundPlayer holds that tone until the player connects. If it never
+ * does, toneDropped() starts the retry again, which waits out the replay lock.
+ *
  * Ported from the v1 READYSOUND patch. It only arms while the Readiness Sound
  * module is on, and logs to the core's log.
  */
@@ -145,6 +149,23 @@ final class ReadySound implements TimerListener {
             amAvailable = available;
         }
         log("audio management " + (available ? "available" : "not available"));
+    }
+
+    /** The tone WelcomeSoundPlayer held back was dropped: tries again while the ignition is on. */
+    static void toneDropped() {
+        try {
+            WelcomeSound welcomeSound;
+            synchronized (LOCK) {
+                if (!clamp15 || sound == null) {
+                    return;
+                }
+                welcomeSound = sound;
+            }
+            log("the tone was dropped, trying again after the replay lock");
+            arm(welcomeSound);
+        } catch (Throwable t) {
+            log("retry after a dropped tone failed: " + t);
+        }
     }
 
     // The firmware's own single try still runs while the module is off
