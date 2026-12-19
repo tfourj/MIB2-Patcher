@@ -32,6 +32,9 @@ VERSION="2.0.0-beta3"
 
 export PATH=:/proc/boot:/sbin:/bin:/usr/bin:/usr/sbin:/net/mmx/bin:/net/mmx/usr/bin:/net/mmx/usr/sbin:/net/mmx/sbin:/net/mmx/mnt/app/armle/bin:/net/mmx/mnt/app/armle/sbin:/net/mmx/mnt/app/armle/usr/bin:/net/mmx/mnt/app/armle/usr/sbin
 export LD_LIBRARY_PATH=/net/mmx/mnt/app/root/lib-target:/net/mmx/mnt/eso/lib:/net/mmx/eso/lib:/net/mmx/mnt/app/usr/lib:/net/mmx/mnt/app/armle/lib:/net/mmx/mnt/app/armle/lib/dll:/net/mmx/mnt/app/armle/usr/lib
+# Started from the menu, the script inherits the HMI's environment, where printf and tr
+# could not start ("cannot execute"). M.I.B.'s GEM scripts drop LD_PRELOAD the same way
+unset LD_PRELOAD
 
 # Folder this script lives in: the copy on the unit, or mib2-patcher on the SD card
 ROOT=$(dirname "$0")
@@ -93,7 +96,8 @@ SHMEM="$UNIT/net/rcc/dev/shmem"
 
 FORCE=0
 TRAIN=""
-CR=$(printf '\r')
+CR=$(printf '\r' 2> /dev/null)
+[ -n "$CR" ] || CR=$(print -n '\r' 2> /dev/null)
 
 mkdir -p "$DATA" 2> /dev/null
 
@@ -108,6 +112,13 @@ if (print -r -- x) > /dev/null 2>&1; then
 else
 	out() { printf '%s\n' "$1"; }
 fi
+
+# Lower case with tr, or with the shell's typeset -l where tr can't run
+lower_case() {
+	lc=$(echo "$1" | tr 'A-Z' 'a-z' 2> /dev/null)
+	[ -n "$lc" ] || { typeset -l lc="$1"; } 2> /dev/null
+	echo "${lc:-$1}"
+}
 
 log() {
 	echo "$*"
@@ -444,7 +455,7 @@ remove_file() {
 # Removed for every v1 patch, installed or not
 remove_v1_files() {
 	for name in $V1_PATCHES; do
-		lower=$(echo "$name" | tr 'A-Z' 'a-z')
+		lower=$(lower_case "$name")
 		remove_file "$JARS/$name.jar"
 		for f in "$PERSIST/${lower}_pending" "$PERSIST/${lower}_loaded" "$PERSIST/${lower}_disabled" \
 			"$PERSIST/${lower}_failed"; do
