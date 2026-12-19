@@ -1,7 +1,7 @@
 # MIB2-Patcher
 
 Mods for the Audi MHI2 MMI, in one jar with a settings menu in the MMI: **SETUP MMI → MIB2-Patcher**, or the MIB2-Patcher soft key at the bottom right of MENU.
-Each module can be turned on and off there, without reinstalling. M.I.B. or SSH is only needed for the first install; later versions install from the menu with any SD card or USB stick.
+Each module can be turned on and off there, without reinstalling. M.I.B. is only needed for the first install; later versions install from the menu with any SD card or USB stick.
 
 | Firmware (train) | MU | Cars | Status |
 |---|---|---|---|
@@ -11,9 +11,8 @@ The installer refuses any other firmware. To get yours added, [open an issue](ht
 
 - The train name and MU version, as M.I.B. shows them (also in the name of the M.I.B. backup folder, e.g. `MU1425-MHI2_ER_AU57x_K3663_1-...`).
 - The car, model year and whether it has CarPlay.
-- `lsd.jxe` of your firmware, as a download link (about 45 MB). It is in an M.I.B. backup, or copy it to the SD card over SSH:
-  `mount -uw /net/mmx/fs/sda0; cp /net/mmx/ifs/lsd.jxe /net/mmx/fs/sda0/`
-- `lsd.sh`, copied the same way from `/net/mmx/mnt/app/eso/hmi/lsd/lsd.sh`.
+- `lsd.jxe` of your firmware, as a download link (about 45 MB). It is in an M.I.B. backup, or [copy it over SSH](docs/DEVELOPMENT.md#copying-the-firmware-files).
+- `lsd.sh`, [copied over SSH](docs/DEVELOPMENT.md#copying-the-firmware-files) the same way.
 
 Send only these files, not the whole M.I.B. backup: it holds the unit's passwords and coding.
 
@@ -27,27 +26,28 @@ Send only these files, not the whole M.I.B. backup: it holds the unit's password
 
 > [!WARNING]
 > MIB2-Patcher was built by reverse engineering one unit's firmware and tested on one car. If something is wrong, the MMI screen software may not start (black screen, no GEM).
-> The [kill switch](#kill-switch) starts the MMI without it. SSH is still the best way to undo things. Use at your own risk.
+> The [kill switch](#kill-switch) starts the MMI without it, and [SSH](docs/DEVELOPMENT.md#installing-over-ssh) gives full access to undo things. Use at your own risk.
 
 ## Requirements
 
 - Audi MHI2 with a supported firmware.
-- [M.I.B.](https://github.com/Mr-MIBonk/M.I.B._More-Incredible-Bash) on an SD card in the **SD1 slot** (`sda0`), with GEM enabled, for the first install unless you install over SSH.
+- [M.I.B.](https://github.com/Mr-MIBonk/M.I.B._More-Incredible-Bash) on an SD card in the **SD1 slot**, with GEM enabled.
   The [MIB Vault wiki](https://mibvault.com/wiki/mhi2-mhi2q-harman-aisin/m-i-b-more-incredible-bash) has a guide for it.
-- SSH access to the unit (recommended, see [Setting up SSH](#setting-up-ssh)).
 
 ## Install
 
-1. Copy the `mib2-patcher` folder to the root of the M.I.B. SD card.
-2. Put the card in SD1 and install, using **one** of these:
-   - **Over SSH**: `on -f rcc /net/mmx/fs/sda0/mib2-patcher/patcher.sh update`
-   - **Without SSH**: copy `mib2-patcher/command.sh` to `mod/command.sh` on the card and run it with GEM → M.I.B. → individual script,
-     or run the M.I.B. installation again (software update from the SD card). Delete `mod/command.sh` afterwards.
-3. Reboot the MMI (GEM → M.I.B. → Reboot).
-4. Open **SETUP MMI → MIB2-Patcher → Modules** and set up the modules.
+1. Download `MIB2-Patcher-v<version>.zip` from [Releases](https://github.com/tfourj/MIB2-Patcher/releases) and unzip it to the root of the M.I.B. SD card.
+   It adds the `mib2-patcher` folder and `mod/command.sh`.
+2. Optional: to install only some modules or hide the menu, edit `mib2-patcher/install.conf`, see [Install options](docs/INSTALL-OPTIONS.md).
+3. Put the card in SD1 and run **GEM → M.I.B. → individual script**. The output ends with `done, reboot the MMI to activate`.
+   Running the M.I.B. installation again (software update from the SD card) works too.
+4. Reboot the MMI: hold MENU, the knob and the top right button until the screen goes off.
+5. Open **SETUP MMI → MIB2-Patcher → Modules** and set up the modules.
 
-`update` copies MIB2-Patcher to `/mnt/app/eso/mib2-patcher` on the unit and installs it from there, so the SD card isn't needed after that.
-Button Remapper and Touchpad Cursor are on after the install, Keep MMI Navigation and Readiness Sound are off.
+Delete `mod/command.sh` from the card afterwards, or M.I.B. runs it again at its next run.
+MIB2-Patcher keeps a copy of itself on the unit, so the SD card isn't needed after that.
+Button Remapper and Touchpad Cursor are on after the install, the other modules are off.
+Developers can also [install over SSH](docs/DEVELOPMENT.md#installing-over-ssh).
 
 ## The menu
 
@@ -92,16 +92,18 @@ A module screen says when a change works: at once, after CarPlay reconnects, or 
 3. When it finishes, pick **Reboot now**, or **Exit without reboot** and reboot the MMI later.
 
 The logs of the run are saved to the card, see [Logs](#logs). If the update fails, the screen shows their folder.
+If `install.conf` on the card has [install options](docs/INSTALL-OPTIONS.md), the update applies them.
 An update keeps the settings. The previous version stays in `/mnt/app/eso/mib2-patcher.old` until the next update.
 
 ## Moving from v1
 
-Update as above, from GEM → MIB2_Patcher → **Update from SD card**, M.I.B. or SSH. The update turns on the modules of the v1 patches you installed,
+Update from GEM → MIB2_Patcher → **Update from SD card**, or with M.I.B. as in [Install](#install). The update turns on the modules of the v1 patches you installed,
 copies their settings and removes the v1 patches and GEM screens. See [Moving from 1.4.0 to 2.0.0](docs/MIGRATION.md) for the steps and where each setting went.
 
 ## Uninstall
 
-**SETUP MMI → MIB2-Patcher → Update / Uninstall → Uninstall**, or `on -f rcc /net/mmx/mnt/app/eso/mib2-patcher/patcher.sh uninstall` over SSH. Reboot afterwards: the menu offers **Reboot now**.
+**SETUP MMI → MIB2-Patcher → Update / Uninstall → Uninstall**. Reboot afterwards: the menu offers **Reboot now**.
+With the menu hidden, uninstall [with M.I.B.](docs/INSTALL-OPTIONS.md#without-the-menu).
 This removes MIB2-Patcher, its `lsd.sh` block and its settings from the unit. The logs stay in `/mnt/persist/mib2-patcher`.
 
 ## Safeguards
@@ -116,7 +118,7 @@ An empty file named `mib2-patcher.disable` in the root of an SD card or USB stic
 - At an MMI start, `lsd.sh` waits up to 5 s for a card and then doesn't load the jar. The MMI starts as stock.
 - If the card comes in later, every module goes back to stock behaviour while it is in.
 
-**If the screen stays black after installing:** put a card with `mib2-patcher.disable` in, restart the MMI, then uninstall from the menu or over SSH.
+**If the screen stays black after installing:** put a card with `mib2-patcher.disable` in, restart the MMI, then uninstall from the menu or with M.I.B.
 Keep the logs ([Save logs to SD card](#logs)), they show what happened. **Debug → Kill switch** is ticked while a card with the file is in.
 
 **What the installer changes on the unit:**
@@ -140,20 +142,9 @@ Keep the logs ([Save logs to SD card](#logs)), they show what happened. **Debug 
   The date is the one the MMI shows, the number counts up from `001` each day. Please attach them when reporting a problem.
 - **Update / Uninstall** in the menu saves the same folder after every run.
 
-## Setting up SSH
-
-No cable is needed if the car has a Wi-Fi hotspot (the A6 C7 these were built on does).
-
-1. Turn on the car's Wi-Fi hotspot in the MMI settings and connect your laptop to it.
-2. Turn on SSH with M.I.B. (its `sshd` mod). The [M.I.B. guide on MIB Vault](https://mibvault.com/wiki/mhi2-mhi2q-harman-aisin/m-i-b-more-incredible-bash) has the menu entry and the login details.
-3. Connect with `ssh root@10.173.189.1` (the MMI's hotspot address on the MU1425 unit).
-   If the laptop refuses the MMI's old key type, add `-o HostKeyAlgorithms=+ssh-rsa`.
-
-Without a hotspot, a USB-to-Ethernet adapter in the car's USB port works too. Check the [M.I.B. guide](https://mibvault.com/wiki/mhi2-mhi2q-harman-aisin/m-i-b-more-incredible-bash) for supported adapters.
-
 ## Development
 
-The `patcher.sh` commands, building, packaging and adding trains are in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
+Installing over SSH, the `patcher.sh` commands, building, packaging and adding trains are in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
 ## License
 

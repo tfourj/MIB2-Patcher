@@ -1,6 +1,37 @@
 # Development
 
-How MIB2-Patcher is built, packaged and extended. For installing and using it, see the [main README](../README.md).
+How MIB2-Patcher is installed over SSH, built, packaged and extended. For installing it with M.I.B. and using it, see the [main README](../README.md).
+
+## Installing over SSH
+
+### Setting up SSH
+
+No cable is needed if the car has a Wi-Fi hotspot (the A6 C7 these were built on does).
+
+1. Turn on the car's Wi-Fi hotspot in the MMI settings and connect your laptop to it.
+2. Turn on SSH with M.I.B. (its `sshd` mod). The [M.I.B. guide on MIB Vault](https://mibvault.com/wiki/mhi2-mhi2q-harman-aisin/m-i-b-more-incredible-bash) has the menu entry and the login details.
+3. Connect with `ssh root@10.173.189.1` (the MMI's hotspot address on the MU1425 unit).
+   If the laptop refuses the MMI's old key type, add `-o HostKeyAlgorithms=+ssh-rsa`.
+
+Without a hotspot, a USB-to-Ethernet adapter in the car's USB port works too. Check the [M.I.B. guide](https://mibvault.com/wiki/mhi2-mhi2q-harman-aisin/m-i-b-more-incredible-bash) for supported adapters.
+
+### Installing
+
+1. Copy the `mib2-patcher` folder to the root of an SD card and put it in SD1. `mod/command.sh` isn't needed.
+2. Run `on -f rcc /net/mmx/fs/sda0/mib2-patcher/patcher.sh update`. It ends with `done, reboot the MMI to activate`.
+3. Reboot the MMI.
+
+`update` copies MIB2-Patcher to `/mnt/app/eso/mib2-patcher` on the unit and installs it from there.
+To uninstall: `on -f rcc /net/mmx/mnt/app/eso/mib2-patcher/patcher.sh uninstall`. The other commands are below.
+
+### Copying the firmware files
+
+To add a firmware, copy its `lsd.jxe` and `lsd.sh` to the SD card in SD1:
+
+```sh
+mount -uw /net/mmx/fs/sda0
+cp /net/mmx/ifs/lsd.jxe /net/mmx/mnt/app/eso/hmi/lsd/lsd.sh /net/mmx/fs/sda0/
+```
 
 ## patcher.sh
 
