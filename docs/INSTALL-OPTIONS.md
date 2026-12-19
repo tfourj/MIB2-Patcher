@@ -5,11 +5,19 @@ For the install itself, see the [main README](../README.md#install).
 
 ## Setting it up
 
-Open `mib2-patcher/install.conf` on the card in a text editor and remove the `#` in front of the lines you want:
+Open `mib2-patcher/install.conf` on the card in a text editor and remove the `#` in front of the lines you want.
+
+Only the Readiness Sound, without the menu:
 
 ```text
 modules=readysound
 menu=off
+```
+
+Button Remapper and Touchpad Cursor, with the menu. To add more modules, put their ids on the same line, separated by spaces:
+
+```text
+modules=buttons touchcursor
 ```
 
 | Line | Does |
