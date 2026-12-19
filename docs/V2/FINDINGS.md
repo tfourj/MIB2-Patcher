@@ -184,6 +184,8 @@ From `audi.dis`, not tried in the car yet.
   the bottom right one (`KEY_SK_SE`, 12) for 2.5 s saves a screenshot (`ScreenShotManager.doScreenShot`) as
   `Screen_<number>...png`, with the MMI's date and time and the unit's time, in the first of `/fs/sda0`, `/fs/sdb0`, `/fs/usb0`, `/fs/usb1` and `/tmp` that
   exists (`screenshot.dirs`). It works on production builds too.
+- `ScreenShotManager.doScreenShot` saves with `HMIService.takeScreenshot(terminal, path)` to `ErrorDumpDir`, which lsd.sh
+  sets to `$LOGFILES_DIR/` (fallback `/mnt/ota/system/logs`), then shows popup 0 of bundle 1 with system choice 85 at 3.
 
 ## Not verified
 

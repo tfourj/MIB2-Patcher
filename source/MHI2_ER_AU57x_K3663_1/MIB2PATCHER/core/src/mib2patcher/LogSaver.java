@@ -94,7 +94,7 @@ public final class LogSaver implements Runnable {
     }
 
     // The first card with a mib2-patcher folder, else the first card that is in: its folder exists and can be listed
-    private static String findCard() {
+    static String findCard() {
         for (int i = 0; i < Patcher.CARDS.length; i++) {
             if (new File(Patcher.CARDS[i] + "/mib2-patcher").isDirectory()) {
                 return Patcher.CARDS[i];
@@ -157,7 +157,7 @@ public final class LogSaver implements Runnable {
         }
     }
 
-    private static void exec(String command) {
+    static void exec(String command) {
         try {
             Runtime.getRuntime().exec(new String[] {"/bin/sh", "-c", command}).waitFor();
         } catch (Throwable t) {
