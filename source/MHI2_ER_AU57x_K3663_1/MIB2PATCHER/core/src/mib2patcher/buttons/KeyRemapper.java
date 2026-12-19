@@ -10,6 +10,7 @@ import de.audi.atip.hmi.event.WheelButtonEvent;
 import de.esolutions.fw.util.commons.job.Job;
 import mib2patcher.Log;
 import mib2patcher.Patcher;
+import mib2patcher.Screenshot;
 import mib2patcher.carplay.CarPlayListener;
 
 /**
@@ -257,6 +258,9 @@ public final class KeyRemapper {
                 return CarPlay.open(MAIN_TERMINAL, lightTel);
             case Function.PLAY_PAUSE:
                 return playPause(event);
+            case Function.SCREENSHOT:
+                Screenshot.take(MAIN_TERMINAL);
+                return true;
             default:
                 int ui = Function.carPlayScreen(function);
                 return ui != 0 && CarPlay.openScreen(MAIN_TERMINAL, ui, lightTel);

@@ -41,7 +41,7 @@ The installer copies the value into `settings.conf`.
 ## Button remapper
 
 One module, **Button Remapper** (`buttons`), replaces JOKERBTN and TEL2ACP.
-Every button row has the same functions: Stock, Nothing, Previous song, Next song, Mute, Radio, Media, Phone, Nav, MENU, BACK, Nav announcement, CarPlay, the CarPlay Home, Phone, Maps, Music and Now Playing screens, and Play / Pause. Play / Pause pauses or plays the iPhone while CarPlay is connected, and sends Mute otherwise.
+Every button row has the same functions: Stock, Nothing, Previous song, Next song, Mute, Radio, Media, Phone, Nav, MENU, BACK, Nav announcement, CarPlay, the CarPlay Home, Phone, Maps, Music and Now Playing screens, Play / Pause and Screenshot. Play / Pause pauses or plays the iPhone while CarPlay is connected, and sends Mute otherwise. Screenshot saves the main screen to `mib2-patcher/screenshots/<date>-<number>.png` on the SD card, or to the firmware's own screenshot folder (`ErrorDumpDir`) when no card is in.
 
 ```text
 Steering wheel

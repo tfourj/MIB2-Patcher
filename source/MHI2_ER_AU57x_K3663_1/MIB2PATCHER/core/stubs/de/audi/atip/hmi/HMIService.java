@@ -22,5 +22,7 @@ public interface HMIService {
 
     void removePopup(int bundle, int popupId);
 
+    void takeScreenshot(int terminalId, String path);
+
     HMIModel getModel(int id);
 }
