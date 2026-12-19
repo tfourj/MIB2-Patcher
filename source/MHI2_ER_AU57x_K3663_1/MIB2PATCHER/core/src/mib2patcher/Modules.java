@@ -35,13 +35,16 @@ public final class Modules {
         return null;
     }
 
-    /** Tells every module that the kill switch changed. Never throws. */
-    static void killSwitchChanged() {
+    /**
+     * Tells every module that the kill switch, the SD card or Run MIB2-Patcher
+     * only when SD card inserted changed. Never throws.
+     */
+    static void runStateChanged() {
         for (int i = 0; i < ALL.length; i++) {
             try {
                 ALL[i].changed();
             } catch (Throwable t) {
-                Log.log("module " + ALL[i].getId() + " did not follow the kill switch", t);
+                Log.log("module " + ALL[i].getId() + " did not follow the kill switch or sd card", t);
             }
         }
     }

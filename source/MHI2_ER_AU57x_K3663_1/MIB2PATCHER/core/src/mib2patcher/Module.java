@@ -59,12 +59,15 @@ public abstract class Module {
         return NO_OPTIONS;
     }
 
-    /** True if the module is switched on and the kill switch is off. */
+    /**
+     * True if the module is switched on, the kill switch is off and Run
+     * MIB2-Patcher only when SD card inserted allows it.
+     */
     public final boolean isOn() {
-        return isSwitchedOn() && !KillSwitch.isActive();
+        return isSwitchedOn() && !KillSwitch.isActive() && SdCard.allowsModules();
     }
 
-    /** The menu switch, whatever the kill switch says. */
+    /** The menu switch, whatever the kill switch and the SD card say. */
     public final boolean isSwitchedOn() {
         return Settings.isOn(this.id + ".enabled", this.defaultOn);
     }
@@ -79,7 +82,7 @@ public abstract class Module {
         changed();
     }
 
-    /** Called after the switch, an option or the kill switch changed. */
+    /** Called after the switch, an option, the kill switch or the SD card changed. */
     protected void changed() {
     }
 }
