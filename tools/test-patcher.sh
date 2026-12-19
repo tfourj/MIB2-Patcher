@@ -108,6 +108,7 @@ check "no v1 lines left" "! grep -q '#JOKERBTN\|#TEL2ACP\|#TOUCHCURSOR\|#NAVIGNO
 check "stock lines kept" "[ \"\$(grep -v '#MIB2PATCHER' '$LSD')\" = \"\$(cat '$T/stock.sh')\" ]"
 check "lsd.sh parses" "sh -n '$LSD'"
 check "jar installed" "cmp -s '$JARS/MIB2PATCHER.jar' '$CARD/trains/$TRAIN/MIB2PATCHER.jar'"
+check "no staged jar left" "[ ! -e '$JARS/MIB2PATCHER.jar.new' ]"
 check "v1 jars removed" "! ls '$JARS' | grep -q -v MIB2PATCHER"
 check "v1 GEM screens removed" "[ -z \"\$(ls '$ENG')\" ]"
 check "v1 flags and settings removed" "! ls '$P' | grep -q 'pending\|jokerbtn\|tel2acp\|touchcursor'"
@@ -133,10 +134,36 @@ echo "== update again"
 cp "$P/mib2-patcher/settings.conf" "$T/settings.before"
 run "$CARD/patcher.sh" update
 check "same version is no update" "grep -q 'the card has the same version' '$T/out'"
+jar_inode=$(ls -i "$JARS/MIB2PATCHER.jar" | awk '{print $1}')
 run "$CARD/patcher.sh" update-force
 check "update-force finishes" "grep -q 'done, reboot the MMI' '$T/out'"
+check "jar renamed into place, not rewritten" "[ \"\$(ls -i '$JARS/MIB2PATCHER.jar' | awk '{print \$1}')\" != '$jar_inode' ]"
 check "still one block" "[ \"\$(grep -c 'MIB2PATCHER_JAR=' '$LSD')\" = 1 ]"
 check "settings unchanged" "cmp -s '$T/settings.before' '$P/mib2-patcher/settings.conf'"
+
+echo "== same version, another build"
+echo abc1234 > "$CARD/trains/$TRAIN/MIB2PATCHER.jar.commit"
+run "$CARD/patcher.sh" update
+check "another build updates" "grep -q 'another build (unknown -> abc1234)' '$T/out' && grep -q 'done, reboot the MMI' '$T/out'"
+check "build on the unit" "[ \"\$(cat '$APP/eso/mib2-patcher/trains/$TRAIN/MIB2PATCHER.jar.commit')\" = abc1234 ]"
+run "$CARD/patcher.sh" update
+check "same build is no update" "grep -q 'the card has the same version' '$T/out' && grep -q 'on the unit: .* (abc1234)' '$T/out'"
+echo def5678 > "$CARD/trains/$TRAIN/MIB2PATCHER.jar.commit"
+run "$CARD/patcher.sh" update
+check "newer build updates" "grep -q 'another build (abc1234 -> def5678)' '$T/out'"
+
+echo "== cancel"
+touch "$P/mib2-patcher/cancel"
+cp "$APP/eso/mib2-patcher/patcher.sh" "$T/unit-patcher.before"
+run "$CARD/patcher.sh" update-force
+code=$?
+check "cancelled update exits 130" "[ $code = 130 ]"
+check "cancelled update says so" "grep -q 'cancelled, nothing changed' '$T/out'"
+check "cancel leaves the unit copy" "cmp -s '$T/unit-patcher.before' '$APP/eso/mib2-patcher/patcher.sh'"
+check "cancel leaves no staged copy" "[ ! -e '$APP/eso/mib2-patcher.new' ]"
+check "cancel file removed" "[ ! -e '$P/mib2-patcher/cancel' ]"
+run "$CARD/patcher.sh" update-force
+check "update works after a cancel" "grep -q 'done, reboot the MMI' '$T/out'"
 
 echo "== status from the card"
 run "$CARD/patcher.sh" status

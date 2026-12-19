@@ -22,7 +22,7 @@ Send only these files, not the whole M.I.B. backup: it holds the unit's password
 | [Button Remapper](docs/V2/PLAN.md#button-remapper) | Sets the steering wheel and center console buttons to other functions, with separate settings while CarPlay shows. Can reverse the wheels and the MMI knob, and save screenshots to the SD card | ✅ Tested |
 | [Touchpad Cursor](docs/V2/PLAN.md#touchpad-cursor) | The MMI touchpad moves a cursor in CarPlay, a tap or a knob press clicks where it is | ✅ Tested |
 | [Keep MMI Navigation](docs/V2/PLAN.md#other-modules) | The MMI route guidance keeps running when a CarPlay app starts navigating | ✅ Tested |
-| [Cluster Song Title](docs/V2/PLAN.md#other-modules) | The cluster's CarPlay media tab shows the song title instead of "Media", the rows without "Track:", "Artist:" and "Album:" | 🧪 Not tested yet |
+| [Cluster Song Title](docs/V2/PLAN.md#other-modules) | The cluster's CarPlay media tab shows the song title instead of "Media", the rows without "Track:", "Artist:" and "Album:" | ✅ Tested |
 | [Readiness Sound](docs/V2/PLAN.md#other-modules) | The vehicle readiness sound plays at ignition on and when the MMI starts, also without the adaptation | ✅ Tested |
 
 > [!WARNING]
@@ -84,8 +84,11 @@ A module screen says when a change works: at once, after CarPlay reconnects, or 
 
 1. Copy the new `mib2-patcher` folder to the root of an SD card or USB stick. It doesn't need M.I.B. on it.
 2. Put it in SD1, SD2 or the USB port and open **SETUP MMI → MIB2-Patcher → Update / Uninstall → Check for updates**.
-   It shows the installed version and the one on the card, and updates when the card's is newer.
+   It shows the installed version and the one on the card, and updates when the card's is newer,
+   or when it's the same version from another build (the commit in brackets).
    **Force update from SD card** installs the card's version anyway, for example to repair the copy on the unit.
+   While it runs, a greyed line shows what it's doing, and only the knob and the volume work.
+   **Cancel** stops it while it still copies, and nothing on the unit changes.
 3. When it finishes, pick **Reboot now**, or **Exit without reboot** and reboot the MMI later.
 
 The logs of the run are saved to the card, see [Logs](#logs). If the update fails, the screen shows their folder.

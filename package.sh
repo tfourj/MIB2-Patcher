@@ -21,9 +21,10 @@ mkdir -p "$STAGE/mod"
 git archive --format=tar HEAD mib2-patcher | tar -x -C "$STAGE"
 git show HEAD:mib2-patcher/command.sh > "$STAGE/mod/command.sh"
 
-# The installer refuses a jar that doesn't match its .sha1, and a train without its lsd.jxe.id
+# The installer refuses a jar that doesn't match its .sha1, and a train without its lsd.jxe.id.
+# The .commit lets update tell two builds of the same version apart
 for train in "$STAGE"/mib2-patcher/trains/*/; do
-    for f in MIB2PATCHER.jar MIB2PATCHER.jar.sha1 lsd.jxe.id; do
+    for f in MIB2PATCHER.jar MIB2PATCHER.jar.sha1 MIB2PATCHER.jar.commit lsd.jxe.id; do
         [ -f "$train$f" ] || { echo "error: ${train#$STAGE/}$f is missing" >&2; exit 1; }
     done
 done

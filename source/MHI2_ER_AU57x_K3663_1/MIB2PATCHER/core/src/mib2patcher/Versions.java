@@ -11,10 +11,14 @@ import java.io.InputStreamReader;
  *
  * Both versions are the VERSION="x.y.z" line of their patcher.sh, the same
  * line the patcher reads. A pre-release adds a suffix, like 2.0.0-beta1.
+ * The build is the commit the jar was built from, in
+ * trains/<train>/MIB2PATCHER.jar.commit; with the same version, another
+ * build still updates, as patcher.sh decides.
  */
 public final class Versions {
 
     private static final String SCRIPT = "patcher.sh";
+    private static final String BUILD = "MIB2PATCHER.jar.commit";
 
     private Versions() {
     }
@@ -38,6 +42,30 @@ public final class Versions {
             }
         }
         return null;
+    }
+
+    /** The commit the installed jar was built from, or null. */
+    public static String installedBuild() {
+        return readBuild(installedScript());
+    }
+
+    /**
+     * The commit the jar next to a patcher.sh was built from, for the
+     * installed train, or null.
+     */
+    public static String readBuild(String script) {
+        if (script == null) {
+            return null;
+        }
+        String train = firstLine(Patcher.UNIT_DIR + "/train");
+        String dir = script.substring(0, script.length() - SCRIPT.length());
+        return train == null ? null : firstLine(dir + "trains/" + train + "/" + BUILD);
+    }
+
+    /** True if the card has another build of the same version, so update installs it. */
+    public static boolean isOtherBuild(String card, String cardBuild, String installed, String installedBuild) {
+        return card != null && installed != null && !isNewer(card, installed) && !isNewer(installed, card)
+                && cardBuild != null && !cardBuild.equals(installedBuild);
     }
 
     /** The name of the card a path is on, e.g. "SD1", or the path. */
@@ -75,6 +103,21 @@ public final class Versions {
             Log.log("version of " + script + " not read", t);
         }
         return null;
+    }
+
+    // The first line of a file, trimmed, or null if it has none
+    private static String firstLine(String path) {
+        try {
+            BufferedReader in = new BufferedReader(new InputStreamReader(new FileInputStream(path), "ISO-8859-1"));
+            try {
+                String line = in.readLine();
+                return line == null || line.trim().length() == 0 ? null : line.trim();
+            } finally {
+                in.close();
+            }
+        } catch (Throwable t) {
+            return null;
+        }
     }
 
     /**

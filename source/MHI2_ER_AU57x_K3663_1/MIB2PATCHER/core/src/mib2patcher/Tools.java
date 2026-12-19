@@ -14,8 +14,10 @@ import de.audi.atip.hmi.event.KeyEvent;
  * the event its KEY_SET_BACK hard key ends up as.
  * Restart CarPlay switches the USB power of the media connector off and on
  * with the firmware's own scripts, the same as unplugging the phone.
- * Reboot asks the RCC to restart the whole unit, as M.I.B.'s reboot app does
- * on MHI2 (on -f rcc /usr/apps/mib2_ioc_flash reboot).
+ * Reboot asks the firmware's power manager to restart the unit
+ * (IPowerManager.rebootSystem, as the red engineering menu's import does). The
+ * RCC's mib2_ioc_flash reboot, which M.I.B. uses, switched the MMI off and it
+ * did not come back.
  *
  * Each returns a line for the screen. None throws.
  */
@@ -35,8 +37,9 @@ public final class Tools {
             + "/bin/sh /etc/scripts/disable_usb_pwr_0.sh > /dev/null 2>&1; "
             + "sleep 3; "
             + "/bin/sh /etc/scripts/enable_usb_pwr_0.sh > /dev/null 2>&1";
-    private static final String REBOOT = "sync; PATH=/proc/boot:/sbin:/bin:/usr/bin:/usr/sbin:$PATH; "
-            + "on -f rcc /usr/apps/mib2_ioc_flash reboot";
+    private static final String SYNC = "PATH=/proc/boot:/sbin:/bin:/usr/bin:/usr/sbin:$PATH; sync";
+    // How long the unit has to go down before the screen says it didn't
+    private static final long REBOOT_WAIT_MS = 30000;
     // Ignore presses while a restart runs (power off, 3 s, power on, phone reconnects)
     private static final long RESTART_LOCK_MS = 15000;
 
@@ -105,16 +108,22 @@ public final class Tools {
     }
 
     /**
-     * Reboots the unit. Blocks, so not on the HMI thread. Returns null when the
-     * reboot started, else a line for the screen.
+     * Reboots the unit. Blocks until it goes down, so not on the HMI thread.
+     * Returns a line for the screen if it did not go down within 30 s.
      */
     public static String reboot() {
         try {
             Log.log("reboot requested");
-            Process p = Runtime.getRuntime().exec(new String[] {"/bin/sh", "-c", REBOOT});
-            int exit = p.waitFor();
-            Log.log("reboot command finished with exit code " + exit);
-            return exit == 0 ? null : "Reboot failed (exit code " + exit + ")";
+            IFrameworkAccess framework = Patcher.framework();
+            if (framework == null) {
+                return "Reboot failed";
+            }
+            Runtime.getRuntime().exec(new String[] {"/bin/sh", "-c", SYNC}).waitFor();
+            framework.getPowerMgr().rebootSystem();
+            Log.log("reboot asked from the power manager");
+            Thread.sleep(REBOOT_WAIT_MS);
+            Log.log("still running " + REBOOT_WAIT_MS / 1000 + " s after the reboot request");
+            return "The MMI did not restart";
         } catch (Throwable t) {
             Log.log("reboot failed", t);
             return "Reboot failed";

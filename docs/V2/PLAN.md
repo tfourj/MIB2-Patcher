@@ -28,11 +28,15 @@ MIB2-Patcher
 
 Every Update / Uninstall action asks first:
 
-- **Update:** "Installed 2.0.0, on the card 2.0.1", the modules that change, then Update or Cancel.
+- **Update:** "Installed 2.0.0, on the card 2.0.1", the modules that change, then Update or Cancel. Each version shows the commit its jar was built from (`MIB2PATCHER.jar.commit`); the same version from another build also offers Update.
 - **Force update:** the same, with a note when the card has the same or an older version.
 - **Uninstall:** "Removes MIB2-Patcher 2.0.0 and all settings", then Uninstall or Cancel.
 
-Afterwards the logs are saved to the card as with Save logs, and the screen shows the result. A run that finished offers **Reboot now** (the RCC restarts the unit, as M.I.B.'s reboot app does) and **Exit without reboot**; a failed one shows where the logs are.
+While `patcher.sh` runs, a greyed line shows its newest output and only the knob and the volume work. **Cancel** writes `cancel` in the data folder: the update checks it while it copies to the staging folder and before it swaps anything in, then stops with exit code 130 and nothing changed. Later it finishes first. The jar is copied next to the running one and renamed over it, so the HMI keeps reading the old file.
+
+Afterwards the logs are saved to the card as with Save logs, and the screen shows the result. A run that finished offers **Reboot now** (the firmware's power manager restarts the unit, `IPowerManager.rebootSystem`) and **Exit without reboot**; a failed one shows where the logs are.
+
+While a menu screen shows, CarPlay can't take the screen when the phone connects (`SWITCH_TO_TERMINAL_MODE` is dropped). A key set to CarPlay still opens it.
 The actions run the existing `patcher.sh` on the RCC (`on -f rcc`). The card gets a plain `mib2-patcher/VERSION` file for the version check.
 
 **Back row:** off by default. With `menu.back_row=on` in the installer config, every menu screen ends with a Back row, for cars whose BACK key does not reach the menu.

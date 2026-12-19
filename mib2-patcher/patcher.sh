@@ -11,6 +11,7 @@
 # Usage: patcher.sh [-force] <action> [<action>...]
 #   update        copy MIB2-Patcher to the unit if the card has a newer version, then install it
 #   update-force  the same, also when the card has the same or an older version
+#                 (update also runs for the same version when the card's jar is another build)
 #   install       install the jar from the copy on the unit (removes the v1 patches first)
 #   uninstall     remove the jar, the lsd.sh block, the settings and the copy on the unit
 #   status        show the version, the firmware and what is installed
@@ -23,7 +24,8 @@
 # Runs on the MMI (QNX). The first update needs the M.I.B. launcher hook
 # (mod/command.sh) or SSH. After that, SETUP MMI -> MIB2-Patcher -> Update / Uninstall
 # runs it. Run from the card, every action except update and update-force is passed
-# on to the copy on the unit.
+# on to the copy on the unit. The menu's Cancel stops an update while it still copies
+# (exit code 130, nothing changed).
 #
 # The kill switch: an mib2-patcher.disable file on an SD card or USB stick keeps
 # lsd.sh from loading the jar at the next MMI start.
@@ -32,6 +34,9 @@ VERSION="2.0.0-beta3"
 
 export PATH=:/proc/boot:/sbin:/bin:/usr/bin:/usr/sbin:/net/mmx/bin:/net/mmx/usr/bin:/net/mmx/usr/sbin:/net/mmx/sbin:/net/mmx/mnt/app/armle/bin:/net/mmx/mnt/app/armle/sbin:/net/mmx/mnt/app/armle/usr/bin:/net/mmx/mnt/app/armle/usr/sbin
 export LD_LIBRARY_PATH=/net/mmx/mnt/app/root/lib-target:/net/mmx/mnt/eso/lib:/net/mmx/eso/lib:/net/mmx/mnt/app/usr/lib:/net/mmx/mnt/app/armle/lib:/net/mmx/mnt/app/armle/lib/dll:/net/mmx/mnt/app/armle/usr/lib
+# Started from the menu, the script inherits the HMI's environment, where printf and tr
+# could not start ("cannot execute"). M.I.B.'s GEM scripts drop LD_PRELOAD the same way
+unset LD_PRELOAD
 
 # Folder this script lives in: the copy on the unit, or mib2-patcher on the SD card
 ROOT=$(dirname "$0")
@@ -93,7 +98,8 @@ SHMEM="$UNIT/net/rcc/dev/shmem"
 
 FORCE=0
 TRAIN=""
-CR=$(printf '\r')
+CR=$(printf '\r' 2> /dev/null)
+[ -n "$CR" ] || CR=$(print -n '\r' 2> /dev/null)
 
 mkdir -p "$DATA" 2> /dev/null
 
@@ -108,6 +114,13 @@ if (print -r -- x) > /dev/null 2>&1; then
 else
 	out() { printf '%s\n' "$1"; }
 fi
+
+# Lower case with tr, or with the shell's typeset -l where tr can't run
+lower_case() {
+	lc=$(echo "$1" | tr 'A-Z' 'a-z' 2> /dev/null)
+	[ -n "$lc" ] || { typeset -l lc="$1"; } 2> /dev/null
+	echo "${lc:-$1}"
+}
 
 log() {
 	echo "$*"
@@ -171,6 +184,11 @@ rotate_logs() {
 }
 
 # Prints the VERSION="..." of a patcher.sh, nothing if there is none
+# The commit a copy's jar was built from (trains/<train>/MIB2PATCHER.jar.commit), empty if it has none
+read_build() {
+	[ -n "$2" ] && cat "$1/$TRAINS_DIR/$2/$JAR_NAME.commit" 2> /dev/null
+}
+
 read_version() {
 	[ -f "$1" ] || return 1
 	while IFS= read -r l || [ -n "$l" ]; do
@@ -444,7 +462,7 @@ remove_file() {
 # Removed for every v1 patch, installed or not
 remove_v1_files() {
 	for name in $V1_PATCHES; do
-		lower=$(echo "$name" | tr 'A-Z' 'a-z')
+		lower=$(lower_case "$name")
 		remove_file "$JARS/$name.jar"
 		for f in "$PERSIST/${lower}_pending" "$PERSIST/${lower}_loaded" "$PERSIST/${lower}_disabled" \
 			"$PERSIST/${lower}_failed"; do
@@ -587,11 +605,34 @@ stage_copy() {
 		update_step $run_on /bin/sh -c 'echo "$1" > "$2/train"' sh "$TRAIN" "$stage"
 }
 
+# The menu's Cancel writes this file. The update checks it while it copies to the unit and
+# before it swaps anything in, so a cancelled update changes nothing. Once the swap starts,
+# the update finishes
+CANCEL_FILE="$DATA/cancel"
+EXIT_CANCELLED=130
+CANCELLED=0
+
+cancelled() {
+	[ "$CANCELLED" = 1 ] && return 0
+	[ -f "$CANCEL_FILE" ] || return 1
+	CANCELLED=1
+}
+
+# Ends a cancelled update: removes the staged copy, the unit is as it was
+stop_cancelled() {
+	rm -rf "$stage" 2> /dev/null || on -f mmx rm -rf "$stage" 2> /dev/null
+	rm -f "$CANCEL_FILE" 2> /dev/null
+	mount_ro
+	log "cancelled, nothing changed"
+	exit $EXIT_CANCELLED
+}
+
 # Copies folder $1 to $2 file by file, on $run_on. The glob skips hidden files, like
 # the ._ files macOS writes next to every file on a FAT card, which cp -r can't read
 copy_tree() {
 	update_step $run_on mkdir -p "$2" || return 1
 	for f in "$1"/*; do
+		cancelled && return 1
 		if [ -d "$f" ]; then
 			copy_tree "$f" "$2/${f##*/}" || return 1
 		elif [ -f "$f" ]; then
@@ -613,16 +654,22 @@ do_update() {
 	new=$(read_version "$src/patcher.sh")
 	old=$(read_version "$UNIT_DIR/patcher.sh")
 	[ -n "$new" ] || die "$src/patcher.sh has no version"
-	log "on the unit: ${old:-none}"
-	log "on the card: $new"
+	unit_train=$(cat "$UNIT_DIR/train" 2> /dev/null)
+	old_build=$(read_build "$UNIT_DIR" "$unit_train")
+	new_build=$(read_build "$src" "$unit_train")
+	log "on the unit: ${old:-none}${old_build:+ ($old_build)}"
+	log "on the card: $new${new_build:+ ($new_build)}"
 	if [ -n "$old" ] && [ "$force" != 1 ]; then
 		if version_gt "$old" "$new"; then
 			log "no update, the card has an older version. Use Force update to install it anyway"
 			return 0
 		fi
 		if ! version_gt "$new" "$old"; then
-			log "no update, the card has the same version. Use Force update to install it anyway"
-			return 0
+			if [ -z "$new_build" ] || [ "$new_build" = "$old_build" ]; then
+				log "no update, the card has the same version. Use Force update to install it anyway"
+				return 0
+			fi
+			log "the card has the same version, another build (${old_build:-unknown} -> $new_build)"
 		fi
 	fi
 	check_not_busy
@@ -647,7 +694,14 @@ do_update() {
 		mount_ro
 		die "could not remove the leftovers of the last update, nothing changed"
 	fi
-	if ! stage_copy "$src" && ! { log "copying again on the MMX"; stage_copy "$src" mmx; }; then
+	copied=0
+	stage_copy "$src" && copied=1
+	if [ $copied = 0 ] && ! cancelled; then
+		log "copying again on the MMX"
+		stage_copy "$src" mmx && copied=1
+	fi
+	cancelled && stop_cancelled
+	if [ $copied = 0 ]; then
 		rm -rf "$stage" 2> /dev/null || on -f mmx rm -rf "$stage" 2> /dev/null
 		mount_ro
 		die "could not copy MIB2-Patcher to the unit, nothing changed"
@@ -715,13 +769,18 @@ do_install() {
 
 	mount_rw
 	mkdir -p "$JARS" 2> /dev/null
-	{ cp "$src_jar" "$JARS/$JAR_NAME" || on -f mmx cp "$src_jar" "$JARS/$JAR_NAME"; } 2> /dev/null ||
-		{ mount_ro; die "could not copy $JAR_NAME to ${JARS#$UNIT}"; }
-	if ! jar_matches "$JARS/$JAR_NAME" "$src_jar.sha1"; then
-		rm -f "$JARS/$JAR_NAME"
+	# Copied next to the jar, checked, then renamed over it. The running HMI keeps reading the
+	# old file. Copied over it in place, the HMI read the new bytes and the menu never saw the end
+	new_jar="$JARS/$JAR_NAME.new"
+	{ cp "$src_jar" "$new_jar" || on -f mmx cp "$src_jar" "$new_jar"; } 2> /dev/null ||
+		{ rm -f "$new_jar" 2> /dev/null; mount_ro; die "could not copy $JAR_NAME to ${JARS#$UNIT}"; }
+	if ! jar_matches "$new_jar" "$src_jar.sha1"; then
+		rm -f "$new_jar"
 		mount_ro
 		die "the copied $JAR_NAME does not match the checksum, removed it again"
 	fi
+	{ mv -f "$new_jar" "$JARS/$JAR_NAME" || on -f mmx mv -f "$new_jar" "$JARS/$JAR_NAME"; } 2> /dev/null ||
+		{ rm -f "$new_jar" 2> /dev/null; mount_ro; die "could not move $JAR_NAME in place, kept the old one"; }
 	log "copied $JAR_NAME to ${JARS#$UNIT}"
 
 	backup_lsd

@@ -58,6 +58,8 @@ JAVA
 
 # The installer compares this against the jar it copies
 sha1sum build/MIB2PATCHER.jar | cut -d ' ' -f 1 > build/MIB2PATCHER.jar.sha1
+# Update compares this when the versions match, so a new build of the same version still updates
+echo "$COMMIT" > build/MIB2PATCHER.jar.commit
 echo "built build/MIB2PATCHER.jar $VERSION ($COMMIT), sha1 $(cat build/MIB2PATCHER.jar.sha1)"
 
 JXE="${JXE:-../../../../build/fw/lsd.jxe}"
@@ -71,5 +73,5 @@ fi
 TRAIN="$(basename "$(cd ../.. && pwd)")"
 CARD_TRAIN="../../../../mib2-patcher/trains/$TRAIN"
 mkdir -p "$CARD_TRAIN"
-cp build/MIB2PATCHER.jar build/MIB2PATCHER.jar.sha1 "$CARD_TRAIN/"
+cp build/MIB2PATCHER.jar build/MIB2PATCHER.jar.sha1 build/MIB2PATCHER.jar.commit "$CARD_TRAIN/"
 echo "copied to mib2-patcher/trains/$TRAIN"
