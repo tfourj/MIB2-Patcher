@@ -30,6 +30,8 @@ import mib2patcher.Settings;
  * - SETUP MMI gets a MIB2-Patcher row at the end of its list.
  * - MENU gets a MIB2-Patcher soft key at the bottom right, unless Debug
  *   hides it (core.menukey).
+ * - core.menu=off (from install.conf) hides both; the key filter and the
+ *   modules still run.
  *
  * Both open the main screen. The screens come from MenuBundle, a new HMI
  * bundle with a free ID from 26 to 31, and copy the stock SETUP MMI screen
@@ -44,6 +46,11 @@ public final class Menu {
     static final int SCREEN_MENU = 1;
     /** Setting: the soft key shows on MENU. On by default; the SETUP MMI row always shows. */
     static final String MENU_KEY = "core.menukey";
+    /**
+     * Setting: the menu can be opened. Off hides both the soft key and the
+     * SETUP MMI row; the modules still run. Set by install.conf, not in the menu.
+     */
+    static final String MENU_SHOWN = "core.menu";
 
     private static final int FIRST_FREE_BUNDLE_ID = 26;
     private static final int LAST_FREE_BUNDLE_ID = 31;
@@ -104,9 +111,14 @@ public final class Menu {
         updateSoftKey();
     }
 
+    /** True unless install.conf hid the menu. */
+    static boolean menuShown() {
+        return Settings.isOn(MENU_SHOWN, true);
+    }
+
     /** True if the soft key shows on MENU. */
     static boolean softKeyShown() {
-        return Settings.isOn(MENU_KEY, true);
+        return menuShown() && Settings.isOn(MENU_KEY, true);
     }
 
     /** Shows or hides the soft key on MENU, at once. */
@@ -136,6 +148,10 @@ public final class Menu {
             framework = fw;
             Patcher.setFramework(fw);
             ensureFilter();
+            if (!menuShown()) {
+                Log.log("SETUP MMI: the menu is hidden (" + MENU_SHOWN + "=off), row not added");
+                return;
+            }
             if (!ensureBundle()) {
                 return;
             }
