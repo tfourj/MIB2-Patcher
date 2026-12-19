@@ -119,7 +119,7 @@ python tools/jxe/checkrefs.py "$JXE" mib2-patcher/patches/MHI2_ER_AU57x_K3663_1/
 For each class in the jar it checks that:
 
 - the class version is old enough for the MMI's J9 VM (48 or older; the known-good jars use 46)
-- a class that replaces one in the jxe keeps the same superclass and every original field and method, with the same descriptor and public/private/protected/static flags
+- a class that replaces one in the jxe keeps the same superclass and every original field and method, with the same descriptor and public/private/protected/static flags. Private ones may be left out, since only the class itself uses them
 - every method and field it uses outside the jar exists in the jxe (superclasses and interfaces included)
 - interface methods are called on interfaces and class methods on classes
 
