@@ -23,7 +23,8 @@
 # Runs on the MMI (QNX). The first update needs the M.I.B. launcher hook
 # (mod/command.sh) or SSH. After that, SETUP MMI -> MIB2-Patcher -> Update / Uninstall
 # runs it. Run from the card, every action except update and update-force is passed
-# on to the copy on the unit.
+# on to the copy on the unit. The menu's Cancel stops an update while it still copies
+# (exit code 130, nothing changed).
 #
 # The kill switch: an mib2-patcher.disable file on an SD card or USB stick keeps
 # lsd.sh from loading the jar at the next MMI start.
@@ -598,11 +599,34 @@ stage_copy() {
 		update_step $run_on /bin/sh -c 'echo "$1" > "$2/train"' sh "$TRAIN" "$stage"
 }
 
+# The menu's Cancel writes this file. The update checks it while it copies to the unit and
+# before it swaps anything in, so a cancelled update changes nothing. Once the swap starts,
+# the update finishes
+CANCEL_FILE="$DATA/cancel"
+EXIT_CANCELLED=130
+CANCELLED=0
+
+cancelled() {
+	[ "$CANCELLED" = 1 ] && return 0
+	[ -f "$CANCEL_FILE" ] || return 1
+	CANCELLED=1
+}
+
+# Ends a cancelled update: removes the staged copy, the unit is as it was
+stop_cancelled() {
+	rm -rf "$stage" 2> /dev/null || on -f mmx rm -rf "$stage" 2> /dev/null
+	rm -f "$CANCEL_FILE" 2> /dev/null
+	mount_ro
+	log "cancelled, nothing changed"
+	exit $EXIT_CANCELLED
+}
+
 # Copies folder $1 to $2 file by file, on $run_on. The glob skips hidden files, like
 # the ._ files macOS writes next to every file on a FAT card, which cp -r can't read
 copy_tree() {
 	update_step $run_on mkdir -p "$2" || return 1
 	for f in "$1"/*; do
+		cancelled && return 1
 		if [ -d "$f" ]; then
 			copy_tree "$f" "$2/${f##*/}" || return 1
 		elif [ -f "$f" ]; then
@@ -658,7 +682,14 @@ do_update() {
 		mount_ro
 		die "could not remove the leftovers of the last update, nothing changed"
 	fi
-	if ! stage_copy "$src" && ! { log "copying again on the MMX"; stage_copy "$src" mmx; }; then
+	copied=0
+	stage_copy "$src" && copied=1
+	if [ $copied = 0 ] && ! cancelled; then
+		log "copying again on the MMX"
+		stage_copy "$src" mmx && copied=1
+	fi
+	cancelled && stop_cancelled
+	if [ $copied = 0 ]; then
 		rm -rf "$stage" 2> /dev/null || on -f mmx rm -rf "$stage" 2> /dev/null
 		mount_ro
 		die "could not copy MIB2-Patcher to the unit, nothing changed"
