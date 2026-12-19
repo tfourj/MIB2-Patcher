@@ -11,6 +11,7 @@
 # Usage: patcher.sh [-force] <action> [<action>...]
 #   update        copy MIB2-Patcher to the unit if the card has a newer version, then install it
 #   update-force  the same, also when the card has the same or an older version
+#                 (update also runs for the same version when the card's jar is another build)
 #   install       install the jar from the copy on the unit (removes the v1 patches first)
 #   uninstall     remove the jar, the lsd.sh block, the settings and the copy on the unit
 #   status        show the version, the firmware and what is installed
@@ -183,6 +184,11 @@ rotate_logs() {
 }
 
 # Prints the VERSION="..." of a patcher.sh, nothing if there is none
+# The commit a copy's jar was built from (trains/<train>/MIB2PATCHER.jar.commit), empty if it has none
+read_build() {
+	[ -n "$2" ] && cat "$1/$TRAINS_DIR/$2/$JAR_NAME.commit" 2> /dev/null
+}
+
 read_version() {
 	[ -f "$1" ] || return 1
 	while IFS= read -r l || [ -n "$l" ]; do
@@ -648,16 +654,22 @@ do_update() {
 	new=$(read_version "$src/patcher.sh")
 	old=$(read_version "$UNIT_DIR/patcher.sh")
 	[ -n "$new" ] || die "$src/patcher.sh has no version"
-	log "on the unit: ${old:-none}"
-	log "on the card: $new"
+	unit_train=$(cat "$UNIT_DIR/train" 2> /dev/null)
+	old_build=$(read_build "$UNIT_DIR" "$unit_train")
+	new_build=$(read_build "$src" "$unit_train")
+	log "on the unit: ${old:-none}${old_build:+ ($old_build)}"
+	log "on the card: $new${new_build:+ ($new_build)}"
 	if [ -n "$old" ] && [ "$force" != 1 ]; then
 		if version_gt "$old" "$new"; then
 			log "no update, the card has an older version. Use Force update to install it anyway"
 			return 0
 		fi
 		if ! version_gt "$new" "$old"; then
-			log "no update, the card has the same version. Use Force update to install it anyway"
-			return 0
+			if [ -z "$new_build" ] || [ "$new_build" = "$old_build" ]; then
+				log "no update, the card has the same version. Use Force update to install it anyway"
+				return 0
+			fi
+			log "the card has the same version, another build (${old_build:-unknown} -> $new_build)"
 		fi
 	fi
 	check_not_busy
