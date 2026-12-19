@@ -22,7 +22,7 @@ Send only these files, not the whole M.I.B. backup: it holds the unit's password
 | [Button Remapper](docs/V2/PLAN.md#button-remapper) | Sets the steering wheel and center console buttons to other functions, with separate settings while CarPlay shows. Can reverse the wheels and the MMI knob, and save screenshots to the SD card | ✅ Tested |
 | [Touchpad Cursor](docs/V2/PLAN.md#touchpad-cursor) | The MMI touchpad moves a cursor in CarPlay, a tap or a knob press clicks where it is | ✅ Tested |
 | [Keep MMI Navigation](docs/V2/PLAN.md#other-modules) | The MMI route guidance keeps running when a CarPlay app starts navigating | ✅ Tested |
-| [Cluster Song Title](docs/V2/PLAN.md#other-modules) | The cluster's CarPlay media tab shows the song title instead of "Media", the rows without "Track:", "Artist:" and "Album:" | 🧪 Not tested yet |
+| [Cluster Song Title](docs/V2/PLAN.md#other-modules) | The cluster's CarPlay media tab shows the song title instead of "Media", the rows without "Track:", "Artist:" and "Album:" | ✅ Tested |
 | [Readiness Sound](docs/V2/PLAN.md#other-modules) | The vehicle readiness sound plays at ignition on and when the MMI starts, also without the adaptation | ✅ Tested |
 
 > [!WARNING]
