@@ -28,7 +28,7 @@ import mib2patcher.Settings;
  * The MIB2-Patcher menu in the MMI. New class, not part of lsd.jxe.
  *
  * - SETUP MMI gets a MIB2-Patcher row at the end of its list.
- * - MENU gets a MIB2-Patcher soft key at the bottom right, unless Debug
+ * - MENU gets a MIB2-Patcher soft key at the bottom right, unless Settings
  *   hides it (core.menukey).
  * - core.menu=off (from install.conf) hides both; the key filter and the
  *   modules still run.
@@ -191,7 +191,7 @@ public final class Menu {
         }
     }
 
-    // Shown unless Debug hides it. The screens are built from the Settings factory, so the key works once it exists
+    // Shown unless Settings hides it. The screens are built from the Settings factory, so the key works once it exists
     private static void updateSoftKey() {
         AbstractWidget key = softKey;
         if (key == null) {
