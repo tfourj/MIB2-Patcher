@@ -73,9 +73,9 @@ Found with the core's key log (Status, Key log) and `audi.dis`.
 - The remapper runs in the HMI event filter. It drops the original press and release and posts a `KeyEvent` or `WheelButtonEvent` the way `KbdListener` does. No firmware class is replaced.
 - Swapping the volume and left wheels, and reversing either one, works in the car by posting a `WheelButtonEvent` with the other wheel number or direction.
 - The cluster reads the view buttons itself: it still changes screens while the MMI is off. Only the MMI's copy of a key can be remapped.
-- CarPlay gets knob turns from the encoder (`TerminalModeDSIKeyEventsController.updateRotary` → `DSICarplaySafeProxy.postRotaryEvent`), not from HMI wheel events. Reversing the knob in CarPlay needs the proxy, which TOUCHCURSOR replaces.
+- CarPlay gets knob turns from the encoder (`TerminalModeDSIKeyEventsController.updateRotary` → `DSICarplay.postRotaryEvent`), not from HMI wheel events. Reversing the knob in CarPlay needs the [CarPlay hook](#carplay-hook).
 - There is no play/pause key. `KeyEvent` has no such key code, and `TerminalModeDSIKeyEventsController.getKeyId` only sends the knob, BACK, the joystick and the touchpad soft keys to CarPlay.
-- Sending `BUTTON_PLAY_PAUSE` (15) to the iPhone did nothing in the car. The firmware's own media keys send `BUTTON_PLAY` (19) and `BUTTON_PAUSE` (18) instead (`CarplayDSIController.mapButtonId`). Play / Pause now picks one from the playback state the iPhone last sent (`DSICarplayListener.updatePlaybackState`), which the core's proxy reads by wrapping the firmware's listener. Works in the car.
+- Sending `BUTTON_PLAY_PAUSE` (15) to the iPhone did nothing in the car. The firmware's own media keys send `BUTTON_PLAY` (19) and `BUTTON_PAUSE` (18) instead (`CarplayDSIController.mapButtonId`). Play / Pause now picks one from the playback state the iPhone last sent (`DSICarplayListener.updatePlaybackState`), which the core's CarPlay hook reads by wrapping the firmware's listener. Works in the car.
 
 ## Touchpad cursor
 
@@ -83,15 +83,28 @@ The v1 TOUCHCURSOR findings ([docs/TOUCHCURSOR/FINDINGS.md](../TOUCHCURSOR/FINDI
 
 - The C7 pad reports one finger. `TouchEvent` has only x, y and a finger ID, and `KbdListener.updateGesture2` drops the extra gesture values. In map panning mode moves come as relative steps. So mib2q-carplay-rgi's two-finger swipe and pinch, built for the B9 pad with absolute positions, can't work here. Its single-finger pointer, knob click and drag, timings and ring do.
 - The pad is beside the knob, not on top of it, so rgi's pre-press rewind and post-release guard (which undo the finger squish of pressing the pad) are left out.
-- The knob reaches CarPlay as `postButtonEvent(BUTTON_SELECT)` and `postRotaryEvent` through `DSICarplaySafeProxy`, so the core's proxy takes the knob for clicks and drags.
-- The core's jar comes first on the bootclasspath, so its proxy wins over v1 TOUCHCURSOR's while both are installed. v1's cursor then never sees a session and passes every event.
+- The knob reaches CarPlay as `postButtonEvent(BUTTON_SELECT)` and `postRotaryEvent`, so the core's CarPlay hook takes the knob for clicks and drags.
+- v1 TOUCHCURSOR replaced `DSICarplaySafeProxy`, so with both installed both cursors would see the knob. The installer removes v1 first.
 - The event filter sees events when they are queued, on the thread that posts them. The cursor decides there whether to swallow an event and does its work in a posted `RunnableEvent` on the HMI thread.
 - `Path.appendEllipse(cx, cy, width, height)` takes the centre (`WizardWidgetD4.initializePaths`).
 - Tested in the car: the ring cursor works, and so does the MMI knob reverse.
 
+## CarPlay hook
+
+- K3663 hands every CarPlay call through `DSICarplaySafeProxy`, which v1 TOUCHCURSOR replaced. K3341 (MU1426) has no such class: `CarplayDSILifecycleController` calls the `DSICarplay` service directly.
+- In both, the terminal mode app's `ServiceManagerImpl.getService` wraps the service in `DSICarplayLoggingDecorator` (`TerminalModeLoggingDecoratorFactory`) every time it hands it out, and the class is the same apart from its log names. So the core replaces that class instead, in both trains. It passes every call on without the trace log.
+- The firmware listener is registered through the decorator too (`setNotification`), which is where the core wraps it in `CarPlayListener`.
+- When dio_manager stops, the controller only swaps in `NullDSICarplay`, with no call that passes the decorator. `CarPlaySession` listens for the `DSICarplay` service unregistering in the OSGi framework instead.
+
+## K3341
+
+- `MHI2_US_AU57x_K3341_1` (MU1426) has an older HMI build (`CLU6_MMX2_AU_NAR_G11_070PROD`, K3663 has `CLU7_..._302PROD`). Its `lsd.jxe` came from a firmware update package, unpacked from `MMX2/mifs-stage2`.
+- Every id the core hardcodes, the reflected cluster methods and the replaced Activators are the same.
+- `AbstractTerminalModeHMIApplication` differs: its log ids, and `screenVisible` / `screenHidden` tell the action proxy (`AP_METHOD_HMI_ACTIVATED` / `DEACTIVATED`) when the CarPlay screen shows and hides. The K3341 train has its own rebuild with the joker change.
+
 ## Keep MMI Navigation and Readiness Sound
 
-- The iPhone's app states only reach the HMI through `DSICarplayListener.updateMode` and `responseModeChange`, which the core's proxy already wraps. Keep MMI Navigation hands the firmware copies with app state and owner 0 there, so no firmware class is replaced and the switch works without a reboot. The app states the HMI sends back (`responseUpdateMode`) are left alone, as v1's getters only changed what the HMI reads.
+- The iPhone's app states only reach the HMI through `DSICarplayListener.updateMode` and `responseModeChange`, which the core's CarPlay hook already wraps. Keep MMI Navigation hands the firmware copies with app state and owner 0 there, so no firmware class is replaced and the switch works without a reboot. The app states the HMI sends back (`responseUpdateMode`) are left alone, as v1's getters only changed what the HMI reads.
 - While the v1 NAVIGNORE jar is installed, its `AppState` hides the app states anyway, so the module's switch only shows its effect after v1 is removed.
 - Readiness Sound keeps v1's replaced `WelcomeSound$AudioPowerEventListener` and `WelcomeSound$AppAudioListener`. Settings load lazily from `settings.conf`, so the module check works at MMI start, before the menu.
 - The adaptation (SysConst 121) is only read through `AudioEnv.isWelcomeSoundEnabled()`, by `ATIPAudioManager.<init>` and `AudioActivator.registerAndTrackOtherServices` at MMI start. `AudioEnv` is small (15 pass-through methods), so the core replaces it 1:1 and only changes that method.

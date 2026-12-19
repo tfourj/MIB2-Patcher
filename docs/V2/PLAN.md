@@ -68,7 +68,7 @@ How it works (details in [FINDINGS.md](FINDINGS.md#button-remapper)):
 - BACK and MENU stay stock while the MIB2-Patcher menu shows.
 - The instrument cluster reads the view buttons itself, so its own screens still change.
 
-- CarPlay takes knob turns from the encoder through `DSICarplaySafeProxy`, not as HMI wheel events, so the core's proxy reverses them there.
+- CarPlay takes knob turns from the encoder through the CarPlay DSI service, not as HMI wheel events, so the core's CarPlay hook reverses them there.
 
 ## Touchpad cursor
 
