@@ -15,7 +15,6 @@ MIB2-Patcher
 │   ├── Touchpad Cursor       on/off, cursor speed, tap to click
 │   ├── Keep MMI Navigation   on/off, off by default
 │   ├── Cluster Song Title    on/off, tab shows, hide track/artist/album, hide CarPlay line, off by default
-│   └── Readiness Sound       on/off, adaptation, turn on the sound, off by default
 ├── Settings             Show on MENU screen, Run MIB2-Patcher only when SD card inserted (core.sdcard, off by default)
 │   └── Debug            Kill switch (greyed out), Key log, Save logs to SD card,
 │                        Open GEM, Open REM, Restart CarPlay, version and commit
@@ -83,8 +82,7 @@ How it works (details in [FINDINGS.md](FINDINGS.md#button-remapper)):
 
 - **Keep MMI Navigation** (`navignore`) replaces NAVIGNORE: the MMI's route guidance keeps running when a CarPlay route starts. The core's CarPlay listener hides the iPhone's app states from the firmware, instead of a replaced `AppState` class.
 - **Cluster Song Title** (`clustermedia`) is new: the cluster's CarPlay media tab shows the song title instead of "Media". Ported from the media text of [mib-cluster-map](https://github.com/MacsInSpace/mib-cluster-map) (GPLv3), it swaps the stock text ids of screen 190222 and writes the title models back so the cluster redraws. **Tab shows** picks Title or Artist - Title; **Hide Track, Artist, Album** and **Hide Apple CarPlay line** change the rest of the screen. Not tested in the car yet.
-- **Readiness Sound** (`readysound`) replaces READYSOUND: the heartbeat also plays when the MMI starts with the ignition on. Same replaced `WelcomeSound` listeners and retry as v1, logging to the core's log.
-  **Adaptation** shows the Vehicle Readiness Sound adaptation, greyed out. **Turn on the sound** loads the sound without it, through a replaced `AudioEnv`. While the adaptation is on, the option shows ticked and greyed out. Changes work after an MMI reboot.
+- **Readiness Sound** (`readysound`) was removed in 2.0.0-rc1: on a cold start the tone went out and the wave player reported it playing, but nothing was heard (see the [findings](FINDINGS.md#keep-mmi-navigation-and-readiness-sound)). Updating removes READYSOUND with no module in its place.
 - MENUSCREEN is not ported. Its Open GEM, Open REM and Restart CarPlay are on the Debug screen, and the menu opens from the MENU soft key.
 
 ## Modules
@@ -115,7 +113,7 @@ M.I.B.'s Run custom script stays the install method without SSH.
 0. `v2` branch from the BACK and knob work.
 1. MENUDIAG in the car: SETUP row, MENU soft key, native list screen, shell test, kill switch timing.
 2. Core: registry, settings file, log, kill switch.
-3. Modules: Button Remapper (JOKERBTN, TEL2ACP, knob), Touchpad Cursor (TOUCHCURSOR), Keep MMI Navigation (NAVIGNORE), Readiness Sound (READYSOUND). MENUSCREEN is dropped for the Debug screen.
+3. Modules: Button Remapper (JOKERBTN, TEL2ACP, knob), Touchpad Cursor (TOUCHCURSOR), Keep MMI Navigation (NAVIGNORE), Readiness Sound (READYSOUND, removed in 2.0.0-rc1). MENUSCREEN is dropped for the Debug screen.
 4. Menu screens, with prompts for Update / Uninstall.
 5. Installer: one `lsd.sh` block with the kill switch, v1 migration, tests against a fake unit. The card config (`menu.back_row`) waits until the core reads it.
 6. Remove the GEM screens, per-patch installers, the v1 `config.txt` and per-patch jars. Update `build.sh`, `package.sh` and CI.

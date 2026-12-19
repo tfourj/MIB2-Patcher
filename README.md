@@ -22,7 +22,6 @@ Send only these files, not the whole M.I.B. backup: it holds the unit's password
 | [Touchpad Cursor](docs/V2/PLAN.md#touchpad-cursor) | The MMI touchpad moves a cursor in CarPlay, a tap or a knob press clicks where it is | ✅ Tested |
 | [Keep MMI Navigation](docs/V2/PLAN.md#other-modules) | The MMI route guidance keeps running when a CarPlay app starts navigating | ✅ Tested |
 | [Cluster Song Title](docs/V2/PLAN.md#other-modules) | The cluster's CarPlay media tab shows the song title instead of "Media", the rows without "Track:", "Artist:" and "Album:" | ✅ Tested |
-| [Readiness Sound](docs/V2/PLAN.md#other-modules) | The vehicle readiness sound plays at ignition on and when the MMI starts, also without the adaptation | ✅ Tested |
 
 > [!WARNING]
 > MIB2-Patcher was built by reverse engineering one unit's firmware and tested on one car. If something is wrong, the MMI screen software may not start (black screen, no GEM).
@@ -70,8 +69,7 @@ MIB2-Patcher
 │   ├── Button Remapper
 │   ├── Touchpad Cursor
 │   ├── Keep MMI Navigation
-│   ├── Cluster Song Title
-│   └── Readiness Sound
+│   └── Cluster Song Title
 ├── Settings             Show on MENU screen, Run MIB2-Patcher only when SD card inserted
 │   └── Debug            Kill switch, Key log, Save logs to SD card, Open GEM, Open REM, Restart CarPlay,
 │                        version and the commit it was built from

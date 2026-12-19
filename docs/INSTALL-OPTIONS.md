@@ -1,16 +1,16 @@
 # Install options
 
-`mib2-patcher/install.conf` on the SD card picks the modules and can hide the menu, for example to install only the Readiness Sound.
+`mib2-patcher/install.conf` on the SD card picks the modules and can hide the menu, for example to install only the Touchpad Cursor.
 For the install itself, see the [main README](../README.md#install).
 
 ## Setting it up
 
 Open `mib2-patcher/install.conf` on the card in a text editor and remove the `#` in front of the lines you want.
 
-Only the Readiness Sound, without the menu:
+Only the Touchpad Cursor, without the menu:
 
 ```text
-modules=readysound
+modules=touchcursor
 menu=off
 ```
 
@@ -32,9 +32,8 @@ modules=buttons touchcursor
 | Touchpad Cursor | `touchcursor` |
 | Keep MMI Navigation | `navignore` |
 | Cluster Song Title | `clustermedia` |
-| Readiness Sound | `readysound` |
 
-Then install as usual. The log shows the options it applied, like `modules: readysound on, the others off`.
+Then install as usual. The log shows the options it applied, like `modules: touchcursor on, the others off`.
 If a line can't be read, the install stops before it changes anything.
 
 ## When it applies
