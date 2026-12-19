@@ -37,7 +37,7 @@ The first install backs up `lsd.sh` to `/mnt/persist/mib2-patcher/backup/lsd.sh`
 | Path | Contents |
 |---|---|
 | `mib2-patcher/` | The folder that goes on the SD card: `patcher.sh` and the `command.sh` hook. `update` copies it to the unit |
-| `mib2-patcher/trains/<train>/` | `lsd.jxe.id` of the train, and the core jar `MIB2PATCHER.jar` with its `.sha1` |
+| `mib2-patcher/trains/<train>/` | `lsd.jxe.id` of the train, and the core jar `MIB2PATCHER.jar` with its `.sha1` and the `.commit` it was built from |
 | `source/<train>/<patch>/` | Java source of the v1 patches (`src/`) and compile-only firmware stubs (`stubs/`), kept for reference |
 | `docs/<patch>/` | README and firmware findings of each v1 patch |
 | `docs/DEVELOPMENT.md` | This guide |
@@ -63,7 +63,7 @@ Needs a JDK 8, because newer JDKs can't produce the old class format the MMI's J
 JAVA_HOME="/path/to/jdk8" ./build.sh
 ```
 
-This builds the core from `source/<train>/MIB2PATCHER/core/` and copies the jar and its `.sha1` to `mib2-patcher/trains/<train>/`.
+This builds the core from `source/<train>/MIB2PATCHER/core/` and copies the jar, its `.sha1` and its `.commit` to `mib2-patcher/trains/<train>/`.
 The train defaults to `MHI2_ER_AU57x_K3663_1`.
 The classes in `stubs/` only stand in for firmware types at compile time and are not included in the jar.
 Set `JXE` to your `lsd.jxe` to also check the jar against the firmware (see [TOOLS.md](TOOLS.md#checkrefspy)).
@@ -75,7 +75,7 @@ Set `JXE` to your `lsd.jxe` to also check the jar against the firmware (see [TOO
 ```
 
 This packages the committed `mib2-patcher` folder and `mod/command.sh` as `build/MIB2-Patcher-v<version>.zip`, ready to unzip to the root of the SD card.
-It checks that every train folder has its jar, `.sha1` and `lsd.jxe.id`, the jar against its `.sha1`, and that no script has CRLF line endings.
+It checks that every train folder has its jar, `.sha1`, `.commit` and `lsd.jxe.id`, the jar against its `.sha1`, and that no script has CRLF line endings.
 
 GitHub Actions runs it on every push and from **Run workflow**, and uploads the card layout as an artifact named `MIB2-Patcher-v<version>-<commit>`.
 
