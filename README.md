@@ -6,6 +6,7 @@ Each module can be turned on and off there, without reinstalling. M.I.B. is only
 | Firmware (train) | MU | Cars | Status |
 |---|---|---|---|
 | `MHI2_ER_AU57x_K3663_1` | MU1425 | A6/A7 C7 | ✅ Tested |
+| `MHI2_ER_AU57x_K3663` | MU1425 | A6/A7 C7 | ⚠️ Same `lsd.jxe` as K3663_1, not tested in a car |
 
 The installer refuses any other firmware. To get yours added, [open an issue](https://github.com/tfourj/MIB2-Patcher/issues) with:
 
@@ -22,7 +23,6 @@ Send only these files, not the whole M.I.B. backup: it holds the unit's password
 | [Touchpad Cursor](docs/V2/PLAN.md#touchpad-cursor) | The MMI touchpad moves a cursor in CarPlay, a tap or a knob press clicks where it is | ✅ Tested |
 | [Keep MMI Navigation](docs/V2/PLAN.md#other-modules) | The MMI route guidance keeps running when a CarPlay app starts navigating | ✅ Tested |
 | [Cluster Song Title](docs/V2/PLAN.md#other-modules) | The cluster's CarPlay media tab shows the song title instead of "Media", the rows without "Track:", "Artist:" and "Album:" | ✅ Tested |
-| [Readiness Sound](docs/V2/PLAN.md#other-modules) | The vehicle readiness sound plays at ignition on and when the MMI starts, also without the adaptation | ✅ Tested |
 
 > [!WARNING]
 > MIB2-Patcher was built by reverse engineering one unit's firmware and tested on one car. If something is wrong, the MMI screen software may not start (black screen, no GEM).
@@ -51,7 +51,7 @@ Developers can also [install over SSH](docs/DEVELOPMENT.md#installing-over-ssh).
 
 ## The menu
 
-Press **MENU**: the **MIB2-Patcher** soft key at the bottom right opens the menu. It is also in **SETUP MMI → MIB2-Patcher**, which stays when **Debug → Show on MENU screen** hides the soft key.
+Press **MENU**: the **MIB2-Patcher** soft key at the bottom right opens the menu. It is also in **SETUP MMI → MIB2-Patcher**, which stays when **Settings → Show on MENU screen** hides the soft key.
 
 <img src="docs/images/menu.png" width="600" alt="The MENU screen with the MIB2-Patcher soft key at the bottom right">
 
@@ -70,11 +70,11 @@ MIB2-Patcher
 │   ├── Button Remapper
 │   ├── Touchpad Cursor
 │   ├── Keep MMI Navigation
-│   ├── Cluster Song Title
-│   └── Readiness Sound
-├── Update / Uninstall   Check for updates, Force update from SD card, Uninstall
-└── Debug                Kill switch, Key log, Show on MENU screen, Save logs to SD card, Open GEM, Open REM,
-                         Restart CarPlay, version and the commit it was built from
+│   └── Cluster Song Title
+├── Settings             Show on MENU screen, Run MIB2-Patcher only when SD card inserted
+│   └── Debug            Kill switch, Key log, Save logs to SD card, Open GEM, Open REM, Restart CarPlay,
+│                        version and the commit it was built from
+└── Update / Uninstall   Check for updates, Force update from SD card, Uninstall
 ```
 
 The knob turns through the rows, a knob press changes or opens one, BACK goes up.
@@ -119,14 +119,21 @@ An empty file named `mib2-patcher.disable` in the root of an SD card or USB stic
 - If the card comes in later, every module goes back to stock behaviour while it is in.
 
 **If the screen stays black after installing:** put a card with `mib2-patcher.disable` in, restart the MMI, then uninstall from the menu or with M.I.B.
-Keep the logs ([Save logs to SD card](#logs)), they show what happened. **Debug → Kill switch** is ticked while a card with the file is in.
+Keep the logs ([Save logs to SD card](#logs)), they show what happened. **Settings → Debug → Kill switch** is ticked while a card with the file is in.
+
+### Run MIB2-Patcher only when SD card inserted
+
+With **Settings → Run MIB2-Patcher only when SD card inserted** on, MIB2-Patcher only loads when an SD card is in SD1 or SD2 at an MMI start. A USB stick doesn't count.
+
+- Without a card, the MMI starts as stock, with no menu. To turn the setting off, put a card in and restart the MMI.
+- If the card comes out later, every module goes back to stock behaviour until it is back.
 
 **What the installer changes on the unit:**
 
 | Where | What |
 |---|---|
 | `/mnt/app/eso/hmi/lsd/jars/MIB2PATCHER.jar` | The jar |
-| `/mnt/app/eso/hmi/lsd/lsd.sh` | A block marked `#MIB2PATCHER` before the J9 start line that checks the kill switch and adds the jar to `-Xbootclasspath/p:`, so its classes load ahead of the firmware's own |
+| `/mnt/app/eso/hmi/lsd/lsd.sh` | A block marked `#MIB2PATCHER` before the J9 start line that checks the kill switch and the SD card setting and adds the jar to `-Xbootclasspath/p:`, so its classes load ahead of the firmware's own |
 | `/mnt/persist/mib2-patcher/backup/lsd.sh` | `lsd.sh` as it was before the first install |
 | `/mnt/persist/mib2-patcher/settings.conf` | The settings |
 | `/mnt/app/eso/mib2-patcher` | The copy that the menu's update and uninstall run |
@@ -138,7 +145,7 @@ Keep the logs ([Save logs to SD card](#logs)), they show what happened. **Debug 
 - **Installer**: `mib2-patcher/logs` on the SD card or USB stick when one with a `mib2-patcher` folder is in,
   otherwise `/mnt/persist/mib2-patcher` on the unit (moved to the card the next time one is in).
 - **Modules and menu**: `/mnt/persist/mib2-patcher/hmi.log`. `lsd.txt` next to it says whether the jar was loaded at the last start.
-- **Debug → Save logs to SD card** copies the logs, the settings and the system log to `mib2-patcher/logs/<date>-<number>` on the card, like `20261214-003`.
+- **Settings → Debug → Save logs to SD card** copies the logs, the settings and the system log to `mib2-patcher/logs/<date>-<number>` on the card, like `20261214-003`.
   The date is the one the MMI shows, the number counts up from `001` each day. Please attach them when reporting a problem.
 - **Update / Uninstall** in the menu saves the same folder after every run.
 

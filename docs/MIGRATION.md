@@ -13,7 +13,7 @@ For installing from scratch, see the [main README](../README.md#install).
 | JOKERBTN, TEL2ACP | **Button Remapper**: every steering wheel and center control button, with separate settings while CarPlay shows |
 | TOUCHCURSOR | **Touchpad Cursor**, with cursor speed and tap to click. The knob direction moved to Button Remapper |
 | NAVIGNORE | **Keep MMI Navigation** |
-| READYSOUND | **Readiness Sound**, which can also play without the adaptation |
+| READYSOUND | Removed, with no module in its place: the sound never played on a cold start |
 | MENUSCREEN | No tile. Open GEM, Open REM and Restart CarPlay are on the Debug screen |
 | Boot guard per patch | The [kill switch](../README.md#kill-switch): a `mib2-patcher.disable` file on a card |
 | `config.txt` on the card | Not used any more |
@@ -53,7 +53,6 @@ The update copies these from 1.4.0. Everything else starts at its default: Stock
 | TOUCHCURSOR installed | **Touchpad Cursor** on |
 | TOUCHCURSOR knob reversed | Button Remapper → Center control → **MMI knob, turn**: Reversed in CarPlay only |
 | NAVIGNORE installed | **Keep MMI Navigation** on |
-| READYSOUND installed | **Readiness Sound** on. **Turn on the sound** stays off, so it still needs the adaptation, as in 1.4.0 |
 
 A patch that was installed counts, also one its boot guard had turned off. Turn its module off in the menu if you don't want it.
 A setting you already changed in the 2.0.0 menu is never overwritten, so running the update again is safe.

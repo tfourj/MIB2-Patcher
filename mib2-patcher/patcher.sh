@@ -6,7 +6,8 @@
 # copies the patcher and the unit's train from the SD card to /mnt/app/eso/mib2-patcher,
 # then installs the jar from there with one #MIB2PATCHER block in lsd.sh.
 # Installing also removes the v1 patches (JOKERBTN, TEL2ACP, TOUCHCURSOR, NAVIGNORE,
-# READYSOUND, MENUSCREEN) and takes over their settings.
+# READYSOUND, MENUSCREEN) and takes over their settings. READYSOUND has no module, so
+# its setting is left behind.
 #
 # Usage: patcher.sh [-force] <action> [<action>...]
 #   update        copy MIB2-Patcher to the unit if the card has a newer version, then install it
@@ -33,7 +34,7 @@
 # install.conf next to this script picks the modules and hides the menu, at every
 # update from the card (see docs/INSTALL-OPTIONS.md).
 
-VERSION="2.0.0-beta3"
+VERSION="2.0.0-rc1"
 
 export PATH=:/proc/boot:/sbin:/bin:/usr/bin:/usr/sbin:/net/mmx/bin:/net/mmx/usr/bin:/net/mmx/usr/sbin:/net/mmx/sbin:/net/mmx/mnt/app/armle/bin:/net/mmx/mnt/app/armle/sbin:/net/mmx/mnt/app/armle/usr/bin:/net/mmx/mnt/app/armle/usr/sbin
 export LD_LIBRARY_PATH=/net/mmx/mnt/app/root/lib-target:/net/mmx/mnt/eso/lib:/net/mmx/eso/lib:/net/mmx/mnt/app/usr/lib:/net/mmx/mnt/app/armle/lib:/net/mmx/mnt/app/armle/lib/dll:/net/mmx/mnt/app/armle/usr/lib
@@ -390,8 +391,10 @@ is_our_line() {
 # The block added in front of the J9 start line in lsd.sh. It runs on the MMX
 # at every HMI start. SD cards and USB sticks mount a few seconds after this
 # point, so it waits up to 5 s for one, then skips the jar when one has
-# mib2-patcher.disable (the kill switch). The core checks again once the HMI
-# runs. lsd.txt in /mnt/persist/mib2-patcher says what the block did.
+# mib2-patcher.disable (the kill switch). With core.sdcard=on in settings.conf
+# (Run MIB2-Patcher only when SD card inserted) it waits for an SD card only
+# and skips the jar when neither slot has one. The core checks both again once
+# the HMI runs. lsd.txt in /mnt/persist/mib2-patcher says what the block did.
 # If another mod already set -Xbootclasspath/p:, the jar joins that list so
 # J9 only ever gets one /p: option.
 patch_block() {
@@ -399,11 +402,18 @@ patch_block() {
 	out "# MIB2-Patcher $VERSION, managed by mib2-patcher/patcher.sh $m"
 	out "MIB2PATCHER_JAR=$JAR_ON_MMX $m"
 	out "MIB2PATCHER_LOG=/mnt/persist/mib2-patcher/lsd.txt $m"
+	out "MIB2PATCHER_SETTINGS=/mnt/persist/mib2-patcher/settings.conf $m"
 	out 'MIB2PATCHER_OFF= '"$m"
-	out 'for t in 1 2 3 4 5; do [ -d /fs/sda0 ] || [ -d /fs/sdb0 ] || [ -d /fs/usb0 ] || [ -d /fs/usb0_0 ] || sleep 1; done '"$m"
+	out 'MIB2PATCHER_SD= '"$m"
+	out '[ -f $MIB2PATCHER_SETTINGS ] && while read -r MIB2PATCHER_L; do [ "$MIB2PATCHER_L" = core.sdcard=on ] && MIB2PATCHER_SD=1; done < $MIB2PATCHER_SETTINGS '"$m"
+	out 'MIB2PATCHER_USB="/fs/usb0 /fs/usb0_0" '"$m"
+	out '[ -n "$MIB2PATCHER_SD" ] && MIB2PATCHER_USB= '"$m"
+	out 'for t in 1 2 3 4 5; do for d in /fs/sda0 /fs/sdb0 $MIB2PATCHER_USB; do [ -d $d ] && break 2; done; sleep 1; done '"$m"
 	out 'for d in /fs/sda0 /fs/sdb0 /fs/usb0 /fs/usb0_0; do [ -f $d/mib2-patcher.disable ] && MIB2PATCHER_OFF=$d; done '"$m"
 	out 'if [ -n "$MIB2PATCHER_OFF" ]; then '"$m"
 	out '	echo "kill switch on $MIB2PATCHER_OFF, jar not loaded" > $MIB2PATCHER_LOG 2> /dev/null '"$m"
+	out 'elif [ -n "$MIB2PATCHER_SD" ] && [ ! -d /fs/sda0 ] && [ ! -d /fs/sdb0 ]; then '"$m"
+	out '	echo "no sd card, jar not loaded" > $MIB2PATCHER_LOG 2> /dev/null '"$m"
 	out 'elif [ -f $MIB2PATCHER_JAR ]; then '"$m"
 	out '	echo "jar loaded" > $MIB2PATCHER_LOG 2> /dev/null '"$m"
 	out '	case "$BOOTCLASSPATH" in '"$m"
@@ -575,7 +585,6 @@ import_v1() {
 				fi
 				;;
 			NAVIGNORE) import_setting navignore.enabled on ;;
-			READYSOUND) import_setting readysound.enabled on ;;
 		esac
 	done
 	return 0
@@ -584,7 +593,7 @@ import_v1() {
 # --- install options ---
 
 # The module ids, as the core names their settings (<id>.enabled)
-MODULE_IDS="buttons touchcursor navignore clustermedia readysound"
+MODULE_IDS="buttons touchcursor navignore clustermedia"
 OPT_MODULES=""
 OPT_MENU=""
 

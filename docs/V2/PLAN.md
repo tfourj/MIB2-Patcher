@@ -5,7 +5,7 @@ The menu entry points are being tested with MENUDIAG ([FINDINGS.md](FINDINGS.md)
 
 ## Menu
 
-Opened from **SETUP MMI → MIB2-Patcher** and from the **bottom right soft key on MENU** (Debug → Show on MENU screen, on by default, hides it). `menu=off` in `install.conf` hides both (`core.menu`), and `modules=` picks the modules at install, see [Install options](../INSTALL-OPTIONS.md).
+Opened from **SETUP MMI → MIB2-Patcher** and from the **bottom right soft key on MENU** (Settings → Show on MENU screen, on by default, hides it). `menu=off` in `install.conf` hides both (`core.menu`), and `modules=` picks the modules at install, see [Install options](../INSTALL-OPTIONS.md).
 
 ```text
 MIB2-Patcher
@@ -15,13 +15,13 @@ MIB2-Patcher
 │   ├── Touchpad Cursor       on/off, cursor speed, tap to click
 │   ├── Keep MMI Navigation   on/off, off by default
 │   ├── Cluster Song Title    on/off, tab shows, hide track/artist/album, hide CarPlay line, off by default
-│   └── Readiness Sound       on/off, adaptation, turn on the sound, off by default
-├── Update / Uninstall
-│   ├── Check for updates      SD1, SD2 or USB
-│   ├── Force update from SD
-│   └── Uninstall
-└── Debug                Kill switch (greyed out), Key log, Show on MENU screen, Save logs to SD card,
-                         Open GEM, Open REM, Restart CarPlay, version and commit
+├── Settings             Show on MENU screen, Run MIB2-Patcher only when SD card inserted (core.sdcard, off by default)
+│   └── Debug            Kill switch (greyed out), Key log, Save logs to SD card,
+│                        Open GEM, Open REM, Restart CarPlay, version and commit
+└── Update / Uninstall
+    ├── Check for updates      SD1, SD2 or USB
+    ├── Force update from SD
+    └── Uninstall
 ```
 
 **Overlay:** any module can show a message over the menu screens (`Overlay.busy` with the turning busy icon, `Overlay.message` for 3 seconds), in a grey box with a border, centred on the screen. Save logs uses it: "Copying logs...", then the number of files and the folder, e.g. `SD1: mib2-patcher/logs/20261214-003`.
@@ -31,6 +31,8 @@ Every Update / Uninstall action asks first:
 - **Update:** "Installed 2.0.0, on the card 2.0.1", the modules that change, then Update or Cancel. Each version shows the commit its jar was built from (`MIB2PATCHER.jar.commit`); the same version from another build also offers Update.
 - **Force update:** the same, with a note when the card has the same or an older version.
 - **Uninstall:** "Removes MIB2-Patcher 2.0.0 and all settings", then Uninstall or Cancel.
+
+**Restart CarPlay** and turning on **Run MIB2-Patcher only when SD card inserted** ask first too. The confirm row of a prompt has the stock arrow. The HMI can't add an arrow to a built row, so a prompt without a confirm row is a second screen without that row.
 
 While `patcher.sh` runs, a greyed line shows its newest output and only the knob and the volume work. **Cancel** writes `cancel` in the data folder: the update checks it while it copies to the staging folder and before it swaps anything in, then stops with exit code 130 and nothing changed. Later it finishes first. The jar is copied next to the running one and renamed over it, so the HMI keeps reading the old file.
 
@@ -82,8 +84,7 @@ How it works (details in [FINDINGS.md](FINDINGS.md#button-remapper)):
 
 - **Keep MMI Navigation** (`navignore`) replaces NAVIGNORE: the MMI's route guidance keeps running when a CarPlay route starts. The core's CarPlay listener hides the iPhone's app states from the firmware, instead of a replaced `AppState` class.
 - **Cluster Song Title** (`clustermedia`) is new: the cluster's CarPlay media tab shows the song title instead of "Media". Ported from the media text of [mib-cluster-map](https://github.com/MacsInSpace/mib-cluster-map) (GPLv3), it swaps the stock text ids of screen 190222 and writes the title models back so the cluster redraws. **Tab shows** picks Title or Artist - Title; **Hide Track, Artist, Album** and **Hide Apple CarPlay line** change the rest of the screen. Not tested in the car yet.
-- **Readiness Sound** (`readysound`) replaces READYSOUND: the heartbeat also plays when the MMI starts with the ignition on. Same replaced `WelcomeSound` listeners and retry as v1, logging to the core's log.
-  **Adaptation** shows the Vehicle Readiness Sound adaptation, greyed out. **Turn on the sound** loads the sound without it, through a replaced `AudioEnv`. While the adaptation is on, the option shows ticked and greyed out. Changes work after an MMI reboot.
+- **Readiness Sound** (`readysound`) was removed in 2.0.0-rc1: on a cold start the tone went out and the wave player reported it playing, but nothing was heard (see the [findings](FINDINGS.md#keep-mmi-navigation-and-readiness-sound)). Updating removes READYSOUND with no module in its place.
 - MENUSCREEN is not ported. Its Open GEM, Open REM and Restart CarPlay are on the Debug screen, and the menu opens from the MENU soft key.
 
 ## Modules
@@ -98,6 +99,8 @@ How it works (details in [FINDINGS.md](FINDINGS.md#button-remapper)):
 
 - **Kill switch:** an `mib2-patcher.disable` file on an SD card or USB stick keeps `lsd.sh` from loading the jar.
   Cards mount a few seconds after `lsd.sh` runs, so it waits up to 5 s for one. The core checks again while the HMI runs and then keeps every module stock.
+- **Run MIB2-Patcher only when SD card inserted:** with `core.sdcard=on` in `settings.conf`, `lsd.sh` waits up to 5 s for an SD card and doesn't load the jar without one. A USB stick doesn't count.
+  If the card comes out while the HMI runs, the core keeps every module stock until it is back.
 - Install still checks the firmware id and the jar checksum.
 - The per-patch two-strike boot guards go away.
 
@@ -113,7 +116,7 @@ M.I.B.'s Run custom script stays the install method without SSH.
 0. `v2` branch from the BACK and knob work.
 1. MENUDIAG in the car: SETUP row, MENU soft key, native list screen, shell test, kill switch timing.
 2. Core: registry, settings file, log, kill switch.
-3. Modules: Button Remapper (JOKERBTN, TEL2ACP, knob), Touchpad Cursor (TOUCHCURSOR), Keep MMI Navigation (NAVIGNORE), Readiness Sound (READYSOUND). MENUSCREEN is dropped for the Debug screen.
+3. Modules: Button Remapper (JOKERBTN, TEL2ACP, knob), Touchpad Cursor (TOUCHCURSOR), Keep MMI Navigation (NAVIGNORE), Readiness Sound (READYSOUND, removed in 2.0.0-rc1). MENUSCREEN is dropped for the Debug screen.
 4. Menu screens, with prompts for Update / Uninstall.
 5. Installer: one `lsd.sh` block with the kill switch, v1 migration, tests against a fake unit. The card config (`menu.back_row`) waits until the core reads it.
 6. Remove the GEM screens, per-patch installers, the v1 `config.txt` and per-patch jars. Update `build.sh`, `package.sh` and CI.

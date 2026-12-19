@@ -72,7 +72,7 @@ public final class KillSwitch implements Runnable {
             if (found == null ? last != null : !found.equals(last)) {
                 foundOn = found;
                 Log.log(found != null ? "kill switch on " + found : "kill switch off");
-                Modules.killSwitchChanged();
+                Modules.runStateChanged();
             }
         }
     }
