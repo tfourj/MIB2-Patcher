@@ -726,13 +726,18 @@ do_install() {
 
 	mount_rw
 	mkdir -p "$JARS" 2> /dev/null
-	{ cp "$src_jar" "$JARS/$JAR_NAME" || on -f mmx cp "$src_jar" "$JARS/$JAR_NAME"; } 2> /dev/null ||
-		{ mount_ro; die "could not copy $JAR_NAME to ${JARS#$UNIT}"; }
-	if ! jar_matches "$JARS/$JAR_NAME" "$src_jar.sha1"; then
-		rm -f "$JARS/$JAR_NAME"
+	# Copied next to the jar, checked, then renamed over it. The running HMI keeps reading the
+	# old file. Copied over it in place, the HMI read the new bytes and the menu never saw the end
+	new_jar="$JARS/$JAR_NAME.new"
+	{ cp "$src_jar" "$new_jar" || on -f mmx cp "$src_jar" "$new_jar"; } 2> /dev/null ||
+		{ rm -f "$new_jar" 2> /dev/null; mount_ro; die "could not copy $JAR_NAME to ${JARS#$UNIT}"; }
+	if ! jar_matches "$new_jar" "$src_jar.sha1"; then
+		rm -f "$new_jar"
 		mount_ro
 		die "the copied $JAR_NAME does not match the checksum, removed it again"
 	fi
+	{ mv -f "$new_jar" "$JARS/$JAR_NAME" || on -f mmx mv -f "$new_jar" "$JARS/$JAR_NAME"; } 2> /dev/null ||
+		{ rm -f "$new_jar" 2> /dev/null; mount_ro; die "could not move $JAR_NAME in place, kept the old one"; }
 	log "copied $JAR_NAME to ${JARS#$UNIT}"
 
 	backup_lsd
