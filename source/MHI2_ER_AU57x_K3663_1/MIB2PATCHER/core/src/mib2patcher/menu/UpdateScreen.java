@@ -76,25 +76,30 @@ final class UpdateScreen extends MenuScreen {
         inBackground(new Runnable() {
             public void run() {
                 final String installed = Versions.installed();
+                final String installedBuild = Versions.installedBuild();
                 final String script = Versions.cardScript();
                 final String card = Versions.read(script);
+                final String cardBuild = Versions.readBuild(script);
                 Menu.post(new Runnable() {
                     public void run() {
-                        showUpdate(title, force, installed, script, card);
+                        showUpdate(title, force, new String[] {installed, installedBuild, card, cardBuild}, script);
                     }
                 });
             }
         });
     }
 
-    // Runs on the HMI thread with the versions read in the background
-    private void showUpdate(String title, boolean force, String installed, final String script, String card) {
-        String installedLine = "Installed: " + (installed != null ? installed : "none");
+    // Runs on the HMI thread with the versions and builds read in the background: installed, its build, the
+    // card's version and its build
+    private void showUpdate(String title, boolean force, String[] versions, final String script) {
+        String installed = versions[0];
+        String card = versions[2];
+        String installedLine = "Installed: " + (installed != null ? withBuild(installed, versions[1]) : "none");
         if (script == null || card == null) {
             this.prompt.ask(title, new String[] {installedLine, "No mib2-patcher folder on SD1, SD2 or USB"},
                     null, null, "Back", false);
         } else {
-            String cardLine = "On " + Versions.cardName(script) + ": " + card;
+            String cardLine = "On " + Versions.cardName(script) + ": " + withBuild(card, versions[3]);
             final String action = force ? "update-force" : "update";
             RowAction run = new RowAction() {
                 public void pressed(int terminal) {
@@ -107,11 +112,19 @@ final class UpdateScreen extends MenuScreen {
             } else if (Versions.isNewer(card, installed)) {
                 this.prompt.ask(title, new String[] {installedLine, cardLine}, "Update to " + card, run, "Cancel",
                         false);
+            } else if (Versions.isOtherBuild(card, versions[3], installed, versions[1])) {
+                this.prompt.ask(title, new String[] {installedLine, cardLine, "Same version, another build"},
+                        "Update to " + withBuild(card, versions[3]), run, "Cancel", false);
             } else {
                 this.prompt.ask(title, new String[] {installedLine, cardLine, "Already up to date"}, null, null,
                         "Back", false);
             }
         }
+    }
+
+    // "2.0.0 (a7cb75c)", or the version alone when the build is not known
+    private static String withBuild(String version, String build) {
+        return build != null ? version + " (" + build + ")" : version;
     }
 
     private void askUninstall(int terminal) {
