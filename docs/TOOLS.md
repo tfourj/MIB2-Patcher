@@ -123,7 +123,7 @@ For each class in the jar it checks that:
 - every method and field it uses outside the jar exists in the jxe (superclasses and interfaces included)
 - interface methods are called on interfaces and class methods on classes
 
-`JXE=... ./build.sh <train> <patch>` runs it after every build.
+`./build.sh` runs it on each train's core jar when the train's `lsd.jxe` is in `build/fw/<train>/` (see [DEVELOPMENT.md](DEVELOPMENT.md#build-from-source)).
 
 ## compat.py
 

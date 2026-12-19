@@ -78,12 +78,13 @@ The first install backs up `lsd.sh` to `/mnt/persist/mib2-patcher/backup/lsd.sh`
 | `docs/CARPLAY2KOMBI/` | Findings on showing CarPlay in the cluster (experimental, not one of the patches) |
 | `source/<train>/CARPLAY2KOMBI/native/` | Experimental C hook that streams CarPlay to the cluster, installed by hand (see its findings) |
 | `source/<train>/TOUCHCURSOR/diag/` | Experimental touchpad diagnostic jar (TOUCHDIAG) and its installer, installed by hand (see the TOUCHCURSOR findings) |
-| `source/<train>/MIB2PATCHER/core/` | MIB2-Patcher v2 core jar (MIB2PATCHER): menu, settings, module registry, kill switch, the Button Remapper, Touchpad Cursor, Keep MMI Navigation and Cluster Song Title modules, the CarPlay proxy, and a development installer |
+| `source/MHI2_ER_AU57x_K3663_1/MIB2PATCHER/core/` | MIB2-Patcher v2 core jar (MIB2PATCHER), shared by every train: menu, settings, module registry, kill switch, the Button Remapper, Touchpad Cursor, Keep MMI Navigation and Cluster Song Title modules, the CarPlay hook, and a development installer |
+| `source/MHI2_ER_AU57x_K3663_1/MIB2PATCHER/core/trains/<train>/src/` | The firmware classes of the core that differ between trains |
 | `source/<train>/MIB2PATCHER/diag/` | Experimental v2 menu diagnostic jar (MENUDIAG) and its installer, installed by hand (see the v2 findings) |
 | `docs/V2/` | Plan and findings for MIB2-Patcher v2 (settings menu, modules) |
 | `tools/jxe/` | Python tools for reading the firmware, see [TOOLS.md](TOOLS.md) |
 | `tools/test-patcher.sh` | Tests `patcher.sh` against a fake unit |
-| `build.sh` | Builds the core jar and copies it to `mib2-patcher/trains/<train>` |
+| `build.sh` | Builds the core jar of each train and copies it to `mib2-patcher/trains/<train>` |
 | `package.sh` | Packages the SD card zip |
 | `.github/workflows/build.yml` | Builds the SD card zip on every push |
 
@@ -95,10 +96,12 @@ Needs a JDK 8, because newer JDKs can't produce the old class format the MMI's J
 JAVA_HOME="/path/to/jdk8" ./build.sh
 ```
 
-This builds the core from `source/<train>/MIB2PATCHER/core/` and copies the jar, its `.sha1` and its `.commit` to `mib2-patcher/trains/<train>/`.
-The train defaults to `MHI2_ER_AU57x_K3663_1`.
+This builds the core jar of every train and copies the jar, its `.sha1` and its `.commit` to `mib2-patcher/trains/<train>/`.
+`./build.sh <train>` builds one train.
+Each jar has the shared core in `source/MHI2_ER_AU57x_K3663_1/MIB2PATCHER/core/src/` and the train's own classes in `core/trains/<train>/src/`.
 The classes in `stubs/` only stand in for firmware types at compile time and are not included in the jar.
-Set `JXE` to your `lsd.jxe` to also check the jar against the firmware (see [TOOLS.md](TOOLS.md#checkrefspy)).
+Put a train's `lsd.jxe` in `build/fw/<train>/lsd.jxe` to also check its jar against the firmware (see [TOOLS.md](TOOLS.md#checkrefspy)).
+The build only uses an `lsd.jxe` with the train's firmware id.
 
 ## Packaging and releases
 
@@ -128,4 +131,5 @@ For a beta, use a version like `2.0.0-beta1` and add `--prerelease`. The menu an
 
 1. Make a folder `mib2-patcher/trains/<train>` with the train name M.I.B. shows, e.g. `MHI2_ER_AU57x_K3663_1`.
 2. Put the firmware id of that firmware's `lsd.jxe` in `lsd.jxe.id` in it: `head -c 64 lsd.jxe | sha1sum`. [`compat.py`](TOOLS.md#compatpy) prints it too.
-3. Copy `source/<train>/MIB2PATCHER/core` to the new train, check it against the firmware with [`checkrefs.py`](TOOLS.md#checkrefspy), adapt it and build it with `./build.sh <train>`.
+3. Put its `lsd.jxe` in `build/fw/<train>/lsd.jxe` and make `core/trains/<train>/src/` with the classes in `core/trains/*/src/` rebuilt from its firmware.
+4. Build it with `./build.sh <train>`, which also checks the jar against the firmware with [`checkrefs.py`](TOOLS.md#checkrefspy).
