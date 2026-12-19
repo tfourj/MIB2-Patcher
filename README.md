@@ -51,7 +51,7 @@ Developers can also [install over SSH](docs/DEVELOPMENT.md#installing-over-ssh).
 
 ## The menu
 
-Press **MENU**: the **MIB2-Patcher** soft key at the bottom right opens the menu. It is also in **SETUP MMI → MIB2-Patcher**, which stays when **Debug → Show on MENU screen** hides the soft key.
+Press **MENU**: the **MIB2-Patcher** soft key at the bottom right opens the menu. It is also in **SETUP MMI → MIB2-Patcher**, which stays when **Settings → Show on MENU screen** hides the soft key.
 
 <img src="docs/images/menu.png" width="600" alt="The MENU screen with the MIB2-Patcher soft key at the bottom right">
 
@@ -72,9 +72,10 @@ MIB2-Patcher
 │   ├── Keep MMI Navigation
 │   ├── Cluster Song Title
 │   └── Readiness Sound
-├── Update / Uninstall   Check for updates, Force update from SD card, Uninstall
-└── Debug                Kill switch, Key log, Show on MENU screen, Save logs to SD card, Open GEM, Open REM,
-                         Restart CarPlay, version and the commit it was built from
+├── Settings             Show on MENU screen, Run MIB2-Patcher only when SD card inserted
+│   └── Debug            Kill switch, Key log, Save logs to SD card, Open GEM, Open REM, Restart CarPlay,
+│                        version and the commit it was built from
+└── Update / Uninstall   Check for updates, Force update from SD card, Uninstall
 ```
 
 The knob turns through the rows, a knob press changes or opens one, BACK goes up.
@@ -119,7 +120,11 @@ An empty file named `mib2-patcher.disable` in the root of an SD card or USB stic
 - If the card comes in later, every module goes back to stock behaviour while it is in.
 
 **If the screen stays black after installing:** put a card with `mib2-patcher.disable` in, restart the MMI, then uninstall from the menu or with M.I.B.
-Keep the logs ([Save logs to SD card](#logs)), they show what happened. **Debug → Kill switch** is ticked while a card with the file is in.
+Keep the logs ([Save logs to SD card](#logs)), they show what happened. **Settings → Debug → Kill switch** is ticked while a card with the file is in.
+
+### Run MIB2-Patcher only when SD card inserted
+
+With **Settings → Run MIB2-Patcher only when SD card inserted** on, the modules run only while an SD card is in SD1 or SD2. Take the card out and every module goes back to stock behaviour; put it back and they return. The menu still opens without a card.
 
 **What the installer changes on the unit:**
 
@@ -138,7 +143,7 @@ Keep the logs ([Save logs to SD card](#logs)), they show what happened. **Debug 
 - **Installer**: `mib2-patcher/logs` on the SD card or USB stick when one with a `mib2-patcher` folder is in,
   otherwise `/mnt/persist/mib2-patcher` on the unit (moved to the card the next time one is in).
 - **Modules and menu**: `/mnt/persist/mib2-patcher/hmi.log`. `lsd.txt` next to it says whether the jar was loaded at the last start.
-- **Debug → Save logs to SD card** copies the logs, the settings and the system log to `mib2-patcher/logs/<date>-<number>` on the card, like `20261214-003`.
+- **Settings → Debug → Save logs to SD card** copies the logs, the settings and the system log to `mib2-patcher/logs/<date>-<number>` on the card, like `20261214-003`.
   The date is the one the MMI shows, the number counts up from `001` each day. Please attach them when reporting a problem.
 - **Update / Uninstall** in the menu saves the same folder after every run.
 

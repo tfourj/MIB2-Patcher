@@ -5,7 +5,7 @@ The menu entry points are being tested with MENUDIAG ([FINDINGS.md](FINDINGS.md)
 
 ## Menu
 
-Opened from **SETUP MMI → MIB2-Patcher** and from the **bottom right soft key on MENU** (Debug → Show on MENU screen, on by default, hides it). `menu=off` in `install.conf` hides both (`core.menu`), and `modules=` picks the modules at install, see [Install options](../INSTALL-OPTIONS.md).
+Opened from **SETUP MMI → MIB2-Patcher** and from the **bottom right soft key on MENU** (Settings → Show on MENU screen, on by default, hides it). `menu=off` in `install.conf` hides both (`core.menu`), and `modules=` picks the modules at install, see [Install options](../INSTALL-OPTIONS.md).
 
 ```text
 MIB2-Patcher
@@ -16,12 +16,13 @@ MIB2-Patcher
 │   ├── Keep MMI Navigation   on/off, off by default
 │   ├── Cluster Song Title    on/off, tab shows, hide track/artist/album, hide CarPlay line, off by default
 │   └── Readiness Sound       on/off, adaptation, turn on the sound, off by default
-├── Update / Uninstall
-│   ├── Check for updates      SD1, SD2 or USB
-│   ├── Force update from SD
-│   └── Uninstall
-└── Debug                Kill switch (greyed out), Key log, Show on MENU screen, Save logs to SD card,
-                         Open GEM, Open REM, Restart CarPlay, version and commit
+├── Settings             Show on MENU screen, Run MIB2-Patcher only when SD card inserted (core.sdcard, off by default)
+│   └── Debug            Kill switch (greyed out), Key log, Save logs to SD card,
+│                        Open GEM, Open REM, Restart CarPlay, version and commit
+└── Update / Uninstall
+    ├── Check for updates      SD1, SD2 or USB
+    ├── Force update from SD
+    └── Uninstall
 ```
 
 **Overlay:** any module can show a message over the menu screens (`Overlay.busy` with the turning busy icon, `Overlay.message` for 3 seconds), in a grey box with a border, centred on the screen. Save logs uses it: "Copying logs...", then the number of files and the folder, e.g. `SD1: mib2-patcher/logs/20261214-003`.
@@ -98,6 +99,7 @@ How it works (details in [FINDINGS.md](FINDINGS.md#button-remapper)):
 
 - **Kill switch:** an `mib2-patcher.disable` file on an SD card or USB stick keeps `lsd.sh` from loading the jar.
   Cards mount a few seconds after `lsd.sh` runs, so it waits up to 5 s for one. The core checks again while the HMI runs and then keeps every module stock.
+- **Run MIB2-Patcher only when SD card inserted:** with `core.sdcard=on` the core keeps every module stock while neither SD slot has a card. A USB stick doesn't count, and the menu still opens.
 - Install still checks the firmware id and the jar checksum.
 - The per-patch two-strike boot guards go away.
 
