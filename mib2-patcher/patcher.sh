@@ -6,7 +6,8 @@
 # copies the patcher and the unit's train from the SD card to /mnt/app/eso/mib2-patcher,
 # then installs the jar from there with one #MIB2PATCHER block in lsd.sh.
 # Installing also removes the v1 patches (JOKERBTN, TEL2ACP, TOUCHCURSOR, NAVIGNORE,
-# READYSOUND, MENUSCREEN) and takes over their settings.
+# READYSOUND, MENUSCREEN) and takes over their settings. READYSOUND has no module, so
+# its setting is left behind.
 #
 # Usage: patcher.sh [-force] <action> [<action>...]
 #   update        copy MIB2-Patcher to the unit if the card has a newer version, then install it
@@ -584,7 +585,6 @@ import_v1() {
 				fi
 				;;
 			NAVIGNORE) import_setting navignore.enabled on ;;
-			READYSOUND) import_setting readysound.enabled on ;;
 		esac
 	done
 	return 0
@@ -593,7 +593,7 @@ import_v1() {
 # --- install options ---
 
 # The module ids, as the core names their settings (<id>.enabled)
-MODULE_IDS="buttons touchcursor navignore clustermedia readysound"
+MODULE_IDS="buttons touchcursor navignore clustermedia"
 OPT_MODULES=""
 OPT_MENU=""
 

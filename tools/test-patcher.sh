@@ -127,7 +127,7 @@ check "imported nav and media keys" \
 check "radio key left as is" "[ -z \"\$(setting buttons.radio_carplay)\" ]"
 check "imported knob" "[ \"\$(setting buttons.knob)\" = reversed_carplay ]"
 check "modules on" "[ \"\$(setting touchcursor.enabled)\" = on ] && [ \"\$(setting navignore.enabled)\" = on ]"
-check "readysound not turned on" "[ -z \"\$(setting readysound.enabled)\" ]"
+check "readysound not imported" "[ -z \"\$(setting readysound.enabled)\" ]"
 check "log on the card" "grep -q 'imported:' '$CARD/logs/patcher.log'"
 
 echo "== update again"
@@ -153,22 +153,22 @@ run "$CARD/patcher.sh" update
 check "newer build updates" "grep -q 'another build (abc1234 -> def5678)' '$T/out'"
 
 echo "== install options"
-printf '# comment\nmodules=readysound, navignore\r\nmenu=off\n' > "$CARD/install.conf"
+printf '# comment\nmodules=touchcursor, navignore\r\nmenu=off\n' > "$CARD/install.conf"
 run "$CARD/patcher.sh" update-force
 check "options update finishes" "grep -q 'done, reboot the MMI' '$T/out'"
-check "named modules on" "[ \"\$(setting readysound.enabled)\" = on ] && [ \"\$(setting navignore.enabled)\" = on ]"
-check "other modules off" "[ \"\$(setting buttons.enabled)\" = off ] && [ \"\$(setting touchcursor.enabled)\" = off ] && [ \"\$(setting clustermedia.enabled)\" = off ]"
+check "named modules on" "[ \"\$(setting touchcursor.enabled)\" = on ] && [ \"\$(setting navignore.enabled)\" = on ]"
+check "other modules off" "[ \"\$(setting buttons.enabled)\" = off ] && [ \"\$(setting clustermedia.enabled)\" = off ]"
 check "menu hidden" "[ \"\$(setting core.menu)\" = off ]"
 check "one line per setting" "[ \"\$(grep -c '^buttons.enabled=' '$P/mib2-patcher/settings.conf')\" = 1 ]"
 check "other settings kept" "[ \"\$(setting buttons.knob)\" = reversed_carplay ]"
 check "options not copied to the unit" "[ ! -f '$APP/eso/mib2-patcher/install.conf' ]"
 printf 'modules=none\nmenu=on\n' > "$CARD/install.conf"
 run "$CARD/patcher.sh" update-force
-check "no module on" "[ \"\$(setting readysound.enabled)\" = off ] && [ \"\$(setting navignore.enabled)\" = off ]"
+check "no module on" "[ \"\$(setting touchcursor.enabled)\" = off ] && [ \"\$(setting navignore.enabled)\" = off ]"
 check "menu shown again" "[ \"\$(setting core.menu)\" = on ]"
 cp "$P/mib2-patcher/settings.conf" "$T/settings.before"
 cp "$APP/eso/mib2-patcher/patcher.sh" "$T/unit.before"
-echo 'modules=readysound radio' > "$CARD/install.conf"
+echo 'modules=touchcursor radio' > "$CARD/install.conf"
 run "$CARD/patcher.sh" update-force
 check "unknown module refused" "grep -q 'unknown module radio' '$T/out' && cmp -s '$T/settings.before' '$P/mib2-patcher/settings.conf'"
 echo 'menu=maybe' > "$CARD/install.conf"
