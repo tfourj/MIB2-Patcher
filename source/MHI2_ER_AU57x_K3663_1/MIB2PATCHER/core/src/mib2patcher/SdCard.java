@@ -3,16 +3,18 @@ package mib2patcher;
 import java.io.File;
 
 /**
- * The Run MIB2-Patcher only when SD card inserted setting: while it is on
- * and neither SD slot has a card, every module behaves like the stock
- * firmware. A USB stick doesn't count. The menu still opens, so the setting
- * can be turned off again. New class, not part of lsd.jxe.
+ * The Run MIB2-Patcher only when SD card inserted setting. A USB stick
+ * doesn't count. New class, not part of lsd.jxe.
  *
- * lsd.sh waits for the cards before it starts the HMI, so a card in a slot is
- * usually mounted by the first check. As for the kill switch, a background
- * thread looks at the slots every 3 seconds, so allowsModules() never touches
- * a card, and every module is told when a card comes or goes. The thread only
- * starts once the setting is on.
+ * While it is on, lsd.sh waits for an SD card at the HMI start and doesn't
+ * load the jar without one, so the MMI starts as stock with no menu. To turn
+ * it off, put a card in and restart the MMI.
+ *
+ * The core checks again while the HMI runs: if the card comes out, every
+ * module behaves like the stock firmware until it is back. As for the kill
+ * switch, a background thread looks at the slots every 3 seconds, so
+ * allowsModules() never touches a card, and every module is told when a card
+ * comes or goes. The thread only starts once the setting is on.
  */
 public final class SdCard implements Runnable {
 

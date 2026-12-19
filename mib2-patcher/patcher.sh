@@ -390,8 +390,10 @@ is_our_line() {
 # The block added in front of the J9 start line in lsd.sh. It runs on the MMX
 # at every HMI start. SD cards and USB sticks mount a few seconds after this
 # point, so it waits up to 5 s for one, then skips the jar when one has
-# mib2-patcher.disable (the kill switch). The core checks again once the HMI
-# runs. lsd.txt in /mnt/persist/mib2-patcher says what the block did.
+# mib2-patcher.disable (the kill switch). With core.sdcard=on in settings.conf
+# (Run MIB2-Patcher only when SD card inserted) it waits for an SD card only
+# and skips the jar when neither slot has one. The core checks both again once
+# the HMI runs. lsd.txt in /mnt/persist/mib2-patcher says what the block did.
 # If another mod already set -Xbootclasspath/p:, the jar joins that list so
 # J9 only ever gets one /p: option.
 patch_block() {
@@ -399,11 +401,18 @@ patch_block() {
 	out "# MIB2-Patcher $VERSION, managed by mib2-patcher/patcher.sh $m"
 	out "MIB2PATCHER_JAR=$JAR_ON_MMX $m"
 	out "MIB2PATCHER_LOG=/mnt/persist/mib2-patcher/lsd.txt $m"
+	out "MIB2PATCHER_SETTINGS=/mnt/persist/mib2-patcher/settings.conf $m"
 	out 'MIB2PATCHER_OFF= '"$m"
-	out 'for t in 1 2 3 4 5; do [ -d /fs/sda0 ] || [ -d /fs/sdb0 ] || [ -d /fs/usb0 ] || [ -d /fs/usb0_0 ] || sleep 1; done '"$m"
+	out 'MIB2PATCHER_SD= '"$m"
+	out '[ -f $MIB2PATCHER_SETTINGS ] && while read -r MIB2PATCHER_L; do [ "$MIB2PATCHER_L" = core.sdcard=on ] && MIB2PATCHER_SD=1; done < $MIB2PATCHER_SETTINGS '"$m"
+	out 'MIB2PATCHER_USB="/fs/usb0 /fs/usb0_0" '"$m"
+	out '[ -n "$MIB2PATCHER_SD" ] && MIB2PATCHER_USB= '"$m"
+	out 'for t in 1 2 3 4 5; do for d in /fs/sda0 /fs/sdb0 $MIB2PATCHER_USB; do [ -d $d ] && break 2; done; sleep 1; done '"$m"
 	out 'for d in /fs/sda0 /fs/sdb0 /fs/usb0 /fs/usb0_0; do [ -f $d/mib2-patcher.disable ] && MIB2PATCHER_OFF=$d; done '"$m"
 	out 'if [ -n "$MIB2PATCHER_OFF" ]; then '"$m"
 	out '	echo "kill switch on $MIB2PATCHER_OFF, jar not loaded" > $MIB2PATCHER_LOG 2> /dev/null '"$m"
+	out 'elif [ -n "$MIB2PATCHER_SD" ] && [ ! -d /fs/sda0 ] && [ ! -d /fs/sdb0 ]; then '"$m"
+	out '	echo "no sd card, jar not loaded" > $MIB2PATCHER_LOG 2> /dev/null '"$m"
 	out 'elif [ -f $MIB2PATCHER_JAR ]; then '"$m"
 	out '	echo "jar loaded" > $MIB2PATCHER_LOG 2> /dev/null '"$m"
 	out '	case "$BOOTCLASSPATH" in '"$m"
