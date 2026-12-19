@@ -24,6 +24,8 @@ import mib2patcher.touchpad.TouchCursor;
  * - Every key event goes to the BUTTONS key remapper first, except BACK and
  *   MENU while the menu shows, so a remapped BACK or MENU can't lock the menu.
  * - While an update runs (Menu.setLocked), only the knob and the volume work.
+ * - SWITCH_TO_TERMINAL_MODE while the menu shows is dropped, so CarPlay can't
+ *   take the screen when the phone connects. A key set to CarPlay still opens it.
  *
  * Also runs work from other threads on the HMI thread (post). Every HMI event
  * passes here, so the checks are cheap and never throw.
@@ -37,6 +39,8 @@ final class MenuFilter extends BaseJobFilter implements KeyRemapper.Queue {
     private static final int KEY_BACK = 15;
     private static final int KEY_MENU = 59;
     private static final int HK_MENU = 1400;
+    // SMEventSystem.SWITCH_TO_TERMINAL_MODE: shows CarPlay, also when a phone connects
+    private static final int SWITCH_TO_TERMINAL_MODE = 1903;
     // Keys that work while the menu is locked: the knob (from the console), the volume wheel and mute
     private static final int KEY_KNOB = 17;
     private static final int SOURCE_CONSOLE = 1;
@@ -106,7 +110,14 @@ final class MenuFilter extends BaseJobFilter implements KeyRemapper.Queue {
                 StateMachineEvent event = (StateMachineEvent) payload;
                 int id = event.getSMEventID();
                 final int terminal = event.getStateMachineID();
-                if (id == SK_SE && Menu.softKeyShown() && Menu.currentScreenId() == Menu.SCREEN_MENU) {
+                if (keyLog && Menu.isShowing()) {
+                    Log.log("state machine event " + id + " terminal " + terminal);
+                }
+                if (id == SWITCH_TO_TERMINAL_MODE && Menu.isShowing() && !Menu.isCarPlayAllowed()) {
+                    // CarPlay would take the screen from the menu, e.g. when the phone connects
+                    drop = true;
+                    Log.log("CarPlay kept from opening over the menu");
+                } else if (id == SK_SE && Menu.softKeyShown() && Menu.currentScreenId() == Menu.SCREEN_MENU) {
                     after = new Runnable() {
                         public void run() {
                             Menu.openMain(terminal);

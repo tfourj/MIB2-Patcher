@@ -64,9 +64,13 @@ public final class Menu {
 
     // A lock ends by itself after this, in case a command never reports back
     private static final long LOCK_MAX_MS = 10 * 60 * 1000;
+    // How long CarPlay may open over the menu after a key asked for it
+    private static final long CARPLAY_ALLOW_MS = 2000;
 
     // Until when the keys are locked, 0 for not locked
     private static volatile long lockedUntil = 0;
+    // Until when CarPlay may open over the menu
+    private static volatile long carPlayAllowedUntil = 0;
 
     private Menu() {
     }
@@ -82,6 +86,15 @@ public final class Menu {
     /** True while the keys are locked and a menu screen shows. */
     static boolean isLocked() {
         return lockedUntil != 0 && System.currentTimeMillis() < lockedUntil && isShowing();
+    }
+
+    /** Lets CarPlay open over the menu for a moment, because a key asked for it. */
+    public static void allowCarPlay() {
+        carPlayAllowedUntil = System.currentTimeMillis() + CARPLAY_ALLOW_MS;
+    }
+
+    static boolean isCarPlayAllowed() {
+        return System.currentTimeMillis() < carPlayAllowedUntil;
     }
 
     /** The Settings screen factory was created. */

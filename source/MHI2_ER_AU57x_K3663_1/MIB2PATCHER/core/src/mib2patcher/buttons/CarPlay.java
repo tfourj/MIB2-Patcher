@@ -3,6 +3,7 @@ package mib2patcher.buttons;
 import de.audi.atip.base.IFrameworkAccess;
 import mib2patcher.Log;
 import mib2patcher.Patcher;
+import mib2patcher.menu.Menu;
 import org.dsi.ifc.carplay.DSICarplay;
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.ServiceReference;
@@ -65,6 +66,7 @@ final class CarPlay {
                 return false;
             }
             if (!isShowing()) {
+                Menu.allowCarPlay();
                 framework.getHMIService().fireSMEvent(terminalId, SWITCH_TO_TERMINAL_MODE);
             }
             if (lightTel) {
