@@ -62,7 +62,26 @@ public final class Menu {
     // one only: a second back on terminal 1 built and showed the main screen there (about a second)
     private static int menuTerminal = 0;
 
+    // A lock ends by itself after this, in case a command never reports back
+    private static final long LOCK_MAX_MS = 10 * 60 * 1000;
+
+    // Until when the keys are locked, 0 for not locked
+    private static volatile long lockedUntil = 0;
+
     private Menu() {
+    }
+
+    /**
+     * Locks the keys while a menu screen shows: only the knob and the volume
+     * work, so an update can't be left halfway. Ends by itself after 10 minutes.
+     */
+    static void setLocked(boolean locked) {
+        lockedUntil = locked ? System.currentTimeMillis() + LOCK_MAX_MS : 0;
+    }
+
+    /** True while the keys are locked and a menu screen shows. */
+    static boolean isLocked() {
+        return lockedUntil != 0 && System.currentTimeMillis() < lockedUntil && isShowing();
     }
 
     /** The Settings screen factory was created. */

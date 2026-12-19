@@ -23,6 +23,7 @@ import mib2patcher.touchpad.TouchCursor;
  *   touchpad on the CarPlay screen.
  * - Every key event goes to the BUTTONS key remapper first, except BACK and
  *   MENU while the menu shows, so a remapped BACK or MENU can't lock the menu.
+ * - While an update runs (Menu.setLocked), only the knob and the volume work.
  *
  * Also runs work from other threads on the HMI thread (post). Every HMI event
  * passes here, so the checks are cheap and never throw.
@@ -36,6 +37,11 @@ final class MenuFilter extends BaseJobFilter implements KeyRemapper.Queue {
     private static final int KEY_BACK = 15;
     private static final int KEY_MENU = 59;
     private static final int HK_MENU = 1400;
+    // Keys that work while the menu is locked: the knob (from the console), the volume wheel and mute
+    private static final int KEY_KNOB = 17;
+    private static final int SOURCE_CONSOLE = 1;
+    private static final int KEY_VOLUME = 16;
+    private static final int KEY_MUTE = 21;
     /** Setting of the key log: every key and wheel event goes to hmi.log, to find the codes of new buttons. */
     static final String KEY_LOG = "core.keylog";
 
@@ -70,6 +76,12 @@ final class MenuFilter extends BaseJobFilter implements KeyRemapper.Queue {
         boolean drop = false;
         try {
             Object payload = job.getPayload();
+            if (payload instanceof KeyEvent && Menu.isLocked() && !worksWhileLocked((KeyEvent) payload)) {
+                if (keyLog) {
+                    logKey((KeyEvent) payload);
+                }
+                return;
+            }
             if (keyLog && payload instanceof TouchEvent) {
                 TouchEvent touch = (TouchEvent) payload;
                 Log.log("touch " + touch.getID() + " x " + touch.getX() + " y " + touch.getY());
@@ -142,6 +154,11 @@ final class MenuFilter extends BaseJobFilter implements KeyRemapper.Queue {
     }
 
     // BACK and MENU of the console stay stock while the menu shows
+    private static boolean worksWhileLocked(KeyEvent key) {
+        int code = key.getKeyCode();
+        return (code == KEY_KNOB && key.getKeySource() == SOURCE_CONSOLE) || code == KEY_VOLUME || code == KEY_MUTE;
+    }
+
     private static boolean keepsMenuKey(KeyEvent event) {
         int code = event.getKeyCode();
         return (code == KEY_BACK || code == KEY_MENU) && Menu.isShowing();
