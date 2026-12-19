@@ -10,6 +10,9 @@ public class SubmenuWidget extends AbstractLineWidget {
     public void setLabelId(int labelId) {
     }
 
+    protected void setCurrentLineDescription(LineDescription line) {
+    }
+
     public String getText() {
         return null;
     }
