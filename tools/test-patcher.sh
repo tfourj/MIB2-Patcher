@@ -141,6 +141,19 @@ check "jar renamed into place, not rewritten" "[ \"\$(ls -i '$JARS/MIB2PATCHER.j
 check "still one block" "[ \"\$(grep -c 'MIB2PATCHER_JAR=' '$LSD')\" = 1 ]"
 check "settings unchanged" "cmp -s '$T/settings.before' '$P/mib2-patcher/settings.conf'"
 
+echo "== cancel"
+touch "$P/mib2-patcher/cancel"
+cp "$APP/eso/mib2-patcher/patcher.sh" "$T/unit-patcher.before"
+run "$CARD/patcher.sh" update-force
+code=$?
+check "cancelled update exits 130" "[ $code = 130 ]"
+check "cancelled update says so" "grep -q 'cancelled, nothing changed' '$T/out'"
+check "cancel leaves the unit copy" "cmp -s '$T/unit-patcher.before' '$APP/eso/mib2-patcher/patcher.sh'"
+check "cancel leaves no staged copy" "[ ! -e '$APP/eso/mib2-patcher.new' ]"
+check "cancel file removed" "[ ! -e '$P/mib2-patcher/cancel' ]"
+run "$CARD/patcher.sh" update-force
+check "update works after a cancel" "grep -q 'done, reboot the MMI' '$T/out'"
+
 echo "== status from the card"
 run "$CARD/patcher.sh" status
 check "status says patched and installed" "grep -q 'lsd.sh:     patched' '$T/out' && grep -q 'jar:        installed$' '$T/out'"
