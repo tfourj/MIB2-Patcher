@@ -48,6 +48,7 @@ Send only these files, not the whole M.I.B. backup: it holds the unit's password
 Delete `mod/command.sh` from the card afterwards, or M.I.B. runs it again at its next run.
 MIB2-Patcher keeps a copy of itself on the unit, so the SD card isn't needed after that.
 Button Remapper and Touchpad Cursor are on after the install, the other modules are off.
+With [Cluster Map](https://github.com/MacsInSpace/mib-cluster-map) installed, Button Remapper is off too: both change the same buttons. The menu warns before it turns on Button Remapper or Cluster Song Title.
 Developers can also [install over SSH](docs/DEVELOPMENT.md#installing-over-ssh).
 
 ## The menu

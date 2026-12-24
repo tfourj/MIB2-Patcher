@@ -91,6 +91,7 @@ How it works (details in [FINDINGS.md](FINDINGS.md#button-remapper)):
 
 - One jar, `MIB2PATCHER.jar`. A core with the module registry, one settings file `/mnt/persist/mib2-patcher/settings.conf`, one log and the kill switch check.
 - A module has an id, default settings, and says whether a change works at once or after a CarPlay restart or a reboot.
+- A module can say what it has in common with [Cluster Map](https://github.com/MacsInSpace/mib-cluster-map). While `/mnt/app/eso/lib/gal_dualscreen` is on the unit, that module is off by default and its switch asks before it turns on. Button Remapper and Cluster Song Title do this.
 - A module can give a few short lines that say what it does. Its screen shows them greyed out under the options.
 - The replaced firmware classes stay, as hooks that ask `Modules.on(id)` and behave as stock while their module is off. Toggles need no reinstall.
 - The build fails if two modules replace the same firmware class.
