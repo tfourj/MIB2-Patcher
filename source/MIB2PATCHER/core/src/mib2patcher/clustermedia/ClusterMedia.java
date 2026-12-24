@@ -74,6 +74,10 @@ public final class ClusterMedia extends Module {
         return new String[] {"Song title in the cluster's media tab", "instead of Media during CarPlay"};
     }
 
+    protected String clusterMapOverlap() {
+        return "changes the cluster's media tab";
+    }
+
     public Option[] getOptions() {
         return this.options;
     }

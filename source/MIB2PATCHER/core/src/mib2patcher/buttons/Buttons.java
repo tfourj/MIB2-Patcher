@@ -100,6 +100,10 @@ public final class Buttons extends Module {
         }
     }
 
+    protected String clusterMapOverlap() {
+        return "sets the voice, nav and TEL buttons";
+    }
+
     private static int indexOf(String id) {
         for (int i = 0; i < KEY_IDS.length; i++) {
             if (KEY_IDS[i].equals(id)) {
