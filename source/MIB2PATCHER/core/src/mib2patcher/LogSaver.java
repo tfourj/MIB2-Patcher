@@ -1,10 +1,14 @@
 package mib2patcher;
 
+import java.io.BufferedReader;
+import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
+import java.io.IOException;
 import java.io.InputStream;
-import java.io.OutputStream;
+import java.io.InputStreamReader;
+import java.io.OutputStreamWriter;
 import java.util.Calendar;
 import java.util.Date;
 
@@ -22,6 +26,9 @@ import de.audi.atip.metrics.DateMetric;
  * - the logs, settings and lsd.txt in /mnt/persist/mib2-patcher and its folders,
  * - the v1 patch logs in /mnt/persist,
  * - the system log (sloginfo).
+ *
+ * Every line goes through Redactor first, so the VIN, SIM numbers and
+ * Bluetooth addresses never reach the card.
  *
  * The date is the MMI's clock, the one the screen shows: the unit's own clock
  * is not set. <n> is one more than the highest number of that date already on
@@ -44,7 +51,8 @@ public final class LogSaver implements Runnable {
     /** A clock before this year is not set. */
     private static final int FIRST_YEAR = 2015;
     private static final String PERSIST = "/mnt/persist";
-    private static final int BUFFER = 8192;
+    // One byte per character, so a log's bytes stay as they are
+    private static final String ENCODING = "ISO-8859-1";
 
     private final Done done;
 
@@ -77,8 +85,7 @@ public final class LogSaver implements Runnable {
                 } else {
                     copied = copyLogs(new File(Patcher.DATA_DIR), dir, "");
                     copied += copyLogs(new File(PERSIST), dir, "persist-");
-                    exec("sloginfo > '" + dir.getPath() + "/sloginfo.txt' 2>&1");
-                    if (new File(dir, "sloginfo.txt").length() > 0) {
+                    if (saveSystemLog(new File(dir, "sloginfo.txt"))) {
                         copied++;
                     }
                     where = Versions.cardName(card) + ": " + name;
@@ -135,25 +142,41 @@ public final class LogSaver implements Runnable {
 
     private static boolean copy(File from, File to) {
         try {
-            InputStream in = new FileInputStream(from);
-            try {
-                OutputStream out = new FileOutputStream(to);
-                try {
-                    byte[] buffer = new byte[BUFFER];
-                    int n;
-                    while ((n = in.read(buffer)) > 0) {
-                        out.write(buffer, 0, n);
-                    }
-                } finally {
-                    out.close();
-                }
-            } finally {
-                in.close();
-            }
+            copyRedacted(new FileInputStream(from), to);
             return true;
         } catch (Throwable t) {
             Log.log("copying " + from + " failed", t);
             return false;
+        }
+    }
+
+    private static boolean saveSystemLog(File to) {
+        try {
+            Process process = Runtime.getRuntime().exec(new String[] {"/bin/sh", "-c", "sloginfo 2>&1"});
+            copyRedacted(process.getInputStream(), to);
+            process.waitFor();
+        } catch (Throwable t) {
+            Log.log("system log not saved", t);
+        }
+        return to.length() > 0;
+    }
+
+    // Copies text line by line through Redactor, and closes in
+    private static void copyRedacted(InputStream in, File to) throws IOException {
+        try {
+            BufferedReader reader = new BufferedReader(new InputStreamReader(in, ENCODING));
+            BufferedWriter writer = new BufferedWriter(new OutputStreamWriter(new FileOutputStream(to), ENCODING));
+            try {
+                String line;
+                while ((line = reader.readLine()) != null) {
+                    writer.write(Redactor.redact(line));
+                    writer.write('\n');
+                }
+            } finally {
+                writer.close();
+            }
+        } finally {
+            in.close();
         }
     }
 
