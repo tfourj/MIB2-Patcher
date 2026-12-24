@@ -149,6 +149,7 @@ With **Settings → Run MIB2-Patcher only when SD card inserted** on, MIB2-Patch
 - **Modules and menu**: `/mnt/persist/mib2-patcher/hmi.log`. `lsd.txt` next to it says whether the jar was loaded at the last start.
 - **Settings → Debug → Save logs to SD card** copies the logs, the settings and the system log to `mib2-patcher/logs/<date>-<number>` on the card, like `20261214-003`.
   The date is the one the MMI shows, the number counts up from `001` each day. Please attach them when reporting a problem.
+  The VIN, SIM numbers, Bluetooth addresses and link-local IPv6 addresses are taken out of the copies. The system log can still have other personal data, such as phone or contact names, so look through `sloginfo.txt` before posting it.
 - **Update / Uninstall** in the menu saves the same folder after every run.
 
 ## Development
