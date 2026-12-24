@@ -192,7 +192,7 @@ public final class KeyRemapper {
         int id = event.getID();
         if (id == KEY_PRESSED) {
             int function = Buttons.get().function(Buttons.VOICE, CarPlay.isShowing());
-            if (function == Function.STOCK) {
+            if (function == Function.STOCK || function == Function.CALL && !CarPlay.hasCall()) {
                 voiceState = FORWARDED;
                 return false;
             }
@@ -233,12 +233,13 @@ public final class KeyRemapper {
             return false;
         }
         int function = Buttons.get().function(Buttons.VOICE, CarPlay.isShowing());
-        if (function == Function.STOCK) {
+        if (function == Function.STOCK || function == Function.CALL && !CarPlay.hasCall()) {
             return false;
         }
         // The release that follows has no press of its own
         voiceState = SWALLOW_RELEASE;
-        if (start(function, Buttons.VOICE, event)) {
+        // The first press of a double press already answered or hung up
+        if (function != Function.CALL && start(function, Buttons.VOICE, event)) {
             finish(function, event);
         }
         return true;
@@ -261,6 +262,8 @@ public final class KeyRemapper {
             case Function.SCREENSHOT:
                 Screenshot.take(MAIN_TERMINAL);
                 return true;
+            case Function.CALL:
+                return CarPlay.answerOrHangUp();
             default:
                 int ui = Function.carPlayScreen(function);
                 return ui != 0 && CarPlay.openScreen(MAIN_TERMINAL, ui, lightTel);

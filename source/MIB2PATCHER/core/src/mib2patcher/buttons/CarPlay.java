@@ -3,6 +3,7 @@ package mib2patcher.buttons;
 import de.audi.atip.base.IFrameworkAccess;
 import mib2patcher.Log;
 import mib2patcher.Patcher;
+import mib2patcher.carplay.CarPlayListener;
 import mib2patcher.menu.Menu;
 import org.dsi.ifc.carplay.DSICarplay;
 import org.osgi.framework.BundleContext;
@@ -38,6 +39,9 @@ final class CarPlay {
     private static final int ACTIVE_SMARTPHONE_DEVICE_CHOICE = 1122;
     private static final int ACTIVE_DEVICE_CARPLAY = 1;
     private static final String DSI_CARPLAY = "org.dsi.ifc.carplay.DSICarplay";
+    // Button model of the steering wheel's CarPlay phone key (MFLPhoneButtonsListener):
+    // CarPlay's one call key, which answers a ringing call and hangs up a running one
+    private static final int HMI_PHONE_BUTTON = 240020;
     // Key light id of TEL, as the phone state machine passes it to KbdService
     private static final int HK_LIGHT_TEL = 4;
 
@@ -140,6 +144,36 @@ final class CarPlay {
             return true;
         } catch (Throwable t) {
             Log.log("buttons: CarPlay button " + button + " not sent", t);
+            return false;
+        }
+    }
+
+    /** True while CarPlay has a call. */
+    static boolean hasCall() {
+        return CarPlayListener.hasCall();
+    }
+
+    /**
+     * Presses the CarPlay phone key: answers a ringing call, hangs up a running
+     * one. False when there is no call. Never throws.
+     */
+    static boolean answerOrHangUp() {
+        try {
+            IFrameworkAccess framework = Patcher.framework();
+            if (framework == null || !CarPlayListener.hasCall()) {
+                return false;
+            }
+            Object model = framework.getHmiServiceApp().getButtonModel(HMI_PHONE_BUTTON);
+            if (model == null) {
+                return false;
+            }
+            Class[] types = new Class[] {Integer.TYPE, Integer.TYPE};
+            Object[] args = new Object[] {new Integer(0), new Integer(0)};
+            model.getClass().getMethod("keyPressed", types).invoke(model, args);
+            model.getClass().getMethod("keyReleased", types).invoke(model, args);
+            return true;
+        } catch (Throwable t) {
+            Log.log("buttons: call key not sent", t);
             return false;
         }
     }

@@ -18,7 +18,9 @@ import org.dsi.ifc.global.ResourceLocator;
  * DSICarplayLoggingDecorator registers this in place of the firmware's listener
  * (CarplayDSILifecycleController$DSICarplayListenerImpl). It passes every
  * update on, keeps the playback state for Play / Pause on the way, and
- * hides the iPhone's app states while Keep MMI Navigation is on.
+ * hides the iPhone's app states while Keep MMI Navigation is on. It also
+ * keeps the call state for the call function; stock doesn't ask for it, so the
+ * decorator subscribes and the firmware's listener doesn't get it.
  */
 public final class CarPlayListener implements DSICarplayListener {
 
@@ -29,6 +31,10 @@ public final class CarPlayListener implements DSICarplayListener {
     private static final int STOPPED = 0;
 
     private static volatile int state = STOPPED;
+    // CallState.status of the call that matters: 0 none, 1 active, 2 held, 3 ringing or dialing
+    private static volatile int callStatus = 0;
+    // Stock doesn't ask for call states (K3663); only then are they kept from its listener
+    private static volatile boolean stockWantsCalls = false;
 
     private final DSICarplayListener listener;
 
@@ -42,9 +48,21 @@ public final class CarPlayListener implements DSICarplayListener {
         return now == PLAYING || now == SEEK_FORWARD || now == SEEK_BACKWARD;
     }
 
+    /** True while CarPlay has a call that is ringing, dialing, active or held. */
+    public static boolean hasCall() {
+        return callStatus != 0;
+    }
+
+    /** The firmware subscribed to call states itself, so its listener gets them too. */
+    public static void stockWantsCalls() {
+        stockWantsCalls = true;
+    }
+
     /** Forgets the state when the iPhone goes. */
     public static void sessionEnded() {
         state = STOPPED;
+        callStatus = 0;
+        stockWantsCalls = false;
     }
 
     public void updatePlaybackState(PlaybackInfo info, int validFlag) {
@@ -71,7 +89,17 @@ public final class CarPlayListener implements DSICarplayListener {
     }
 
     public void updateCallState(CallState[] calls, int validFlag) {
-        this.listener.updateCallState(calls, validFlag);
+        int status = 0;
+        for (int i = 0; calls != null && i < calls.length; i++) {
+            int s = calls[i] == null ? 0 : calls[i].status;
+            if (s == 3 || (s != 0 && status == 0)) {
+                status = s;
+            }
+        }
+        callStatus = status;
+        if (stockWantsCalls) {
+            this.listener.updateCallState(calls, validFlag);
+        }
     }
 
     public void updateTelephonyState(TelephonyState telephony, int validFlag) {

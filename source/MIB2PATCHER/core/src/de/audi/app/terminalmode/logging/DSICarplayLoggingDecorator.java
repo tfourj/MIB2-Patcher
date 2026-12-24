@@ -48,6 +48,8 @@ public class DSICarplayLoggingDecorator extends DSIBaseLoggingDecorator implemen
     private static final int INPUTFEATURE_HIGHFIDELITYTOUCH = 4;
     private static final int SCREENRESOLUTION_CUSTOM = 3;
     private static final int BUTTON_SELECT = 1;
+    // ATTR_CALLSTATE, which stock doesn't subscribe to
+    private static final int ATTRIBUTE_CALLSTATE = 8;
     private static final int BUTTONSTATE_PRESSED = 0;
 
     private final DSICarplay wrappee;
@@ -85,14 +87,30 @@ public class DSICarplayLoggingDecorator extends DSIBaseLoggingDecorator implemen
     }
 
     public void setNotification(int[] attributes, DSIListener listener) {
-        super.setNotification(attributes, wrap(listener));
+        DSIListener wrapped = wrap(listener);
+        super.setNotification(attributes, wrapped);
+        if (wrapped instanceof CarPlayListener) {
+            boolean calls = false;
+            for (int i = 0; i < attributes.length; i++) {
+                calls |= attributes[i] == ATTRIBUTE_CALLSTATE;
+            }
+            if (calls) {
+                CarPlayListener.stockWantsCalls();
+            } else {
+                super.setNotification(ATTRIBUTE_CALLSTATE, wrapped);
+            }
+        }
     }
 
     public void setNotification(int attribute, DSIListener listener) {
+        if (attribute == ATTRIBUTE_CALLSTATE) {
+            CarPlayListener.stockWantsCalls();
+        }
         super.setNotification(attribute, wrap(listener));
     }
 
     public void setNotification(DSIListener listener) {
+        CarPlayListener.stockWantsCalls();
         super.setNotification(wrap(listener));
     }
 
