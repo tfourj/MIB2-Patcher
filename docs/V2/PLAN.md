@@ -63,7 +63,7 @@ In CarPlay
 
 How it works (details in [FINDINGS.md](FINDINGS.md#button-remapper)):
 
-- The remapper runs in the menu's HMI event filter and sends the new key on the terminal of its source. No key table or firmware class is replaced, except the terminal mode app's joker skip hook.
+- The remapper runs in the menu's HMI event filter and sends the new key on the terminal of its source, previous and next always on the main screen's. No key table or firmware class is replaced, except the terminal mode app's joker skip hook.
 - The voice short press is held until release, so the long press still reaches voice control.
 - BACK and MENU stay stock while the MIB2-Patcher menu shows.
 - The instrument cluster reads the view buttons itself, so its own screens still change.
