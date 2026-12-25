@@ -90,6 +90,9 @@ The v1 TOUCHCURSOR findings ([docs/TOUCHCURSOR/FINDINGS.md](../TOUCHCURSOR/FINDI
 - The event filter sees events when they are queued, on the thread that posts them. The cursor decides there whether to swallow an event and does its work in a posted `RunnableEvent` on the HMI thread.
 - `Path.appendEllipse(cx, cy, width, height)` takes the centre (`WizardWidgetD4.initializePaths`).
 - Tested in the car: the ring cursor works, and so does the MMI knob reverse.
+- Android Auto shows on the same screen 240000 and has its own touchscreen support. `AndroidAuto2DSIManager.startService` sets `ServiceConfiguration.touchscreenAvailable` from `hasTouchscreen()`, which is false here, with an 800x480 display. The firmware sends a touchscreen's touches as `DSIAndroidAuto2.postTouchEvent(1, {TouchEvent(x, y, 0)}, action, 0)`, action 0 down, 1 up, 2 moved. The knob press is button 23 (`BUTTON_DPAD_CENTER`). `DSIAndroidAuto2LoggingDecorator` hooks this, the same way in K3663 and K3341, and logs `android auto:` lines to `hmi.log`. Moving and tapping work in the car on K3663; the knob click and drag are not tested.
+- The ring's texture is alpha-only (format 3), so rgi's dark keyline came out as a light haze around the ring. It was removed.
+- Each line in `hmi.log` takes 20 to 35 ms, more as the file grows. With Key log on, every finger move was logged, which made the ring stutter. The key log now leaves finger moves out.
 
 ## CarPlay hook
 
