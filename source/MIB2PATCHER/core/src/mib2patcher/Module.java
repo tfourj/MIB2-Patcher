@@ -27,7 +27,7 @@ public abstract class Module {
     /**
      * @param id lower case name, the prefix of its settings, e.g. "buttons"
      * @param name menu text, e.g. "Button remapper"
-     * @param defaultOn whether the module is on before the menu changes it
+     * @param defaultOn whether the module is on before the menu changes it, unless it overlaps Cluster Map
      * @param apply APPLY_NOW, APPLY_CARPLAY or APPLY_REBOOT
      */
     protected Module(String id, String name, boolean defaultOn, int apply) {
@@ -54,6 +54,16 @@ public abstract class Module {
         return new String[0];
     }
 
+    /** What Cluster Map does too, e.g. "sets the voice button", or null if the two don't overlap. */
+    protected String clusterMapOverlap() {
+        return null;
+    }
+
+    /** What the installed Cluster Map does too, or null if it isn't installed or doesn't overlap. */
+    public final String getOverlap() {
+        return ClusterMap.isInstalled() ? clusterMapOverlap() : null;
+    }
+
     /** The module's options, shown under its switch. None by default. */
     public Option[] getOptions() {
         return NO_OPTIONS;
@@ -67,9 +77,12 @@ public abstract class Module {
         return isSwitchedOn() && !KillSwitch.isActive() && SdCard.allowsModules();
     }
 
-    /** The menu switch, whatever the kill switch and the SD card say. */
+    /**
+     * The menu switch, whatever the kill switch and the SD card say. A module
+     * that overlaps the installed Cluster Map is off until the menu turns it on.
+     */
     public final boolean isSwitchedOn() {
-        return Settings.isOn(this.id + ".enabled", this.defaultOn);
+        return Settings.isOn(this.id + ".enabled", this.defaultOn && getOverlap() == null);
     }
 
     public final void setSwitchedOn(boolean on) {

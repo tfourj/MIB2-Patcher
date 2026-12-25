@@ -41,6 +41,7 @@ If a line can't be read, the install stops before it changes anything.
 The options apply at every install or update from a card that has them, after the jar is installed, and take effect after the MMI reboots.
 They overwrite what the menu set for those modules, so leave the lines commented out to keep the menu's choices.
 Module settings, such as the button functions, are not changed.
+A module listed here is turned on even if it overlaps an installed Cluster Map.
 
 ## Without the menu
 

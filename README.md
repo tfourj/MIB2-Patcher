@@ -21,7 +21,7 @@ Send only these files, not the whole M.I.B. backup: it holds the unit's password
 | Module | Does | Status |
 |---|---|---|
 | [Button Remapper](docs/V2/PLAN.md#button-remapper) | Sets the steering wheel and center console buttons to other functions, with separate settings while CarPlay shows. Can reverse the wheels and the MMI knob, and save screenshots to the SD card | ✅ Tested |
-| [Touchpad Cursor](docs/V2/PLAN.md#touchpad-cursor) | The MMI touchpad moves a cursor in CarPlay, a tap or a knob press clicks where it is | ✅ Tested |
+| [Touchpad Cursor](docs/V2/PLAN.md#touchpad-cursor) | The MMI touchpad moves a cursor in CarPlay, a tap or a knob press clicks where it is. Android Auto isn't supported | ✅ Tested |
 | [Keep MMI Navigation](docs/V2/PLAN.md#other-modules) | The MMI route guidance keeps running when a CarPlay app starts navigating | ✅ Tested |
 | [Cluster Song Title](docs/V2/PLAN.md#other-modules) | The cluster's CarPlay media tab shows the song title instead of "Media", the rows without "Track:", "Artist:" and "Album:" | ✅ Tested |
 
@@ -48,6 +48,7 @@ Send only these files, not the whole M.I.B. backup: it holds the unit's password
 Delete `mod/command.sh` from the card afterwards, or M.I.B. runs it again at its next run.
 MIB2-Patcher keeps a copy of itself on the unit, so the SD card isn't needed after that.
 Button Remapper and Touchpad Cursor are on after the install, the other modules are off.
+With [Cluster Map](https://github.com/MacsInSpace/mib-cluster-map) installed, Button Remapper is off too: both change the same buttons. The menu warns before it turns on Button Remapper or Cluster Song Title.
 Developers can also [install over SSH](docs/DEVELOPMENT.md#installing-over-ssh).
 
 ## The menu
@@ -61,8 +62,8 @@ Press **MENU**: the **MIB2-Patcher** soft key at the bottom right opens the menu
 | <img src="docs/images/mib2-patcher.png" width="400" alt="The MIB2-Patcher menu"> | <img src="docs/images/status.png" width="400" alt="Status"> |
 | **Modules** | **Update / Uninstall** |
 | <img src="docs/images/modules.png" width="400" alt="Modules"> | <img src="docs/images/update.png" width="400" alt="Update / Uninstall"> |
-| **Debug** | |
-| <img src="docs/images/debug.png" width="400" alt="Debug"> | |
+| **Settings** | **Debug** |
+| <img src="docs/images/settings.png" width="400" alt="Settings"> | <img src="docs/images/debug.png" width="400" alt="Debug"> |
 
 ```text
 MIB2-Patcher
@@ -148,6 +149,7 @@ With **Settings → Run MIB2-Patcher only when SD card inserted** on, MIB2-Patch
 - **Modules and menu**: `/mnt/persist/mib2-patcher/hmi.log`. `lsd.txt` next to it says whether the jar was loaded at the last start.
 - **Settings → Debug → Save logs to SD card** copies the logs, the settings and the system log to `mib2-patcher/logs/<date>-<number>` on the card, like `20261214-003`.
   The date is the one the MMI shows, the number counts up from `001` each day. Please attach them when reporting a problem.
+  The VIN, SIM numbers, Bluetooth addresses and link-local IPv6 addresses are taken out of the copies. The system log can still have other personal data, such as phone or contact names, so look through `sloginfo.txt` before posting it.
 - **Update / Uninstall** in the menu saves the same folder after every run.
 
 ## Development

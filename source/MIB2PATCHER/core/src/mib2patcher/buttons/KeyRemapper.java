@@ -36,7 +36,9 @@ import mib2patcher.carplay.CarPlayListener;
  * (KbdListener.updateKey, KeyMap.kbdID2termID): center control keys on the
  * main screen's terminal 0, steering wheel keys on terminal 1 when the
  * cluster speaks Kombi protocol 1. A center control key on terminal 1 does
- * nothing, as the main screen's hard key buttons never see it.
+ * nothing, as the main screen's hard key buttons never see it. Previous and
+ * next always go on terminal 0: the radio ignores a skip from a terminal whose
+ * power state is off, and terminal 1 never gets one.
  */
 public final class KeyRemapper {
 
@@ -296,8 +298,12 @@ public final class KeyRemapper {
         POSTED.addElement(event);
     }
 
-    // The terminal the firmware gives keys from source: the original's if it came from there
-    private static int terminal(IFrameworkAccess framework, int source, KeyEvent original) {
+    // The terminal the firmware gives keys from source: the original's if it came from there.
+    // Previous and next go to the main screen's, the only one the radio takes them from
+    private static int terminal(IFrameworkAccess framework, int key, int source, KeyEvent original) {
+        if (key == Function.KEY_PREV || key == Function.KEY_NEXT) {
+            return MAIN_TERMINAL;
+        }
         if (source == original.getKeySource()) {
             return original.getTerminalID();
         }
@@ -315,7 +321,7 @@ public final class KeyRemapper {
                 return false;
             }
             HMIService hmi = framework.getHMIService();
-            int terminalId = terminal(framework, source, original);
+            int terminalId = terminal(framework, key, source, original);
             KeyEvent event = new KeyEvent(hmi.getRootWindow(terminalId), id, framework.getMonotonicTime(), key,
                     terminalId, source);
             remember(event);

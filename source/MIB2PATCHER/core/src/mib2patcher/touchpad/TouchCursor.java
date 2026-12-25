@@ -109,6 +109,8 @@ public final class TouchCursor {
     private static volatile boolean knobConsumed = false;
     private static volatile boolean modeLost = false;
     private static volatile boolean onCarPlay = false;
+    // Set once the log has the first touchpad event of a session
+    private static volatile boolean touchLogged = false;
 
     // Only used on the HMI thread
     private static final Ring RING = new Ring();
@@ -142,7 +144,10 @@ public final class TouchCursor {
                 windowHeight = height;
             }
             touchscreen = Touchpad.get().isOn();
+            touchLogged = false;
             session = true;
+            Log.log("touchpad: CarPlay session started, cursor " + (touchscreen ? "on" : "off") + ", window "
+                    + windowWidth + "x" + windowHeight + " at " + windowX + "," + windowY);
             post(new Runnable() {
                 public void run() {
                     // A new session starts in the terminal mode app's keypanel mode, and maybe another window
@@ -159,6 +164,9 @@ public final class TouchCursor {
 
     /** The CarPlay DSI service went away. Never throws. */
     public static void sessionEnded() {
+        if (session) {
+            Log.log("touchpad: CarPlay session ended");
+        }
         session = false;
         post(new Runnable() {
             public void run() {
@@ -276,6 +284,10 @@ public final class TouchCursor {
         final int id = event.getID();
         if (id == TOUCH_PAD_CHARS_RECOGNIZED || id == TOUCH_PAD_APPROACHED || id == TOUCH_PAD_ABANDONED) {
             return false;
+        }
+        if (!touchLogged) {
+            touchLogged = true;
+            Log.log("touchpad: first touchpad event in CarPlay, " + id);
         }
         if (id == TOUCH_PAD_PRESSED) {
             lastPress = now();

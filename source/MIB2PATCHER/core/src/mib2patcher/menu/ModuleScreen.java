@@ -15,6 +15,8 @@ import mib2patcher.Option;
  * headings, and the options of a page are one row that opens the page. An
  * option that requires another one is greyed out while that one is off. The
  * last row, greyed out, says when a change works, if not at once.
+ *
+ * Turning on a module that overlaps the installed Cluster Map asks first.
  */
 final class ModuleScreen extends MenuScreen {
 
@@ -23,6 +25,8 @@ final class ModuleScreen extends MenuScreen {
     private final String page;
     // Screens of the module's pages by name, on the module screen
     private final Hashtable pages = new Hashtable();
+    // Asks before a module that overlaps Cluster Map turns on, null on a page
+    private final PromptScreen prompt;
     private AbstractWidget[] rows;
 
     ModuleScreen(Module module, MenuScreen parent) {
@@ -40,6 +44,7 @@ final class ModuleScreen extends MenuScreen {
         super(page != null ? page : module.getName(), parent);
         this.module = module;
         this.page = page;
+        this.prompt = page == null ? new PromptScreen(this) : null;
     }
 
     Module getModule() {
@@ -48,15 +53,20 @@ final class ModuleScreen extends MenuScreen {
 
     protected void createRows(int terminal) {
         if (this.page == null) {
-            add(CheckRow.onOff(this.module.getName(), new ChoiceListener() {
-                public int current() {
-                    return module.isSwitchedOn() ? 1 : 0;
+            add(new CheckRow(this.module.getName(), new TickModel.Ticked() {
+                public boolean ticked() {
+                    return module.isSwitchedOn();
                 }
-
-                public void selected(int index) {
-                    module.setSwitchedOn(index == 1);
+            }, new RowAction() {
+                public void pressed(int terminal) {
+                    if (!module.isSwitchedOn() && module.getOverlap() != null) {
+                        askOverlap(terminal);
+                    } else {
+                        module.setSwitchedOn(!module.isSwitchedOn());
+                        shown();
+                    }
                 }
-            }, this));
+            }));
         }
         Option[] options = this.module.getOptions();
         this.rows = new AbstractWidget[options.length];
@@ -106,11 +116,27 @@ final class ModuleScreen extends MenuScreen {
         for (int i = 0; description != null && i < description.length; i++) {
             add(Row.heading(description[i]));
         }
+        if (this.module.getOverlap() != null) {
+            add(Row.heading("Cluster Map is installed, it also"));
+            add(Row.heading(this.module.getOverlap()));
+        }
         if (this.module.getApply() == Module.APPLY_CARPLAY) {
             add(Row.heading("Changes work after CarPlay reconnects"));
         } else if (this.module.getApply() == Module.APPLY_REBOOT) {
             add(Row.heading("Changes work after an MMI reboot"));
         }
+    }
+
+    private void askOverlap(int terminal) {
+        this.prompt.ask(this.module.getName(), new String[] {"Cluster Map is installed, it also",
+            this.module.getOverlap(), "Both on can interfere with each other"}, "Turn on anyway",
+            new RowAction() {
+                public void pressed(int terminal) {
+                    module.setSwitchedOn(true);
+                    Menu.back(terminal);
+                }
+            }, "Cancel", false);
+        Menu.open(this.prompt, terminal);
     }
 
     private static boolean isOffOn(String[] labels) {
