@@ -108,12 +108,14 @@ The build only uses an `lsd.jxe` with the train's firmware id.
 ./package.sh
 ```
 
-This packages the committed `mib2-patcher` folder and `mod/command.sh` as `build/MIB2-Patcher-v<version>.zip`, ready to unzip to the root of the SD card.
+This builds the core jars and packages them with the `mib2-patcher` folder and `mod/command.sh` as `build/MIB2-Patcher-v<version>.zip`, ready to unzip to the root of the SD card.
+It needs the JDK 8 from above, the core and `mib2-patcher` committed, and every train's `lsd.jxe` in `build/fw/<train>/`.
+`./package.sh --unchecked` packages a test build without the `lsd.jxe` files.
 It checks that every train folder has its jar, `.sha1`, `.commit` and `lsd.jxe.id`, the jar against its `.sha1`, and that no script has CRLF line endings.
 
-GitHub Actions runs it on every push and from **Run workflow**, and uploads the card layout as an artifact named `MIB2-Patcher-v<version>-<commit>`.
+GitHub Actions runs it with `--unchecked` on every push, on pull requests from forks and from **Run workflow**, and uploads the card layout as an artifact named `MIB2-Patcher-v<version>-<commit>`.
 
-Releases are published by hand. Set the version in `VERSION` in `patcher.sh` and commit it, then rebuild the core, commit the jar and push.
+Releases are published by hand from a computer with the `lsd.jxe` files, so the jars are checked. Set the version in `VERSION` in `patcher.sh`, commit it and push.
 Package and publish the zip under a matching tag:
 
 ```bash
