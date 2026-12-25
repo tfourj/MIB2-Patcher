@@ -44,6 +44,8 @@ import mib2patcher.Patcher;
  *   drags. With the ring hidden, the knob works as stock. A knob press right
  *   after the ring woke, or a knob turn, hides it and goes to CarPlay as
  *   stock; finger moves in the next 250 ms don't wake it.
+ * - With Scroll at right edge on, a slide up or down that starts at the right
+ *   edge of the touchpad scrolls under the ring, which stays where it is.
  * - The ring fades from 3.8 s without use and hides at 4.5 s.
  * - Touchpad keys and the joystick event of a press near the pad edge are
  *   swallowed, so CarPlay's focus doesn't move too.
@@ -74,12 +76,21 @@ public final class TouchCursor {
 
     // de.audi.atip.hmi.event.TouchEvent IDs
     private static final int TOUCH_PAD_PRESSED = 10904;
+    private static final int TOUCH_PAD_RELEASED = 10905;
     private static final int TOUCH_PAD_TAPPED = 10906;
     private static final int TOUCH_PAD_DOUBLETAPPED = 10907;
     private static final int TOUCH_PAD_CHARS_RECOGNIZED = 10908;
     private static final int TOUCH_PAD_APPROACHED = 10909;
     private static final int TOUCH_PAD_ABANDONED = 10910;
+    // Two finger press, drag and palm in the firmware's KbdListener, never seen from the C7 pad yet
+    private static final int TOUCH_PAD_MOVED_ABS = 10911;
     private static final int TOUCH_PAD_MOVED_REL = 10912;
+    private static final int TOUCH_PAD_SCROLL = 10913;
+    private static final int TOUCH_PAD_PALM = 10914;
+    private static final int LOGGED_MULTI_TOUCHES = 20;
+    private static final int LOGGED_EDGE_PRESSES = 20;
+    // A press from here to the right edge (255) starts a scroll. 1 of 92 logged presses was here by chance
+    private static final int SCROLL_EDGE_X = 200;
 
     // KeyEvent key source of the touchpad and its encoder keys
     private static final int KBD_TOUCHPAD = 9;
@@ -119,12 +130,17 @@ public final class TouchCursor {
     private static volatile boolean onCarPlay = false;
     // Set once the log has the first touchpad event of a session
     private static volatile boolean touchLogged = false;
+    private static volatile int multiTouchesLogged = 0;
 
     // Only used on the HMI thread
     private static final Ring RING = new Ring();
     private static Gestures gestures = null;
     private static boolean modeSet = false;
     private static int wakeTravel = 0;
+    // The finger went down at the right edge
+    private static boolean edgePress = false;
+    private static int edgeMoves = 0;
+    private static int edgePressesLogged = 0;
     private static long lastInput = 0;
     private static long guardUntil = 0;
     private static Timer tick = null;
@@ -153,6 +169,7 @@ public final class TouchCursor {
             }
             touchscreen = Touchpad.get().isOn();
             touchLogged = false;
+            multiTouchesLogged = 0;
             phone = newPhone;
             session = true;
             Log.log("touchpad: " + phone + " session started, cursor " + (touchscreen ? "on" : "off") + ", window "
@@ -301,6 +318,11 @@ public final class TouchCursor {
             touchLogged = true;
             Log.log("touchpad: first touchpad event in " + phone + ", " + id);
         }
+        boolean multi = id == TOUCH_PAD_MOVED_ABS || id == TOUCH_PAD_SCROLL || id == TOUCH_PAD_PALM;
+        if (multi && multiTouchesLogged < LOGGED_MULTI_TOUCHES) {
+            multiTouchesLogged++;
+            Log.log("touchpad: multi touch event " + id + " at " + event.getX() + "," + event.getY());
+        }
         if (id == TOUCH_PAD_PRESSED) {
             lastPress = now();
         }
@@ -335,13 +357,25 @@ public final class TouchCursor {
         if (id == TOUCH_PAD_PRESSED) {
             applyMode();
             wakeTravel = 0;
+            cursor.scrollEnd();
+            edgePress = x >= SCROLL_EDGE_X && Touchpad.get().edgeScrolls();
+            edgeMoves = 0;
             if (visible) {
                 lastInput = now;
             }
+        } else if (id == TOUCH_PAD_RELEASED) {
+            cursor.scrollEnd();
+            if (edgePress && edgePressesLogged < LOGGED_EDGE_PRESSES) {
+                // Shows whether the pad sends finger moves for a press this close to its edge
+                edgePressesLogged++;
+                Log.log("touchpad: right edge press with " + edgeMoves + " moves");
+            }
+            edgePress = false;
         } else if (id == TOUCH_PAD_MOVED_REL) {
             // The pad counts the other way round than the screen on both axes
             int dx = -signed(x);
             int dy = -signed(y);
+            edgeMoves++;
             if (now < guardUntil) {
                 return;
             }
@@ -353,6 +387,11 @@ public final class TouchCursor {
                 return;
             }
             lastInput = now;
+            if (edgePress && !cursor.knobHeld()) {
+                cursor.scroll(dy, Touchpad.get().scrollPixels());
+                restartTick();
+                return;
+            }
             cursor.setSpeed(Touchpad.get().speedFactor());
             if (cursor.move(dx, dy)) {
                 draw();
