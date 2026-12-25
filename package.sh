@@ -1,13 +1,27 @@
 #!/usr/bin/env bash
-# Packages the committed mib2-patcher folder as a zip that goes on the SD card as is:
+# Builds the core jars and packages the mib2-patcher folder as a zip that goes on the SD card as is:
 # mib2-patcher/ and mod/command.sh (the M.I.B. hook for installing without SSH).
-# Uses HEAD, so uncommitted changes are left out. Checks every train's MIB2PATCHER.jar against its .sha1.
+# Needs a JDK 8 (see build.sh), everything committed, and each train's lsd.jxe in build/fw/<train>/ to check its jar.
+# --unchecked packages without the lsd.jxe files, for test builds only.
 #
-# Usage: ./package.sh [name], e.g. ./package.sh MIB2-Patcher-v1.2.1
+# Usage: ./package.sh [--unchecked] [name], e.g. ./package.sh MIB2-Patcher-v1.2.1
 # Writes build/sdcard (the card layout) and build/<name>.zip, by default MIB2-Patcher-v<patcher version>
 set -euo pipefail
 
 cd "$(dirname "$0")"
+
+REQUIRE_JXE=1
+if [ "${1:-}" = --unchecked ]; then
+    REQUIRE_JXE=0
+    shift
+fi
+export REQUIRE_JXE
+
+# The jars are built from the working tree and the rest comes from HEAD, so they have to be the same
+if [ -n "$(git status --porcelain -- source/MIB2PATCHER/core mib2-patcher)" ]; then
+    echo "error: commit or remove the changes in source/MIB2PATCHER/core and mib2-patcher first" >&2
+    exit 1
+fi
 
 VERSION=$(git show HEAD:mib2-patcher/patcher.sh | sed -n 's/^VERSION="\(.*\)"$/\1/p' | head -n 1)
 [ -n "$VERSION" ] || { echo "error: no VERSION in mib2-patcher/patcher.sh" >&2; exit 1; }
@@ -16,10 +30,14 @@ STAGE="build/sdcard"
 ZIP="build/$NAME.zip"
 
 rm -rf "$STAGE" "$ZIP"
+bash build.sh
 mkdir -p "$STAGE/mod"
 # git archive applies .gitattributes, so the scripts keep their LF line endings
 git archive --format=tar HEAD mib2-patcher | tar -x -C "$STAGE"
 git show HEAD:mib2-patcher/command.sh > "$STAGE/mod/command.sh"
+for train in "$STAGE"/mib2-patcher/trains/*/; do
+    cp "${train#$STAGE/}"MIB2PATCHER.jar* "$train"
+done
 
 # The installer refuses a jar that doesn't match its .sha1, and a train without its lsd.jxe.id.
 # The .commit lets update tell two builds of the same version apart

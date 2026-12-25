@@ -68,7 +68,7 @@ The first install backs up `lsd.sh` to `/mnt/persist/mib2-patcher/backup/lsd.sh`
 | Path | Contents |
 |---|---|
 | `mib2-patcher/` | The folder that goes on the SD card: `patcher.sh`, the `command.sh` hook and `install.conf` ([install options](INSTALL-OPTIONS.md)). `update` copies it to the unit, without `install.conf` |
-| `mib2-patcher/trains/<train>/` | `lsd.jxe.id` of the train, and the core jar `MIB2PATCHER.jar` with its `.sha1` and the `.commit` it was built from |
+| `mib2-patcher/trains/<train>/` | `lsd.jxe.id` of the train. `build.sh` puts the core jar `MIB2PATCHER.jar` here with its `.sha1` and the `.commit` it was built from, which are not in git |
 | `docs/<patch>/` | README and firmware findings of each v1 patch |
 | `docs/DEVELOPMENT.md` | This guide |
 | `docs/MIGRATION.md` | Moving from 1.4.0 to 2.0.0 |
@@ -82,8 +82,8 @@ The first install backs up `lsd.sh` to `/mnt/persist/mib2-patcher/backup/lsd.sh`
 | `tools/jxe/` | Python tools for reading the firmware, see [TOOLS.md](TOOLS.md) |
 | `tools/test-patcher.sh` | Tests `patcher.sh` against a fake unit |
 | `build.sh` | Builds the core jar of each train and copies it to `mib2-patcher/trains/<train>` |
-| `package.sh` | Packages the SD card zip |
-| `.github/workflows/build.yml` | Builds the SD card zip on every push |
+| `package.sh` | Builds the core jars and packages the SD card zip |
+| `.github/workflows/build.yml` | Builds the SD card zip on every push and pull request |
 
 The v1 patches, the CARPLAY2KOMBI hook and TOUCHDIAG are on the [`v1` branch](https://github.com/tfourj/MIB2-Patcher/tree/v1), as released in 1.4.0.
 
@@ -108,12 +108,14 @@ The build only uses an `lsd.jxe` with the train's firmware id.
 ./package.sh
 ```
 
-This packages the committed `mib2-patcher` folder and `mod/command.sh` as `build/MIB2-Patcher-v<version>.zip`, ready to unzip to the root of the SD card.
+This builds the core jars and packages them with the `mib2-patcher` folder and `mod/command.sh` as `build/MIB2-Patcher-v<version>.zip`, ready to unzip to the root of the SD card.
+It needs the JDK 8 from above, the core and `mib2-patcher` committed, and every train's `lsd.jxe` in `build/fw/<train>/`.
+`./package.sh --unchecked` packages a test build without the `lsd.jxe` files.
 It checks that every train folder has its jar, `.sha1`, `.commit` and `lsd.jxe.id`, the jar against its `.sha1`, and that no script has CRLF line endings.
 
-GitHub Actions runs it on every push and from **Run workflow**, and uploads the card layout as an artifact named `MIB2-Patcher-v<version>-<commit>`.
+GitHub Actions runs it with `--unchecked` on every push, on pull requests from forks and from **Run workflow**, and uploads the card layout as an artifact named `MIB2-Patcher-v<version>-<commit>`.
 
-Releases are published by hand. Set the version in `VERSION` in `patcher.sh` and commit it, then rebuild the core, commit the jar and push.
+Releases are published by hand from a computer with the `lsd.jxe` files, so the jars are checked. Set the version in `VERSION` in `patcher.sh`, commit it and push.
 Package and publish the zip under a matching tag:
 
 ```bash

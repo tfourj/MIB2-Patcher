@@ -1,4 +1,6 @@
 build/
+# Core jars, built by build.sh
+/mib2-patcher/trains/*/MIB2PATCHER.jar*
 *.log
 __pycache__/
 # Card backups the installers write next to each patch

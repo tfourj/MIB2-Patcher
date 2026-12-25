@@ -2,14 +2,13 @@
 # Builds build/<train>/MIB2PATCHER.jar (the MIB2-Patcher v2 core and its modules) for one firmware train from src,
 # plus trains/<train>/src for the firmware classes that differ between trains, against the compile-only stubs.
 # The version comes from the VERSION="..." line of mib2-patcher/patcher.sh and the commit from git; both go into a
-# generated BuildInfo class. The commit ends in -dirty when tracked files differ from it, apart from the jars in
-# mib2-patcher/trains that this script writes.
+# generated BuildInfo class. The commit ends in -dirty when tracked files differ from it.
 # Then checks the jar against the train's lsd.jxe if there is one, and copies it to mib2-patcher/trains/<train>,
 # where the SD card installer takes it from.
 # Needs a JDK 8 (newer JDKs cannot target the old class format the MMI's J9 VM expects).
 # Set JAVA_HOME to a JDK 8 if javac on PATH is newer.
 # The lsd.jxe is JXE if set, else build/fw/<train>/lsd.jxe or build/fw/lsd.jxe in the repo, whichever has the firmware
-# id in mib2-patcher/trains/<train>/lsd.jxe.id.
+# id in mib2-patcher/trains/<train>/lsd.jxe.id. Without one the check is skipped, or the build fails if REQUIRE_JXE=1.
 #
 # Usage: ./build.sh <train>, e.g. ./build.sh MHI2_ER_AU57x_K3663_1
 set -euo pipefail
@@ -41,8 +40,7 @@ PYTHON="$(command -v python3 || command -v python)"
 VERSION="$(sed -n 's/^VERSION="\(.*\)"$/\1/p' "$REPO/mib2-patcher/patcher.sh" | head -n 1)"
 [ -n "$VERSION" ] || { echo "error: no VERSION in mib2-patcher/patcher.sh" >&2; exit 1; }
 COMMIT="$(git -C "$REPO" rev-parse --short=7 HEAD 2>/dev/null || echo unknown)"
-if [ "$COMMIT" != unknown ] \
-        && [ -n "$(git -C "$REPO" status --porcelain --untracked-files=no -- . ':(exclude)mib2-patcher/trains')" ]; then
+if [ "$COMMIT" != unknown ] && [ -n "$(git -C "$REPO" status --porcelain --untracked-files=no)" ]; then
     COMMIT="$COMMIT-dirty"
 fi
 
@@ -66,6 +64,11 @@ else
             break
         fi
     done
+fi
+
+if [ -z "${JXE:-}" ] && [ "${REQUIRE_JXE:-0}" = 1 ]; then
+    echo "error: no $TRAIN lsd.jxe in build/fw/$TRAIN to check the jar against" >&2
+    exit 1
 fi
 
 OUT="build/$TRAIN"
