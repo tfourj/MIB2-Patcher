@@ -77,6 +77,7 @@ Found with the core's key log (Status, Key log) and `audi.dis`.
 - CarPlay gets knob turns from the encoder (`TerminalModeDSIKeyEventsController.updateRotary` → `DSICarplay.postRotaryEvent`), not from HMI wheel events. Reversing the knob in CarPlay needs the [CarPlay hook](#carplay-hook).
 - There is no play/pause key. `KeyEvent` has no such key code, and `TerminalModeDSIKeyEventsController.getKeyId` only sends the knob, BACK, the joystick and the touchpad soft keys to CarPlay.
 - Sending `BUTTON_PLAY_PAUSE` (15) to the iPhone did nothing in the car. The firmware's own media keys send `BUTTON_PLAY` (19) and `BUTTON_PAUSE` (18) instead (`CarplayDSIController.mapButtonId`). Play / Pause now picks one from the playback state the iPhone last sent (`DSICarplayListener.updatePlaybackState`), which the core's CarPlay hook reads by wrapping the firmware's listener. Works in the car.
+- Answer / hang up call (not car-tested): stock never subscribes to the iPhone's call state (`ATTR_CALLSTATE` 8, found by mib-cluster-map on K3663), so `DSICarplayLoggingDecorator` adds that subscription for the firmware's listener, and `CarPlayListener` keeps the state and does not pass it on (it does if the firmware subscribes to 8 itself). The function presses HMI button model 240020 (the stock steering wheel phone key, which sends CarPlay's FLASH_CALL) by reflection, as mib-cluster-map does. A ringing call can't be refused this way (that needs `BUTTON_END_CALL` 14).
 
 ## Touchpad cursor
 

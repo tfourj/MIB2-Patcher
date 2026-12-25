@@ -8,7 +8,7 @@ package mib2patcher.buttons;
  * Phone, Nav, MENU and BACK from the steering wheel, and Previous, Next, Mute
  * and Nav announcement are steering wheel keys. The other functions are
  * actions: nothing, open CarPlay, ask the iPhone for a CarPlay screen, play /
- * pause, or save a screenshot.
+ * pause, save a screenshot, or answer / hang up a CarPlay call.
  */
 final class Function {
 
@@ -53,22 +53,24 @@ final class Function {
     static final int PLAY_PAUSE = 18;
     // A picture of the main screen, saved to the SD card (Screenshot)
     static final int SCREENSHOT = 19;
+    // Answers a ringing CarPlay call, hangs up a running one; with no call the key stays stock
+    static final int CALL = 20;
 
     /** Stored values and menu texts, by function number. */
     static final String[] VALUES = {"stock", "nothing", "prev", "next", "mute", "radio", "media", "phone", "nav",
         "menu", "back", "navinfo", "carplay", "carplay_home", "carplay_phone", "carplay_maps", "carplay_music",
-        "carplay_nowplaying", "playpause", "screenshot"};
+        "carplay_nowplaying", "playpause", "screenshot", "call"};
     static final String[] LABELS = {"Stock", "Nothing", "Previous song", "Next song", "Mute", "Radio", "Media", "Phone",
         "Nav", "MENU", "BACK", "Nav announcement", "CarPlay", "CarPlay Home", "CarPlay Phone", "CarPlay Maps",
-        "CarPlay Music", "CarPlay Now Playing", "Play / Pause", "Screenshot"};
+        "CarPlay Music", "CarPlay Now Playing", "Play / Pause", "Screenshot", "Answer / hang up call"};
 
     // The key each key function sends, and its source; 0 for actions
     private static final int[] KEYS = {0, 0, KEY_PREV, KEY_NEXT, KEY_MUTE, KEY_TUN, KEY_MED, KEY_TEL, KEY_NAV,
-        KEY_RSE_MENU, KEY_BACK, KEY_INFO, 0, 0, 0, 0, 0, 0, 0, 0};
+        KEY_RSE_MENU, KEY_BACK, KEY_INFO, 0, 0, 0, 0, 0, 0, 0, 0, 0};
     private static final int[] SOURCES = {0, 0, Buttons.SOURCE_STEERING_WHEEL, Buttons.SOURCE_STEERING_WHEEL,
         Buttons.SOURCE_STEERING_WHEEL, Buttons.SOURCE_CONSOLE, Buttons.SOURCE_CONSOLE, Buttons.SOURCE_CONSOLE,
         Buttons.SOURCE_CONSOLE, Buttons.SOURCE_CONSOLE, Buttons.SOURCE_CONSOLE, Buttons.SOURCE_STEERING_WHEEL,
-        0, 0, 0, 0, 0, 0, 0, 0};
+        0, 0, 0, 0, 0, 0, 0, 0, 0};
 
     /** The In CarPlay list: "Same as outside", then every function. Its index - 1 is the function. */
     static final int CARPLAY_SAME = 0;
