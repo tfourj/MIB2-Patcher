@@ -62,8 +62,8 @@ Press **MENU**: the **MIB2-Patcher** soft key at the bottom right opens the menu
 | <img src="docs/images/mib2-patcher.png" width="400" alt="The MIB2-Patcher menu"> | <img src="docs/images/status.png" width="400" alt="Status"> |
 | **Modules** | **Update / Uninstall** |
 | <img src="docs/images/modules.png" width="400" alt="Modules"> | <img src="docs/images/update.png" width="400" alt="Update / Uninstall"> |
-| **Debug** | |
-| <img src="docs/images/debug.png" width="400" alt="Debug"> | |
+| **Settings** | **Debug** |
+| <img src="docs/images/settings.png" width="400" alt="Settings"> | <img src="docs/images/debug.png" width="400" alt="Debug"> |
 
 ```text
 MIB2-Patcher
