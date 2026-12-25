@@ -68,7 +68,7 @@ The first install backs up `lsd.sh` to `/mnt/persist/mib2-patcher/backup/lsd.sh`
 | Path | Contents |
 |---|---|
 | `mib2-patcher/` | The folder that goes on the SD card: `patcher.sh`, the `command.sh` hook and `install.conf` ([install options](INSTALL-OPTIONS.md)). `update` copies it to the unit, without `install.conf` |
-| `mib2-patcher/trains/<train>/` | `lsd.jxe.id` of the train, and the core jar `MIB2PATCHER.jar` with its `.sha1` and the `.commit` it was built from |
+| `mib2-patcher/trains/<train>/` | `lsd.jxe.id` of the train. `build.sh` puts the core jar `MIB2PATCHER.jar` here with its `.sha1` and the `.commit` it was built from, which are not in git |
 | `docs/<patch>/` | README and firmware findings of each v1 patch |
 | `docs/DEVELOPMENT.md` | This guide |
 | `docs/MIGRATION.md` | Moving from 1.4.0 to 2.0.0 |
@@ -82,8 +82,8 @@ The first install backs up `lsd.sh` to `/mnt/persist/mib2-patcher/backup/lsd.sh`
 | `tools/jxe/` | Python tools for reading the firmware, see [TOOLS.md](TOOLS.md) |
 | `tools/test-patcher.sh` | Tests `patcher.sh` against a fake unit |
 | `build.sh` | Builds the core jar of each train and copies it to `mib2-patcher/trains/<train>` |
-| `package.sh` | Packages the SD card zip |
-| `.github/workflows/build.yml` | Builds the SD card zip on every push |
+| `package.sh` | Builds the core jars and packages the SD card zip |
+| `.github/workflows/build.yml` | Builds the SD card zip on every push and pull request |
 
 The v1 patches, the CARPLAY2KOMBI hook and TOUCHDIAG are on the [`v1` branch](https://github.com/tfourj/MIB2-Patcher/tree/v1), as released in 1.4.0.
 
