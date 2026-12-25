@@ -46,6 +46,8 @@ final class MenuFilter extends BaseJobFilter implements KeyRemapper.Queue {
     private static final int SOURCE_CONSOLE = 1;
     private static final int KEY_VOLUME = 16;
     private static final int KEY_MUTE = 21;
+    // Finger moves stay out of the key log: a line takes 20 to 35 ms, which made the touchpad cursor stutter
+    private static final int TOUCH_PAD_MOVED_REL = 10912;
     /** Setting of the key log: every key and wheel event goes to hmi.log, to find the codes of new buttons. */
     static final String KEY_LOG = "core.keylog";
 
@@ -86,7 +88,7 @@ final class MenuFilter extends BaseJobFilter implements KeyRemapper.Queue {
                 }
                 return;
             }
-            if (keyLog && payload instanceof TouchEvent) {
+            if (keyLog && payload instanceof TouchEvent && ((TouchEvent) payload).getID() != TOUCH_PAD_MOVED_REL) {
                 TouchEvent touch = (TouchEvent) payload;
                 Log.log("touch " + touch.getID() + " x " + touch.getX() + " y " + touch.getY());
             }

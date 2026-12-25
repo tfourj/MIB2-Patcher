@@ -28,6 +28,9 @@ package mib2patcher.touchpad;
  *   stays down at the cursor until about 2 mm of finger travel unlocks the
  *   drag, so a press doesn't smear the click.
  *
+ * Not from rgi: a one finger scroll, which drags a touch up and down from the
+ * cursor while the cursor stays where it is.
+ *
  * Left out: two finger swipe and pinch (one finger only), and the pre-press
  * rewind and post-release guard, which undo the finger squish of pressing a
  * knob that is also the pad.
@@ -47,6 +50,11 @@ final class Gestures {
     // rgi: 45 pad units (about 2 mm) of travel unlock a drag while the knob is held
     private static final int KNOB_DRAG_UNLOCK_STEPS = 4;
 
+    // Pixels before the scroll's touch goes down, enough for the phone not to take it as a tap
+    private static final int SCROLL_UNLOCK_PIXELS = 15;
+    // The scroll's touch stays this far from the window edge, away from the phone's own edge swipes
+    private static final int SCROLL_MARGIN = 10;
+
     private final int width;
     private final int height;
     private final Output output;
@@ -61,6 +69,11 @@ final class Gestures {
     private boolean knobHeld = false;
     private boolean dragUnlocked = false;
     private int lockTravel = 0;
+
+    private boolean scrolling = false;
+    private int scrollTravel = 0;
+    private int scrollStartY = 0;
+    private int scrollY = 0;
 
     Gestures(int width, int height, Output output) {
         this.width = width;
@@ -129,6 +142,7 @@ final class Gestures {
         if (this.knobHeld) {
             return;
         }
+        scrollEnd();
         this.knobHeld = true;
         this.dragUnlocked = false;
         this.lockTravel = 0;
@@ -150,8 +164,45 @@ final class Gestures {
         this.output.touch(0, this.x, this.y);
     }
 
+    /**
+     * Scrolls by touchpad steps (in screen direction): a touch at the cursor
+     * follows the finger up and down, pixels per step. The cursor doesn't move.
+     */
+    void scroll(int dy, double pixels) {
+        if (this.knobHeld) {
+            return;
+        }
+        this.scrollTravel += dy;
+        if (!this.scrolling) {
+            if (Math.abs(this.scrollTravel) * pixels < SCROLL_UNLOCK_PIXELS) {
+                return;
+            }
+            // Starts in the middle half of the window, for room in both directions
+            this.scrollStartY = Math.max(this.height / 4, Math.min(this.height * 3 / 4, this.y));
+            this.scrollY = this.scrollStartY;
+            this.scrolling = true;
+            this.output.touch(1, this.x, this.scrollY);
+        }
+        int newY = this.scrollStartY + (int) Math.round(this.scrollTravel * pixels);
+        newY = Math.max(SCROLL_MARGIN, Math.min(this.height - 1 - SCROLL_MARGIN, newY));
+        if (newY != this.scrollY) {
+            this.scrollY = newY;
+            this.output.touch(1, this.x, this.scrollY);
+        }
+    }
+
+    /** The finger left the pad: the scroll's touch goes up where it is. */
+    void scrollEnd() {
+        this.scrollTravel = 0;
+        if (this.scrolling) {
+            this.scrolling = false;
+            this.output.touch(0, this.x, this.scrollY);
+        }
+    }
+
     /** Lets go of a held touch, e.g. when the cursor hides. */
     void cancel() {
+        scrollEnd();
         knobUp();
     }
 

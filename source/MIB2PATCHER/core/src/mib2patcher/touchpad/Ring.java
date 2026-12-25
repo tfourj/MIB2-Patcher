@@ -26,11 +26,12 @@ import mib2patcher.Patcher;
 /**
  * Draws the cursor over the CarPlay screen. New class, not part of lsd.jxe.
  *
- * rgi's ring: a hollow white ring, so the target under it stays visible,
- * with a thin dark keyline outside the rim that shows it on white maps. While
- * the knob is held the ring is a little smaller, with a thicker rim and a
- * light fill. rgi's native overlay also animates a coloured glow along the
- * move; here the HMI draws a still ring with the firmware's 2D graphics.
+ * rgi's ring: a hollow white ring, so the target under it stays visible.
+ * While the knob is held the ring is a little smaller, with a thicker rim and
+ * a light fill. rgi's native overlay also animates a coloured glow along the
+ * move and has a thin dark keyline outside the rim. Both are left out: the
+ * HMI draws a still ring, and in its alpha-only texture the keyline came out
+ * as a light haze.
  *
  * As TOUCHCURSOR 1.0.0 did: a screen-sized composite in front of everything
  * in the HWGManager root composite holds the ring texture, and moving the
@@ -39,14 +40,12 @@ import mib2patcher.Patcher;
  */
 final class Ring {
 
-    // rgi: ring radius 20 px, rim 3.1 px, keyline 1.4 px; pressed 2 px smaller, rim 3.7 px, fill 28 % white
+    // rgi: ring radius 20 px, rim 3.1 px; pressed 2 px smaller, rim 3.7 px, fill 28 % white
     private static final float RADIUS = 20.0f;
     private static final float RIM = 3.1f;
-    private static final float KEYLINE = 1.4f;
     private static final float PRESSED_SHRINK = 2.0f;
     private static final float PRESSED_RIM = 3.7f;
     private static final int RIM_COLOR = 0xFFFFFFFF;
-    private static final int KEYLINE_COLOR = 0xC8282828;
     private static final int PRESSED_FILL = 0x47FFFFFF;
 
     private static final int SIZE = 52;
@@ -66,7 +65,6 @@ final class Ring {
     // Native resources, made once
     private Path circle = null;
     private SolidPaint rimPaint = null;
-    private SolidPaint keylinePaint = null;
     private SolidPaint fillPaint = null;
     private boolean attached = false;
     private boolean failed = false;
@@ -141,7 +139,6 @@ final class Ring {
         this.composite.addDrawable(this.texture, 0);
         this.circle = new Path(8, 32);
         this.rimPaint = new SolidPaint(RIM_COLOR);
-        this.keylinePaint = new SolidPaint(KEYLINE_COLOR);
         this.fillPaint = new SolidPaint(PRESSED_FILL);
         draw(false);
         return true;
@@ -165,13 +162,6 @@ final class Ring {
                 g.fillPath(circle);
                 circle.clear();
             }
-            // The keyline just outside the rim
-            float keylineRadius = radius + rim / 2 + KEYLINE / 2;
-            circle.appendEllipse(centre, centre, 2 * keylineRadius, 2 * keylineRadius);
-            g.setStroke(this.keylinePaint);
-            g.setStrokeWidth(KEYLINE);
-            g.strokePath(circle);
-            circle.clear();
             circle.appendEllipse(centre, centre, 2 * radius, 2 * radius);
             g.setStroke(this.rimPaint);
             g.setStrokeWidth(rim);

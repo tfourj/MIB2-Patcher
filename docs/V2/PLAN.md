@@ -12,7 +12,7 @@ MIB2-Patcher
 ├── Status               version, firmware, module states, last errors
 ├── Buttons              see Button remapper below
 ├── Modules              one row per module, ticked while it is on, opening its toggle and options
-│   ├── Touchpad Cursor       on/off, cursor speed, tap to click
+│   ├── Touchpad Cursor       on/off, cursor speed, tap to click, scroll at right edge, scroll speed
 │   ├── Keep MMI Navigation   on/off, off by default
 │   ├── Cluster Song Title    on/off, tab shows, hide track/artist/album, hide CarPlay line, off by default
 ├── Settings             Show on MENU screen, Run MIB2-Patcher only when SD card inserted (core.sdcard, off by default)
@@ -78,7 +78,9 @@ How it works (details in [FINDINGS.md](FINDINGS.md#button-remapper)):
 - A knob press clicks under the ring, holding the knob drags. With the ring hidden the knob works as stock.
 - The ring fades after 3.8 s and hides at 4.5 s. A knob turn hides it at once.
 - Cursor speed: Very slow, Slow, Normal, Fast.
-- Turning the module on or off works after CarPlay reconnects, because CarPlay only gets the touchscreen at the start of a session.
+- Turning the module on or off works after the phone reconnects, because it only gets the touchscreen at the start of a session.
+- Scroll at right edge (off by default): a slide up or down that starts at the right edge of the touchpad scrolls under the ring, at the speed set by Scroll speed. Tested in CarPlay, not in Android Auto.
+- It works the same in Android Auto, with no setting of its own.
 
 ## Other modules
 

@@ -44,9 +44,14 @@ import mib2patcher.Patcher;
  *   drags. With the ring hidden, the knob works as stock. A knob press right
  *   after the ring woke, or a knob turn, hides it and goes to CarPlay as
  *   stock; finger moves in the next 250 ms don't wake it.
+ * - With Scroll at right edge on, a slide up or down that starts at the right
+ *   edge of the touchpad scrolls under the ring, which stays where it is.
  * - The ring fades from 3.8 s without use and hides at 4.5 s.
  * - Touchpad keys and the joystick event of a press near the pad edge are
  *   swallowed, so CarPlay's focus doesn't move too.
+ *
+ * Android Auto shows on the same screen. DSIAndroidAuto2LoggingDecorator
+ * starts its sessions.
  *
  * Everywhere else every event passes as stock. Events arrive on any thread:
  * whether one is swallowed is decided at once, the work runs on the HMI
@@ -54,12 +59,16 @@ import mib2patcher.Patcher;
  */
 public final class TouchCursor {
 
-    /** Receives touches for CarPlay, set by DSICarplayLoggingDecorator. */
+    /** What a session is of, as the log names it. */
+    public static final String CARPLAY = "CarPlay";
+    public static final String ANDROID_AUTO = "Android Auto";
+
+    /** Receives touches for the phone, set by the DSI wrapper of the session. */
     public interface Sink {
         void touch(int fingers, int x, int y);
     }
 
-    // Screen ID of the CarPlay screen
+    // Screen ID of the CarPlay screen, which Android Auto uses too
     private static final int CARPLAY_SCREEN = 240000;
     // KbdService.RECOGNIZERMODE_MAP_PANNING, which sends finger moves
     private static final int MODE_MAP_PANNING = 6;
@@ -67,12 +76,21 @@ public final class TouchCursor {
 
     // de.audi.atip.hmi.event.TouchEvent IDs
     private static final int TOUCH_PAD_PRESSED = 10904;
+    private static final int TOUCH_PAD_RELEASED = 10905;
     private static final int TOUCH_PAD_TAPPED = 10906;
     private static final int TOUCH_PAD_DOUBLETAPPED = 10907;
     private static final int TOUCH_PAD_CHARS_RECOGNIZED = 10908;
     private static final int TOUCH_PAD_APPROACHED = 10909;
     private static final int TOUCH_PAD_ABANDONED = 10910;
+    // Two finger press, drag and palm in the firmware's KbdListener, never seen from the C7 pad yet
+    private static final int TOUCH_PAD_MOVED_ABS = 10911;
     private static final int TOUCH_PAD_MOVED_REL = 10912;
+    private static final int TOUCH_PAD_SCROLL = 10913;
+    private static final int TOUCH_PAD_PALM = 10914;
+    private static final int LOGGED_MULTI_TOUCHES = 20;
+    private static final int LOGGED_EDGE_PRESSES = 20;
+    // A press from here to the right edge (255) starts a scroll. 1 of 92 logged presses was here by chance
+    private static final int SCROLL_EDGE_X = 200;
 
     // KeyEvent key source of the touchpad and its encoder keys
     private static final int KBD_TOUCHPAD = 9;
@@ -95,6 +113,7 @@ public final class TouchCursor {
     // Set by the proxy
     private static volatile Sink sink = null;
     private static volatile boolean session = false;
+    private static volatile String phone = CARPLAY;
     private static volatile boolean touchscreen = false;
     private static volatile int windowX = 20;
     private static volatile int windowY = 5;
@@ -111,12 +130,17 @@ public final class TouchCursor {
     private static volatile boolean onCarPlay = false;
     // Set once the log has the first touchpad event of a session
     private static volatile boolean touchLogged = false;
+    private static volatile int multiTouchesLogged = 0;
 
     // Only used on the HMI thread
     private static final Ring RING = new Ring();
     private static Gestures gestures = null;
     private static boolean modeSet = false;
     private static int wakeTravel = 0;
+    // The finger went down at the right edge
+    private static boolean edgePress = false;
+    private static int edgeMoves = 0;
+    private static int edgePressesLogged = 0;
     private static long lastInput = 0;
     private static long guardUntil = 0;
     private static Timer tick = null;
@@ -125,17 +149,17 @@ public final class TouchCursor {
     private TouchCursor() {
     }
 
-    // ---- From DSICarplayLoggingDecorator and CarPlaySession
+    // ---- From the DSI wrappers and CarPlaySession
 
     public static void setSink(Sink newSink) {
         sink = newSink;
     }
 
     /**
-     * A CarPlay session starts in this window. Returns true if CarPlay must
-     * get a touchscreen for the cursor's touches. Never throws.
+     * A session of newPhone starts in this window. Returns true if it must get
+     * a touchscreen for the cursor's touches. Never throws.
      */
-    public static boolean sessionStarting(int x, int y, int width, int height) {
+    public static boolean sessionStarting(String newPhone, int x, int y, int width, int height) {
         try {
             windowX = x;
             windowY = y;
@@ -145,8 +169,10 @@ public final class TouchCursor {
             }
             touchscreen = Touchpad.get().isOn();
             touchLogged = false;
+            multiTouchesLogged = 0;
+            phone = newPhone;
             session = true;
-            Log.log("touchpad: CarPlay session started, cursor " + (touchscreen ? "on" : "off") + ", window "
+            Log.log("touchpad: " + phone + " session started, cursor " + (touchscreen ? "on" : "off") + ", window "
                     + windowWidth + "x" + windowHeight + " at " + windowX + "," + windowY);
             post(new Runnable() {
                 public void run() {
@@ -162,10 +188,13 @@ public final class TouchCursor {
         }
     }
 
-    /** The CarPlay DSI service went away. Never throws. */
-    public static void sessionEnded() {
+    /** The DSI service of endedPhone went away. Another phone's session goes on. Never throws. */
+    public static void sessionEnded(String endedPhone) {
+        if (!endedPhone.equals(phone)) {
+            return;
+        }
         if (session) {
-            Log.log("touchpad: CarPlay session ended");
+            Log.log("touchpad: " + phone + " session ended");
         }
         session = false;
         post(new Runnable() {
@@ -287,7 +316,12 @@ public final class TouchCursor {
         }
         if (!touchLogged) {
             touchLogged = true;
-            Log.log("touchpad: first touchpad event in CarPlay, " + id);
+            Log.log("touchpad: first touchpad event in " + phone + ", " + id);
+        }
+        boolean multi = id == TOUCH_PAD_MOVED_ABS || id == TOUCH_PAD_SCROLL || id == TOUCH_PAD_PALM;
+        if (multi && multiTouchesLogged < LOGGED_MULTI_TOUCHES) {
+            multiTouchesLogged++;
+            Log.log("touchpad: multi touch event " + id + " at " + event.getX() + "," + event.getY());
         }
         if (id == TOUCH_PAD_PRESSED) {
             lastPress = now();
@@ -323,13 +357,25 @@ public final class TouchCursor {
         if (id == TOUCH_PAD_PRESSED) {
             applyMode();
             wakeTravel = 0;
+            cursor.scrollEnd();
+            edgePress = x >= SCROLL_EDGE_X && Touchpad.get().edgeScrolls();
+            edgeMoves = 0;
             if (visible) {
                 lastInput = now;
             }
+        } else if (id == TOUCH_PAD_RELEASED) {
+            cursor.scrollEnd();
+            if (edgePress && edgePressesLogged < LOGGED_EDGE_PRESSES) {
+                // Shows whether the pad sends finger moves for a press this close to its edge
+                edgePressesLogged++;
+                Log.log("touchpad: right edge press with " + edgeMoves + " moves");
+            }
+            edgePress = false;
         } else if (id == TOUCH_PAD_MOVED_REL) {
             // The pad counts the other way round than the screen on both axes
             int dx = -signed(x);
             int dy = -signed(y);
+            edgeMoves++;
             if (now < guardUntil) {
                 return;
             }
@@ -341,6 +387,11 @@ public final class TouchCursor {
                 return;
             }
             lastInput = now;
+            if (edgePress && !cursor.knobHeld()) {
+                cursor.scroll(dy, Touchpad.get().scrollPixels());
+                restartTick();
+                return;
+            }
             cursor.setSpeed(Touchpad.get().speedFactor());
             if (cursor.move(dx, dy)) {
                 draw();
