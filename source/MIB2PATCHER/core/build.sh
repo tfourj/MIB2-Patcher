@@ -9,7 +9,7 @@
 # Needs a JDK 8 (newer JDKs cannot target the old class format the MMI's J9 VM expects).
 # Set JAVA_HOME to a JDK 8 if javac on PATH is newer.
 # The lsd.jxe is JXE if set, else build/fw/<train>/lsd.jxe or build/fw/lsd.jxe in the repo, whichever has the firmware
-# id in mib2-patcher/trains/<train>/lsd.jxe.id.
+# id in mib2-patcher/trains/<train>/lsd.jxe.id. Without one the check is skipped, or the build fails if REQUIRE_JXE=1.
 #
 # Usage: ./build.sh <train>, e.g. ./build.sh MHI2_ER_AU57x_K3663_1
 set -euo pipefail
@@ -66,6 +66,11 @@ else
             break
         fi
     done
+fi
+
+if [ -z "${JXE:-}" ] && [ "${REQUIRE_JXE:-0}" = 1 ]; then
+    echo "error: no $TRAIN lsd.jxe in build/fw/$TRAIN to check the jar against" >&2
+    exit 1
 fi
 
 OUT="build/$TRAIN"
