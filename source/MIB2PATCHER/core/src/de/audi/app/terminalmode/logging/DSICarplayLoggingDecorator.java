@@ -136,7 +136,7 @@ public class DSICarplayLoggingDecorator extends DSIBaseLoggingDecorator implemen
                 height = config.yResolution;
             }
             TouchCursor.setSink(this.sink);
-            if (TouchCursor.sessionStarting(config.xOffset, config.yOffset, width, height)) {
+            if (TouchCursor.sessionStarting(TouchCursor.CARPLAY, config.xOffset, config.yOffset, width, height)) {
                 config.inputFeatures |= INPUTFEATURE_HIGHFIDELITYTOUCH;
             }
         } catch (Throwable t) {

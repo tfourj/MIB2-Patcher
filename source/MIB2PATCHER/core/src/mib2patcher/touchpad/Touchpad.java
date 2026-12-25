@@ -5,10 +5,10 @@ import mib2patcher.Option;
 
 /**
  * Touchpad Cursor: the MMI touchpad moves a ring cursor on the CarPlay
- * screen. New class, not part of lsd.jxe. Replaces the v1 TOUCHCURSOR patch.
+ * and Android Auto screen. New class, not part of lsd.jxe. Replaces the v1 TOUCHCURSOR patch.
  *
- * CarPlay only gets the touchscreen it needs for the cursor's touches when
- * a session starts, so turning the module on or off works after CarPlay
+ * The phone only gets the touchscreen it needs for the cursor's touches when
+ * a session starts, so turning the module on or off works after the phone
  * reconnects. Speed and tap work at once.
  */
 public final class Touchpad extends Module {

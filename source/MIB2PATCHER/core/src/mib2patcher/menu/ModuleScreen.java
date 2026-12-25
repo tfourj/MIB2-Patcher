@@ -121,7 +121,7 @@ final class ModuleScreen extends MenuScreen {
             add(Row.heading(this.module.getOverlap()));
         }
         if (this.module.getApply() == Module.APPLY_CARPLAY) {
-            add(Row.heading("Changes work after CarPlay reconnects"));
+            add(Row.heading("Changes work after the phone reconnects"));
         } else if (this.module.getApply() == Module.APPLY_REBOOT) {
             add(Row.heading("Changes work after an MMI reboot"));
         }
