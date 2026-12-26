@@ -1,4 +1,8 @@
-# MIB2-Patcher
+<p align="center">
+  <img src="docs/images/icon.svg" width="128" alt="MIB2-Patcher icon">
+</p>
+
+<h1 align="center">MIB2-Patcher</h1>
 
 Mods for the Audi MHI2 MMI, in one jar with a settings menu in the MMI: **SETUP MMI → MIB2-Patcher**, or the MIB2-Patcher soft key at the bottom right of MENU.
 Each module can be turned on and off there, without reinstalling. M.I.B. is only needed for the first install; later versions install from the menu with any SD card or USB stick.

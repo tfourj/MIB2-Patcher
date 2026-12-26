@@ -73,7 +73,7 @@ The first install backs up `lsd.sh` to `/mnt/persist/mib2-patcher/backup/lsd.sh`
 | `docs/DEVELOPMENT.md` | This guide |
 | `docs/MIGRATION.md` | Moving from 1.4.0 to 2.0.0 |
 | `docs/INSTALL-OPTIONS.md` | Picking modules and hiding the menu with `install.conf` |
-| `docs/images/` | Screenshots of the MMI menu for the README |
+| `docs/images/` | The icon and screenshots of the MMI menu for the README |
 | `docs/CARPLAY2KOMBI/` | Findings on showing CarPlay in the cluster (experimental, not one of the patches) |
 | `source/MIB2PATCHER/core/` | MIB2-Patcher v2 core jar (MIB2PATCHER), shared by every train: menu, settings, module registry, kill switch, the Button Remapper, Touchpad Cursor, Keep MMI Navigation and Cluster Song Title modules, the CarPlay hook, and a development installer |
 | `source/MIB2PATCHER/core/trains/<train>/src/` | The firmware classes of the core that differ between trains |

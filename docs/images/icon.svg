@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+  <title>MIB2-Patcher Icon</title>
+  <defs>
+    <linearGradient id="tile" x1="128" y1="0" x2="128" y2="256" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#2b2b2e"/>
+      <stop offset="1" stop-color="#0b0b0c"/>
+    </linearGradient>
+    <linearGradient id="knob" x1="128" y1="76" x2="128" y2="180" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#b9bbc0"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="58" fill="url(#tile)"/>
+  <!-- The four soft keys around the MMI knob, the MIB2-Patcher one at the bottom right in red -->
+  <path d="M107.2 211.4A86 86 0 0 1 44.6 148.8M44.6 107.2A86 86 0 0 1 107.2 44.6M148.8 44.6A86 86 0 0 1 211.4 107.2" stroke="#f4f4f5" stroke-width="22"/>
+  <path d="M211.4 148.8A86 86 0 0 1 148.8 211.4" stroke="#f50537" stroke-width="22"/>
+  <!-- MMI knob -->
+  <circle cx="128" cy="128" r="54" fill="url(#knob)"/>
+  <path d="M128 102v52M102 128h52" stroke="#151517" stroke-width="16" stroke-linecap="round"/>
+</svg>
