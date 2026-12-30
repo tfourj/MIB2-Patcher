@@ -37,6 +37,13 @@ public class ScreenWidget extends AbstractWidget implements Screen {
     public void setViews(int[] modelIds, HMIView[][] views) {
     }
 
+    public final int[] getConditionIDs() {
+        return null;
+    }
+
+    public void setConditionWidgets(int[] conditionIds, AbstractWidget[][] widgets) {
+    }
+
     public void add(AbstractBorderWidget border) {
     }
 

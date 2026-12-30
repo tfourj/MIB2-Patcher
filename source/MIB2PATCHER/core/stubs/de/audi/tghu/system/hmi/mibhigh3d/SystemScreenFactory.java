@@ -2,6 +2,7 @@ package de.audi.tghu.system.hmi.mibhigh3d;
 
 import de.audi.atip.base.IFrameworkAccess;
 import de.audi.atip.hmi.view.AbstractScreenFactory;
+import de.audi.atip.hmi.view.HMIView;
 import de.audi.atip.hmi.view.Screen;
 import fi.hybrid.hwg.Font;
 
@@ -28,5 +29,8 @@ public class SystemScreenFactory extends AbstractScreenFactory {
 
     int[][] getColorArray(int index) {
         return null;
+    }
+
+    public void executeCondition(int conditionId, int screenId, HMIView[] views, int terminalId) {
     }
 }
