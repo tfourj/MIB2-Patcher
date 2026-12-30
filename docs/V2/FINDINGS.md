@@ -107,6 +107,7 @@ The v1 TOUCHCURSOR findings ([docs/TOUCHCURSOR/FINDINGS.md](../TOUCHCURSOR/FINDI
 - `MHI2_US_AU57x_K3341_1` (MU1426) has an older HMI build (`CLU6_MMX2_AU_NAR_G11_070PROD`, K3663 has `CLU7_..._302PROD`). Its `lsd.jxe` came from a firmware update package, unpacked from `MMX2/mifs-stage2`.
 - Every id the core hardcodes, the reflected cluster methods and the replaced Activators are the same.
 - `AbstractTerminalModeHMIApplication` differs: its log ids, and `screenVisible` / `screenHidden` tell the action proxy (`AP_METHOD_HMI_ACTIVATED` / `DEACTIVATED`) when the CarPlay screen shows and hides. The K3341 train has its own rebuild with the joker change.
+- The sound menu (screen 100038, `toneMainWizardC7PA`) greys out bass, treble, balance and the other sound settings while CarPlay plays: the audio context (model 8) is media and the MMI's media player has no source (model 20000 is -1). K3663 keeps them enabled while `ACTIVE_SMARTPHONE_ENTERTAINMENT_CHOICE` (1123) is above 0. K3341 sets 1123 too but its sound menu doesn't read it, so the K3341 train replaces the Tone `Activator` and adds K3663's check in `Mib2PatcherToneFactory`. Always on, no menu switch. Not tested in a car.
 
 ## Keep MMI Navigation and Readiness Sound
 

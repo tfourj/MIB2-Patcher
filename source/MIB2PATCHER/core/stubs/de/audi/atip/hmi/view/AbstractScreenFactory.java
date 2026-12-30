@@ -29,4 +29,14 @@ public abstract class AbstractScreenFactory {
     public String getImagePath(int imageId, int terminalId) {
         return null;
     }
+
+    public abstract void executeCondition(int conditionId, int screenId, HMIView[] views, int terminalId);
+
+    public final boolean evaluateSimpleChoiceModelValueEqualsCondition(int modelId, int terminalId, int value) {
+        return false;
+    }
+
+    public final boolean evaluateSimpleChoiceModelValueGreaterCondition(int modelId, int terminalId, int value) {
+        return false;
+    }
 }
