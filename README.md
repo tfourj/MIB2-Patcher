@@ -11,7 +11,7 @@ Each module can be turned on and off there, without reinstalling. M.I.B. is only
 |---|---|---|---|
 | `MHI2_ER_AU57x_K3663_1` | MU1425 | A6/A7 C7 | ✅ Tested |
 | `MHI2_ER_AU57x_K3663` | MU1425 | A6/A7 C7 | ⚠️ Same `lsd.jxe` as K3663_1, not tested in a car |
-| `MHI2_US_AU57x_K3341_1` | MU1426 | A6/A7 C7 (US) | ⚠️ Not tested in a car |
+| `MHI2_US_AU57x_K3341_1` | MU1426 | A6/A7 C7 (US) | ✅ Tested |
 
 The installer refuses any other firmware. To get yours added, [open an issue](https://github.com/tfourj/MIB2-Patcher/issues) with:
 
@@ -30,7 +30,7 @@ Send only these files, not the whole M.I.B. backup: it holds the unit's password
 | [Cluster Song Title](docs/V2/PLAN.md#other-modules) | The cluster's CarPlay media tab shows the song title instead of "Media", the rows without "Track:", "Artist:" and "Album:" | ✅ Tested |
 
 > [!WARNING]
-> MIB2-Patcher was built by reverse engineering one unit's firmware and tested on one car. If something is wrong, the MMI screen software may not start (black screen, no GEM).
+> MIB2-Patcher was built by reverse engineering one unit's firmware and tested on two cars. If something is wrong, the MMI screen software may not start (black screen, no GEM).
 > The [kill switch](#kill-switch) starts the MMI without it, and [SSH](docs/DEVELOPMENT.md#installing-over-ssh) gives full access to undo things. Use at your own risk.
 
 ## Requirements
