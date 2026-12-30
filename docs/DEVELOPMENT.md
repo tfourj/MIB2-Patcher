@@ -76,7 +76,7 @@ The first install backs up `lsd.sh` to `/mnt/persist/mib2-patcher/backup/lsd.sh`
 | `docs/images/` | The icon and screenshots of the MMI menu for the README |
 | `docs/CARPLAY2KOMBI/` | Findings on showing CarPlay in the cluster (experimental, not one of the patches) |
 | `source/MIB2PATCHER/core/` | MIB2-Patcher v2 core jar (MIB2PATCHER), shared by every train: menu, settings, module registry, kill switch, the Button Remapper, Touchpad Cursor, Keep MMI Navigation and Cluster Song Title modules, the CarPlay hook, and a development installer |
-| `source/MIB2PATCHER/core/trains/<train>/src/` | The firmware classes of the core that differ between trains |
+| `source/MIB2PATCHER/core/trains/<train>/src/` | The firmware classes of the core that differ between trains, and fixes only that train needs (K3341: sound settings during CarPlay) |
 | `source/MIB2PATCHER/diag/` | Experimental v2 menu diagnostic jar (MENUDIAG) and its installer, installed by hand (see the v2 findings) |
 | `docs/V2/` | Plan and findings for MIB2-Patcher v2 (settings menu, modules) |
 | `tools/jxe/` | Python tools for reading the firmware, see [TOOLS.md](TOOLS.md) |
